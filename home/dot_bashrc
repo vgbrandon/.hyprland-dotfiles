@@ -8,3 +8,6 @@
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 PS1='[\u@\h \W]\$ '
+
+# Mismo prompt que en fish (si Starship está instalado)
+command -v starship >/dev/null && eval "$(starship init bash)"

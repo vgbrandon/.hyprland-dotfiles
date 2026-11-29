@@ -21,6 +21,7 @@ packages:
       - zram-generator
       # Shell
       - fish
+      - starship
       # Hyprland / Wayland
       - hyprland
       - uwsm
