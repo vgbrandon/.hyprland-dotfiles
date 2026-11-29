@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Descifra la clave privada age (protegida con passphrase) para que chezmoi
+# pueda descifrar los archivos encrypted_* del repo.
+set -euo pipefail
+
+key="{{ joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" }}"
+encrypted="{{ joinPath .chezmoi.sourceDir "key.txt.age" }}"
+
+[[ -f "$key" ]] && exit 0
+
+if [[ ! -f "$encrypted" ]]; then
+    echo ":: key.txt.age no existe todavía; se omite el descifrado de la clave age."
+    exit 0
+fi
+
+echo ":: Descifrando la clave age (introduce la passphrase)"
+mkdir -p "$(dirname "$key")"
+chezmoi age decrypt --passphrase --output "$key" "$encrypted"
+chmod 600 "$key"
