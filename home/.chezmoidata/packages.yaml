@@ -36,7 +36,6 @@ packages:
       - dunst
       - wofi
       - thunar
-      - dolphin
       - firefox
       - zed
       - grim
