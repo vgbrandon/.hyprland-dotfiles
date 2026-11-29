@@ -1,0 +1,19 @@
+{{- $profile := index .packages .profile -}}
+{{- $portals := list -}}
+{{- range concat .packages.common.pacman $profile.pacman .packages.common.aur $profile.aur -}}
+{{-   if hasPrefix "xdg-desktop-portal" . }}{{ $portals = append $portals . }}{{ end -}}
+{{- end -}}
+#!/usr/bin/env bash
+# xdg-desktop-portal solo detecta sus backends al arrancar. Si se instala uno
+# nuevo con la sesión ya iniciada (p. ej. -gtk para el selector de archivos),
+# las apps reciben "missing xdg-desktop-portal implementation" hasta reiniciarlo.
+# Se re-ejecuta solo cuando cambia la lista de portales:
+#   {{ $portals | sortAlpha | join " " }}
+set -euo pipefail
+
+# Sin sesión gráfica (instalación desde TTY) el portal no está corriendo: nada que hacer.
+systemctl --user is-active --quiet xdg-desktop-portal.service 2>/dev/null || exit 0
+
+echo ":: Reiniciando xdg-desktop-portal para detectar backends nuevos"
+systemctl --user restart xdg-desktop-portal.service
+echo "   Reinicia las apps abiertas que usen el portal (p. ej. Zed, Firefox)."
