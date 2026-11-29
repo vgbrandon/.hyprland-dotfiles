@@ -1,0 +1,15 @@
+{{- if eq .chezmoi.osRelease.id "arch" -}}
+#!/usr/bin/env bash
+# Instala paru (ayudante AUR) si no está presente.
+set -euo pipefail
+
+command -v paru >/dev/null 2>&1 && exit 0
+
+echo ":: Instalando paru"
+sudo pacman -S --needed --noconfirm base-devel git
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+git clone --depth 1 https://aur.archlinux.org/paru-bin.git "$tmp/paru-bin"
+(cd "$tmp/paru-bin" && makepkg -si --noconfirm)
+{{- end }}
