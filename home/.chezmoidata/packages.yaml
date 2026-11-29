@@ -19,6 +19,8 @@ packages:
       - neovim
       - smartmontools
       - zram-generator
+      # Shell
+      - fish
       # Hyprland / Wayland
       - hyprland
       - uwsm
