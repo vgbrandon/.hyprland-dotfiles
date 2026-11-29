@@ -2,5 +2,5 @@
 return {
     terminal    = "kitty",
     fileManager = "dolphin",
-    menu        = "hyprlauncher",
+    menu        = "wofi --show drun",
 }
