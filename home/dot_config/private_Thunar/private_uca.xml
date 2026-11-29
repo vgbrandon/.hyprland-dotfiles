@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Acciones personalizadas de Thunar (gestionado con chezmoi).
+  Si las editas desde Thunar (Editar > Configurar acciones personalizadas),
+  Thunar reescribe este archivo: ejecuta `chezmoi re-add` para guardarlas.
+-->
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Abrir terminal aquí</name>
+	<submenu></submenu>
+	<unique-id>dotfiles-open-terminal</unique-id>
+	<command>kitty --directory %f</command>
+	<description>Abre kitty en esta carpeta</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>zed</icon>
+	<name>Abrir en Zed</name>
+	<submenu></submenu>
+	<unique-id>dotfiles-open-zed</unique-id>
+	<command>zeditor %F</command>
+	<description>Abre los archivos o carpetas seleccionados en Zed</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+	<text-files/>
+	<other-files/>
+</action>
+<action>
+	<icon>nvim</icon>
+	<name>Editar con Neovim</name>
+	<submenu></submenu>
+	<unique-id>dotfiles-edit-nvim</unique-id>
+	<command>kitty nvim %F</command>
+	<description>Abre los archivos de texto seleccionados en Neovim</description>
+	<range></range>
+	<patterns>*</patterns>
+	<text-files/>
+</action>
+<action>
+	<icon>edit-copy</icon>
+	<name>Copiar ruta</name>
+	<submenu></submenu>
+	<unique-id>dotfiles-copy-path</unique-id>
+	<command>wl-copy -n %f</command>
+	<description>Copia la ruta completa al portapapeles</description>
+	<range>1-1</range>
+	<patterns>*</patterns>
+	<directories/>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+<action>
+	<icon>dialog-password</icon>
+	<name>Calcular SHA256</name>
+	<submenu></submenu>
+	<unique-id>dotfiles-sha256</unique-id>
+	<command>sh -c 'sum=$(sha256sum "$1" | cut -d" " -f1) &amp;&amp; printf %%s "$sum" | wl-copy -n &amp;&amp; notify-send "SHA256 (copiado)" "$sum"' _ %f</command>
+	<description>Calcula el SHA256, lo copia al portapapeles y lo muestra en una notificación</description>
+	<range>1-1</range>
+	<patterns>*</patterns>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+</actions>

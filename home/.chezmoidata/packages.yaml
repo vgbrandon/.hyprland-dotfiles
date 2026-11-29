@@ -46,6 +46,7 @@ packages:
       - thunar-media-tags-plugin # etiquetas de audio y renombrado por etiquetas
       - thunar-vcs-plugin        # acciones Git/SVN
       - thunar-shares-plugin     # compartir carpetas por Samba (instala samba)
+      - wl-clipboard             # wl-copy: acciones "Copiar ruta" y "Calcular SHA256"
       - firefox
       - zed
       - grim
