@@ -22,6 +22,7 @@ packages:
       # Shell
       - fish
       - starship
+      - fzf                      # Ctrl+R historial, Ctrl+T archivos, Alt+C carpetas
       # Hyprland / Wayland
       - hyprland
       - uwsm
