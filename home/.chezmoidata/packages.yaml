@@ -28,6 +28,9 @@ packages:
       - qt6-wayland
       - polkit-kde-agent
       - sddm
+      # Apariencia (modo oscuro)
+      - xdg-desktop-portal-gtk   # portal Settings: expone color-scheme a Firefox, GTK4...
+      - gnome-themes-extra       # tema GTK3 Adwaita-dark
       # Apps
       - kitty
       - dunst
