@@ -21,13 +21,15 @@ info "Actualizando el sistema e instalando git y chezmoi"
 sudo pacman -Syu --needed --noconfirm git chezmoi
 
 if [[ -d "${SOURCE_DIR}/.git" ]]; then
-    info "Los dotfiles ya existen en ${SOURCE_DIR}: actualizando"
-    chezmoi --source "${SOURCE_DIR}" update --apply
+    info "Los dotfiles ya existen en ${SOURCE_DIR}: actualizando el repo"
+    git -C "${SOURCE_DIR}" pull --ff-only
 elif [[ -e "${SOURCE_DIR}" ]]; then
     die "${SOURCE_DIR} existe pero no es un repo git; muévelo y vuelve a intentarlo."
-else
-    info "Clonando y aplicando dotfiles"
-    chezmoi init --apply --source "${SOURCE_DIR}" "${REPO}"
 fi
+
+# init clona si hace falta y (re)genera la config de chezmoi: pregunta solo
+# lo que no esté ya guardado en ~/.config/chezmoi/chezmoi.toml.
+info "Aplicando dotfiles"
+chezmoi init --apply --source "${SOURCE_DIR}" "${REPO}"
 
 info "Listo. Reinicia la sesión para aplicar todos los cambios."
