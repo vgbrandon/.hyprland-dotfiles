@@ -31,6 +31,7 @@ packages:
       # Apariencia (modo oscuro)
       - xdg-desktop-portal-gtk   # portal Settings: expone color-scheme a Firefox, GTK4...
       - gnome-themes-extra       # tema GTK3 Adwaita-dark
+      - qt6ct                    # tema/paleta oscura para apps Qt6
       # Apps
       - kitty
       - dunst
