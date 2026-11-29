@@ -1,0 +1,14 @@
+{{- $profile := index .services .profile -}}
+{{- $system := concat .services.common.system $profile.system | uniq -}}
+{{- $user := concat .services.common.user $profile.user | uniq -}}
+#!/usr/bin/env bash
+# Habilita los servicios de .chezmoidata/services.yaml (perfil: {{ .profile }}).
+# Hash: {{ .services | toJson | sha256sum }}
+set -euo pipefail
+
+{{ range $system -}}
+systemctl is-enabled --quiet {{ . }} 2>/dev/null || sudo systemctl enable {{ . }}
+{{ end -}}
+{{ range $user -}}
+systemctl --user is-enabled --quiet {{ . }} 2>/dev/null || systemctl --user enable {{ . }}
+{{ end -}}

@@ -1,0 +1,13 @@
+# Servicios systemd que habilita .chezmoiscripts/run_onchange_after_30-enable-services.sh.tmpl
+services:
+  common:
+    system:
+      - bluetooth.service
+      - sddm.service
+    user: []
+  desktop:
+    system: []
+    user: []
+  laptop:
+    system: []
+    user: []
