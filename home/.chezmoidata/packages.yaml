@@ -1,0 +1,65 @@
+# Paquetes que instala .chezmoiscripts/run_onchange_before_20-install-packages.sh.tmpl
+# Se instalan `common` + el bloque del perfil de la máquina (`desktop` / `laptop`).
+# El script se vuelve a ejecutar solo cuando cambia este archivo.
+# No se incluye el sistema base (base, linux, firmware, bootloader, microcode):
+# se asume un Arch ya instalado.
+packages:
+  common:
+    pacman:
+      # Utilidades
+      - sudo
+      - git
+      - github-cli
+      - chezmoi
+      - openssh
+      - htop
+      - wget
+      - nano
+      - vim
+      - neovim
+      - smartmontools
+      - zram-generator
+      # Hyprland / Wayland
+      - hyprland
+      - uwsm
+      - xdg-desktop-portal-hyprland
+      - xdg-utils
+      - qt5-wayland
+      - qt6-wayland
+      - polkit-kde-agent
+      - sddm
+      # Apps
+      - kitty
+      - dunst
+      - wofi
+      - thunar
+      - dolphin
+      - firefox
+      - zed
+      - grim
+      - slurp
+      # Audio
+      - pipewire
+      - pipewire-alsa
+      - pipewire-jack
+      - pipewire-pulse
+      - wireplumber
+      - gst-plugin-pipewire
+      - libpulse
+      # Bluetooth
+      - bluez
+      - bluez-utils
+    aur: []
+
+  desktop:
+    pacman:
+      # GPU AMD
+      - vulkan-radeon
+      - xf86-video-amdgpu
+      - xf86-video-ati
+    aur: []
+
+  laptop:
+    pacman:
+      - brightnessctl
+    aur: []

@@ -1,0 +1,19 @@
+{{- if eq .chezmoi.osRelease.id "arch" -}}
+{{- $profile := index .packages .profile -}}
+{{- $pacman := concat .packages.common.pacman $profile.pacman | uniq -}}
+{{- $aur := concat .packages.common.aur $profile.aur | uniq -}}
+#!/usr/bin/env bash
+# Instala los paquetes de .chezmoidata/packages.yaml (perfil: {{ .profile }}).
+# Hash de la lista (fuerza la re-ejecución al cambiar): {{ .packages | toJson | sha256sum }}
+set -euo pipefail
+
+{{ if $pacman -}}
+echo ":: Instalando paquetes de pacman"
+sudo pacman -S --needed --noconfirm {{ $pacman | join " " }}
+{{- end }}
+
+{{ if $aur -}}
+echo ":: Instalando paquetes del AUR"
+paru -S --needed --noconfirm {{ $aur | join " " }}
+{{- end }}
+{{- end }}
