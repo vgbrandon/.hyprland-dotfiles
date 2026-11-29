@@ -1,0 +1,12 @@
+# Datos de hardware por perfil. Los usa dot_config/hypr/modules/monitors.lua.tmpl.
+# Los valores se emiten tal cual a Lua (cadenas entre comillas, números sin ellas).
+# Siempre se añade al final una regla genérica para monitores no listados.
+hosts:
+  desktop:
+    monitors:
+      - output: "HDMI-A-1"
+        mode: "1920x1080@60"
+        position: "0x0"
+        scale: 1
+  laptop:
+    monitors: []

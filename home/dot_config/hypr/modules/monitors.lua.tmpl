@@ -1,0 +1,18 @@
+-- GENERADO POR CHEZMOI (perfil: {{ .profile }}) — no editar aquí.
+-- Edita ~/.hyprland-dotfiles/home/.chezmoidata/hosts.yaml y ejecuta `chezmoi apply`.
+-- See https://wiki.hypr.land/configuring/core/monitors/
+{{ range (index .hosts .profile).monitors }}
+hl.monitor({
+    output   = {{ .output | toJson }},
+    mode     = {{ .mode | toJson }},
+    position = {{ .position | toJson }},
+    scale    = {{ .scale | toJson }},
+})
+{{ end }}
+-- Regla genérica para cualquier monitor no listado arriba.
+hl.monitor({
+    output   = "",
+    mode     = "preferred",
+    position = "auto",
+    scale    = "auto",
+})
