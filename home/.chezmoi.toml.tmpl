@@ -7,6 +7,8 @@ sourceDir = {{ joinPath .chezmoi.homeDir ".hyprland-dotfiles" | quote }}
 
 encryption = "age"
 
+[edit]
+    command = "nvim"
 [age]
     # age integrado en chezmoi: no hace falta instalar el binario `age`.
     useBuiltin = true
