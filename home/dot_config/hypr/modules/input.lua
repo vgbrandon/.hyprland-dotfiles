@@ -2,7 +2,9 @@
 
 hl.config({
     input = {
-        kb_layout  = "us",
+        -- Engrammer: ~/.config/xkb/symbols/engrammer (gestionado por chezmoi).
+        -- Si no compila, Hyprland vuelve a "us" y muestra un error en pantalla.
+        kb_layout  = "engrammer",
         kb_variant = "",
         kb_model   = "",
         kb_options = "",
