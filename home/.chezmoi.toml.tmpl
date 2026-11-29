@@ -6,10 +6,13 @@
 sourceDir = {{ joinPath .chezmoi.homeDir ".hyprland-dotfiles" | quote }}
 
 encryption = "age"
+
 [age]
+    # age integrado en chezmoi: no hace falta instalar el binario `age`.
+    useBuiltin = true
     identity = {{ joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" | quote }}
-    # Clave pública de home/key.txt.age (se rellena al generar la clave).
-    recipient = "AGE_RECIPIENT_PENDIENTE"
+    # Clave pública correspondiente a la privada cifrada en home/key.txt.age
+    recipient = "age1j9h3wlwkdnmt5dlgq6ncpx8w2wazvqllwmulul8876mmjgy65pcspfdxa0"
 
 [data]
     profile = {{ $profile | quote }}
