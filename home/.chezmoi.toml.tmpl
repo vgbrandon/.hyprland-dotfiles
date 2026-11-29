@@ -1,0 +1,18 @@
+{{- /* Solo pregunta la primera vez; en `chezmoi init` posteriores reutiliza los valores guardados. */ -}}
+{{- $profile := promptChoiceOnce . "profile" "Perfil de esta máquina" (list "desktop" "laptop") -}}
+{{- $gitName := promptStringOnce . "git.name" "Nombre para git" -}}
+{{- $gitEmail := promptStringOnce . "git.email" "Email para git" -}}
+
+sourceDir = {{ joinPath .chezmoi.homeDir ".hyprland-dotfiles" | quote }}
+
+encryption = "age"
+[age]
+    identity = {{ joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" | quote }}
+    # Clave pública de home/key.txt.age (se rellena al generar la clave).
+    recipient = "AGE_RECIPIENT_PENDIENTE"
+
+[data]
+    profile = {{ $profile | quote }}
+[data.git]
+    name = {{ $gitName | quote }}
+    email = {{ $gitEmail | quote }}
