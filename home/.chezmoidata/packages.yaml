@@ -23,6 +23,7 @@ packages:
       - fish
       - starship
       - fzf                      # Ctrl+R historial, Ctrl+T archivos, Alt+C carpetas
+      - zoxide                   # `z carpeta` salta a directorios frecuentes
       # Hyprland / Wayland
       - hyprland
       - uwsm
