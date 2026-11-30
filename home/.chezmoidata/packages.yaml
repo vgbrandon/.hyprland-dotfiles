@@ -19,6 +19,14 @@ packages:
       - neovim
       - smartmontools
       - zram-generator
+      # Shell
+      - fish
+      - starship
+      - fzf                      # Ctrl+R historial, Ctrl+T archivos, Alt+C carpetas
+      - zoxide                   # `z carpeta` salta a directorios frecuentes
+      - eza                      # ls moderno (iconos, git, árbol)
+      - bat                      # cat con resaltado de sintaxis
+      - fd                       # find más rápido y simple
       # Hyprland / Wayland
       - hyprland
       - uwsm
@@ -28,6 +36,8 @@ packages:
       - qt6-wayland
       - polkit-kde-agent
       - sddm
+      # Fuentes
+      - ttf-jetbrains-mono-nerd
       # Apariencia (modo oscuro)
       - xdg-desktop-portal-gtk   # portal Settings: expone color-scheme a Firefox, GTK4...
       - gnome-themes-extra       # tema GTK3 Adwaita-dark
