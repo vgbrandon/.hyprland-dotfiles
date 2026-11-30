@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Acciones personalizadas de Thunar (gestionado con chezmoi).
-  Si las editas desde Thunar (Editar > Configurar acciones personalizadas),
-  Thunar reescribe este archivo: ejecuta `chezmoi re-add` para guardarlas.
--->
+<!-- Thunar reescribe este archivo al editar las acciones: después, `chezmoi re-add`. -->
 <actions>
 <action>
 	<icon>utilities-terminal</icon>

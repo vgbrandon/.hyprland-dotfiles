@@ -1,3 +1,2 @@
-# Reservado para la paleta / generador de colores propio (todavía no implementado).
-# Por ahora los colores viven en dot_config/hypr/modules/colors.lua.
+# Reservado para el generador de temas propio.
 theme: {}

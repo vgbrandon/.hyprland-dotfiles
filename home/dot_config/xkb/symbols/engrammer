@@ -1,16 +1,6 @@
-// Engrammer — distribución de teclado XKB (layout: "engrammer")
-//
-// Copia propia de https://github.com/sunaku/engrammer
-//   archivo: linux/usr-share-X11-xkb-symbols-us
-//   commit:  b34b3f0e6852bb3cd2fc780af830e083ce5381f0
-//
-// Cambios respecto al original: la sección `xkb_symbols "engrammer"` (variante
-// de `us`) pasa a ser la sección por defecto "basic" de este archivo propio,
-// para usarla como kb_layout = "engrammer" desde ~/.config/xkb/symbols/.
-// Las teclas no cambian.
-//
-// Engram: Copyright 2021 Arno Klein — MIT License (https://engram.dev)
-// Engrammer se distribuye bajo los mismos términos.
+// Copia de https://github.com/sunaku/engrammer (commit b34b3f0), con la sección
+// convertida en "basic" por defecto para usarla como kb_layout = "engrammer".
+// Engram: Copyright 2021 Arno Klein — MIT License. Engrammer, bajo los mismos términos.
 //
 // ENGRAMMER BEGIN ////////////////////////////////////////
 //
