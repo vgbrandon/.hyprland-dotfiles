@@ -6,6 +6,14 @@ Edítalo con `chezmoi edit ~/.claude/CLAUDE.md`, no directamente.
 ## Idioma
 - Responder en español.
 
+## Comentarios en el código
+- Comentar solo el **porqué** que no se deduce del código: una trampa, un orden que importa, una limitación externa.
+- No comentar el **qué**: si el nombre, la clave o el comando ya lo dicen, sobra.
+- Nada de cabeceras ("gestionado con chezmoi"), historia del cambio (va en el commit/PR) ni enlaces genéricos a la wiki.
+- Una línea mejor que un párrafo.
+- **Se conservan los ejemplos comentados listos para usar** (p. ej. los de la plantilla de Hyprland: smart gaps, `layer_rule`, `set_enabled`), junto con las variables que necesitan.
+- Una limpieza de comentarios no cambia la estructura: **no borrar archivos, módulos ni secciones existentes** aunque parezcan sin uso (p. ej. `autostart.lua` y `permissions.lua` son huecos preparados a propósito). Si algo parece sobrar, proponerlo y preguntar.
+
 ## Commits
 - Sin la línea `Co-Authored-By` ni ninguna otra atribución.
 - Conventional Commits **siempre con scope**: `feat(hypr): ...`, `fix(install): ...`, `docs(readme): ...`, `chore(repo): ...`.
