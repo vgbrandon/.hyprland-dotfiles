@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
-# Recarga Hyprland cuando cambian archivos que Hyprland no vigila por sí mismo
-# (las distribuciones XKB de ~/.config/xkb). Sin esto, al aplicar por primera
-# vez Hyprland recarga input.lua antes de que exista la distribución y se queda
-# en el fallback "us".
-# Hash xkb: {{ include "dot_config/xkb/symbols/engrammer" | sha256sum }}
+# Hyprland no vigila ~/.config/xkb y chezmoi escribe hypr/ antes que xkb/.
+# engrammer: {{ include "dot_config/xkb/symbols/engrammer" | sha256sum }}
 set -euo pipefail
 
-# Solo si hay una sesión de Hyprland activa (no en una instalación desde TTY).
 [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || exit 0
 command -v hyprctl >/dev/null 2>&1 || exit 0
 

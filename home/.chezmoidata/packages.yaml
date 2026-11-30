@@ -1,8 +1,4 @@
-# Paquetes que instala .chezmoiscripts/run_onchange_before_20-install-packages.sh.tmpl
-# Se instalan `common` + el bloque del perfil de la máquina (`desktop` / `laptop`).
-# El script se vuelve a ejecutar solo cuando cambia este archivo.
-# No se incluye el sistema base (base, linux, firmware, bootloader, microcode):
-# se asume un Arch ya instalado.
+# Se asume un Arch ya instalado: no incluye base, kernel, firmware ni bootloader.
 packages:
   common:
     pacman:
@@ -19,14 +15,13 @@ packages:
       - neovim
       - smartmontools
       - zram-generator
-      # Shell
       - fish
       - starship
-      - fzf                      # Ctrl+R historial, Ctrl+T archivos, Alt+C carpetas
-      - zoxide                   # `z carpeta` salta a directorios frecuentes
-      - eza                      # ls moderno (iconos, git, árbol)
-      - bat                      # cat con resaltado de sintaxis
-      - fd                       # find más rápido y simple
+      - fzf
+      - zoxide
+      - eza
+      - bat
+      - fd
       # Hyprland / Wayland
       - hyprland
       - uwsm
@@ -36,32 +31,29 @@ packages:
       - qt6-wayland
       - polkit-kde-agent
       - sddm
-      # Fuentes
       - ttf-jetbrains-mono-nerd
-      # Apariencia (modo oscuro)
-      - xdg-desktop-portal-gtk   # portal Settings: expone color-scheme a Firefox, GTK4...
-      - gnome-themes-extra       # tema GTK3 Adwaita-dark
-      - qt6ct                    # tema/paleta oscura para apps Qt6
+      - xdg-desktop-portal-gtk
+      - gnome-themes-extra
+      - qt6ct
       # Apps
       - kitty
       - dunst
       - wofi
       - thunar
-      - gvfs                     # papelera, montaje de unidades y red en Thunar
-      - thunar-volman            # automontaje de USB/discos extraíbles
-      - tumbler                  # servicio de miniaturas
-      - ffmpegthumbnailer        # miniaturas de vídeo
-      - thunar-archive-plugin    # comprimir/extraer desde el menú contextual
-      - xarchiver                # backend de compresión para el plugin anterior
-      - thunar-media-tags-plugin # etiquetas de audio y renombrado por etiquetas
-      - thunar-vcs-plugin        # acciones Git/SVN
-      - thunar-shares-plugin     # compartir carpetas por Samba (instala samba)
-      - wl-clipboard             # wl-copy: acciones "Copiar ruta" y "Calcular SHA256"
+      - gvfs
+      - thunar-volman
+      - tumbler
+      - ffmpegthumbnailer
+      - thunar-archive-plugin
+      - xarchiver
+      - thunar-media-tags-plugin
+      - thunar-vcs-plugin
+      - thunar-shares-plugin
+      - wl-clipboard
       - firefox
       - zed
       - grim
       - slurp
-      # Audio
       - pipewire
       - pipewire-alsa
       - pipewire-jack
@@ -69,7 +61,6 @@ packages:
       - wireplumber
       - gst-plugin-pipewire
       - libpulse
-      # Bluetooth
       - bluez
       - bluez-utils
     aur: []

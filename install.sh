@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
-# Instalación en un solo paso:
-#   bash <(curl -fsSL https://raw.githubusercontent.com/vgbrandon/.hyprland-dotfiles/main/install.sh)
-#
-# Usa `bash <(...)` (no `curl | bash`) para que los prompts de chezmoi, sudo
-# y la passphrase de age puedan leer del teclado.
+# Con `bash <(curl ...)`, no `curl | bash`: los prompts necesitan leer del teclado.
 set -euo pipefail
 
 REPO="https://github.com/vgbrandon/.hyprland-dotfiles.git"
@@ -27,8 +23,7 @@ elif [[ -e "${SOURCE_DIR}" ]]; then
     die "${SOURCE_DIR} existe pero no es un repo git; muévelo y vuelve a intentarlo."
 fi
 
-# init clona si hace falta y (re)genera la config de chezmoi: pregunta solo
-# lo que no esté ya guardado en ~/.config/chezmoi/chezmoi.toml.
+# init también con el repo ya clonado: si falta la config de chezmoi, vuelve a preguntar.
 info "Aplicando dotfiles"
 chezmoi init --apply --source "${SOURCE_DIR}" "${REPO}"
 

@@ -1,12 +1,2 @@
-# Rutas de destino que chezmoi NO debe crear en $HOME.
-
-# Clave age cifrada: solo la usa el script de descifrado.
+# Solo la usa el script que descifra la clave age.
 key.txt.age
-
-{{- if ne .profile "laptop" }}
-# --- Solo para laptop (batería, brillo, touchpad...) ---
-{{- end }}
-
-{{- if ne .profile "desktop" }}
-# --- Solo para desktop ---
-{{- end }}

@@ -2,8 +2,7 @@
 {{- $system := concat .services.common.system $profile.system | uniq -}}
 {{- $user := concat .services.common.user $profile.user | uniq -}}
 #!/usr/bin/env bash
-# Habilita los servicios de .chezmoidata/services.yaml (perfil: {{ .profile }}).
-# Hash: {{ .services | toJson | sha256sum }}
+# services.yaml: {{ .services | toJson | sha256sum }}
 set -euo pipefail
 
 {{ range $system -}}

@@ -1,6 +1,2 @@
-# Variables de entorno de la sesión gráfica (uwsm las carga al iniciar sesión,
-# para Hyprland, las apps y los servicios de systemd --user).
-# Los cambios se aplican en el siguiente inicio de sesión.
-
-# Apps Qt: tema y modo oscuro desde ~/.config/qt6ct/qt6ct.conf
+# Aquí y no en hl.env: así llega también a los servicios de systemd --user.
 export QT_QPA_PLATFORMTHEME=qt6ct

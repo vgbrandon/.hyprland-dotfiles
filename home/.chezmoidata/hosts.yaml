@@ -1,6 +1,4 @@
-# Datos de hardware por perfil. Los usa dot_config/hypr/modules/monitors.lua.tmpl.
-# Los valores se emiten tal cual a Lua (cadenas entre comillas, números sin ellas).
-# Siempre se añade al final una regla genérica para monitores no listados.
+# Los valores pasan tal cual a Lua: "1" y 1 no son lo mismo.
 hosts:
   desktop:
     monitors:

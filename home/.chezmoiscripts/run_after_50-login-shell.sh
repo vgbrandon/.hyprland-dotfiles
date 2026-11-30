@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Usa fish como shell de login. Se ejecuta en cada `chezmoi apply`, pero solo
-# actúa si el shell actual no es fish (si chsh falla, se reintenta la próxima vez).
+# run_after (no onchange): si chsh falla, se reintenta en el siguiente apply.
 set -euo pipefail
 
 fish_path="$(command -v fish || true)"

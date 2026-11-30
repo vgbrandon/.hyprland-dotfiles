@@ -3,8 +3,7 @@
 {{- $pacman := concat .packages.common.pacman $profile.pacman | uniq -}}
 {{- $aur := concat .packages.common.aur $profile.aur | uniq -}}
 #!/usr/bin/env bash
-# Instala los paquetes de .chezmoidata/packages.yaml (perfil: {{ .profile }}).
-# Hash de la lista (fuerza la re-ejecución al cambiar): {{ .packages | toJson | sha256sum }}
+# packages.yaml: {{ .packages | toJson | sha256sum }}
 set -euo pipefail
 
 {{ if $pacman -}}

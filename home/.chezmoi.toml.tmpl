@@ -1,4 +1,3 @@
-{{- /* Solo pregunta la primera vez; en `chezmoi init` posteriores reutiliza los valores guardados. */ -}}
 {{- $profile := promptChoiceOnce . "profile" "Perfil de esta máquina" (list "desktop" "laptop") -}}
 {{- $gitName := promptStringOnce . "git.name" "Nombre para git" -}}
 {{- $gitEmail := promptStringOnce . "git.email" "Email para git" -}}
@@ -10,10 +9,8 @@ encryption = "age"
 [edit]
     command = "nvim"
 [age]
-    # age integrado en chezmoi: no hace falta instalar el binario `age`.
     useBuiltin = true
     identity = {{ joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" | quote }}
-    # Clave pública correspondiente a la privada cifrada en home/key.txt.age
     recipient = "age1j9h3wlwkdnmt5dlgq6ncpx8w2wazvqllwmulul8876mmjgy65pcspfdxa0"
 
 [data]
