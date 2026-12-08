@@ -35,6 +35,7 @@ packages:
       - xdg-desktop-portal-gtk
       - gnome-themes-extra
       - qt6ct
+      - awww
       # Apps
       - kitty
       - dunst
