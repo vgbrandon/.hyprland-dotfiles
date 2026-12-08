@@ -2,9 +2,13 @@
 hosts:
   desktop:
     monitors:
+      - output: "DP-4"
+        mode: "1366x768@59.79"
+        position: "0x312"
+        scale: 1
       - output: "HDMI-A-1"
-        mode: "1920x1080@60"
-        position: "0x0"
+        mode: "1920x1080@60.00"
+        position: "1366x0"
         scale: 1
   laptop:
     monitors: []
