@@ -3,9 +3,9 @@ local colors = require("modules.colors")
 hl.config({
     general = {
         gaps_in  = 5,
-        gaps_out = 20,
+        gaps_out = 10,
 
-        border_size = 2,
+        border_size = 0,
 
         col = {
             active_border   = colors.active_border,
@@ -20,7 +20,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = 7,
         rounding_power = 2,
 
         active_opacity   = 1.0,
