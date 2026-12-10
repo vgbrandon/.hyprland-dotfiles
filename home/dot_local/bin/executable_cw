@@ -10,4 +10,7 @@ else
     [ -n "$img" ] || { echo "No hay imágenes en $dir" >&2; exit 1; }
 fi
 
-exec awww img "$img" --transition-type grow
+# Sin "simple" ni "none": ignoran la duración.
+transitions=(fade left right top bottom wipe wave grow center any outer)
+
+exec awww img "$img" --transition-type "${transitions[RANDOM % ${#transitions[@]}]}" --transition-duration 2 --transition-fps 60

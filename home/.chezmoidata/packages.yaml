@@ -29,17 +29,17 @@ packages:
       - xdg-utils
       - qt5-wayland
       - qt6-wayland
-      - polkit-kde-agent
       - sddm
       - ttf-jetbrains-mono-nerd
       - xdg-desktop-portal-gtk
       - gnome-themes-extra
       - qt6ct
       - awww
+      - quickshell
+      - ffmpeg
       # Apps
       - kitty
       - dunst
-      - wofi
       - thunar
       - gvfs
       - thunar-volman
