@@ -36,6 +36,8 @@ packages:
       - gnome-themes-extra
       - qt6ct
       - awww
+      - quickshell
+      - ffmpeg
       # Apps
       - kitty
       - dunst

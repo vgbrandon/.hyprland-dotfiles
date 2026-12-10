@@ -1,5 +1,6 @@
 return {
     terminal    = "kitty",
     fileManager = "thunar",
-    menu        = "wofi --show drun",
+    menu        = "qs ipc call launcher toggle",
+    wallpaper   = "qs ipc call wallpaper toggle",
 }
