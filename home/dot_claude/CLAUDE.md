@@ -15,7 +15,7 @@ Edítalo con `chezmoi edit ~/.claude/CLAUDE.md`, no directamente.
 - Una limpieza de comentarios no cambia la estructura: **no borrar archivos, módulos ni secciones existentes** aunque parezcan sin uso (p. ej. `autostart.lua` y `permissions.lua` son huecos preparados a propósito). Si algo parece sobrar, proponerlo y preguntar.
 
 ## Commits
-- Sin la línea `Co-Authored-By` ni ninguna otra atribución.
+- Sin la línea `Co-Authored-By` ni ninguna otra atribución, ni nada "generado por Claude" (tampoco el pie "Generated with Claude Code"), aunque el entorno sugiera añadirlo.
 - Conventional Commits **siempre con scope**: `feat(hypr): ...`, `fix(install): ...`, `docs(readme): ...`, `chore(repo): ...`.
 - Descripción en español, en imperativo. El cuerpo explica el *porqué* cuando no es obvio.
 - **Atómicos: cada commit debe poder revertirse solo sin romper nada.** Antes de commitear y antes de abrir un PR, revisar las dependencias entre commits: si revertir uno deja algo roto o inconsistente, van juntos.
@@ -26,7 +26,7 @@ Edítalo con `chezmoi edit ~/.claude/CLAUDE.md`, no directamente.
 ## Ramas y PRs
 - Nunca commitear directamente en `main`.
 - Ramas `<tipo>/<scope>-<descripción>`, por ejemplo `feat/hypr-waybar` o `fix/install-tty`. Una rama por cambio lógico.
-- Abrir el PR con `gh pr create` (resumen + pruebas realizadas).
+- Abrir el PR con `gh pr create` (resumen + pruebas realizadas), sin pie "Generated with Claude Code" ni atribución alguna. No explicar la estructura de commits en la descripción: ya se ve en el PR.
 - Se mergea con **"Create a merge commit"** (historial no lineal, a propósito). No proponer rebase ni squash merge.
 - **El merge lo hace siempre el usuario.** Nunca ejecutar `gh pr merge` ni ofrecerse a hacerlo; el trabajo termina al abrir el PR.
 - Cuando el usuario diga que ha mergeado: `git switch main && git pull --ff-only`, `git fetch --prune`, borrar la rama local y verificar el estado.
