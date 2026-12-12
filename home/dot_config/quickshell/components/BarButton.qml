@@ -9,6 +9,8 @@ Item {
     // Un glifo suelto desborda su avance: ahí manda el rectángulo de tinta, no el avance.
     property bool icon: false
     property bool active: false
+    property color textColor: "#ffffff"
+    property bool pulse: false
 
     signal clicked
 
@@ -52,10 +54,20 @@ Item {
         y: Math.round((root.height - metrics.tightBoundingRect.height) / 2 - label.baselineOffset - metrics.tightBoundingRect.y)
         scale: box.scale
         text: root.text
-        color: "#ffffff"
+        color: root.textColor
+        opacity: 1
         font.family: "JetBrainsMono Nerd Font"
         font.pixelSize: root.fontSize
         font.hintingPreference: Font.PreferNoHinting
+    }
+
+    SequentialAnimation {
+        running: root.pulse
+        loops: Animation.Infinite
+        onRunningChanged: if (!running) label.opacity = 1
+
+        NumberAnimation { target: label; property: "opacity"; to: 0.45; duration: 700; easing.type: Easing.InOutSine }
+        NumberAnimation { target: label; property: "opacity"; to: 1; duration: 700; easing.type: Easing.InOutSine }
     }
 
     HoverHandler {

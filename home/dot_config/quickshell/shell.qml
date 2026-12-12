@@ -2,13 +2,20 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Services.Notifications
 import Quickshell.Services.Polkit
 import Quickshell.Wayland
 import qs.components
 import qs.modules.calendar
 import qs.modules.clock
+import qs.modules.keyboard
 import qs.modules.launcher
+import qs.modules.notifications
+import qs.modules.picker
+import qs.modules.screenshot
+import qs.modules.updates
 import qs.modules.polkit
+import qs.modules.power
 import qs.modules.wallpaper
 import qs.services
 
@@ -17,6 +24,156 @@ ShellRoot {
 
     property bool launcherOpen: false
     property bool wallpaperOpen: false
+    property bool pickerOpen: false
+    property bool powerOpen: false
+    // Distribución que se está viendo en grande (vacío = cerrado).
+    property string keyboardView: ""
+    property string keyboardScreen: ""
+    property bool centerOpen: false
+    property string centerScreen: ""
+    property string powerScreen: ""
+    property bool shotOpen: false
+    property var shotWindows: []
+    property string shotMode: "region"
+    property string shotScreen: ""
+    property string shotAction: "screenshot"
+    property bool shotDragging: false
+    property point shotPress
+    property point shotCursor
+    readonly property rect shotRect: Qt.rect(Math.min(shotPress.x, shotCursor.x), Math.min(shotPress.y, shotCursor.y), Math.abs(shotCursor.x - shotPress.x), Math.abs(shotCursor.y - shotPress.y))
+
+    function shotFile(name) {
+        return Quickshell.env("XDG_RUNTIME_DIR") + "/qs-shot-" + name + ".ppm";
+    }
+    readonly property string pickerFile: Quickshell.env("XDG_RUNTIME_DIR") + "/qs-picker.ppm"
+
+    // Congela el monitor con el foco y, cuando la imagen está en disco, abre el selector.
+    function startPicker() {
+        if (pickerOpen || grabber.running)
+            return;
+        grabber.command = ["grim", "-t", "ppm", "-o", Hyprland.focusedMonitor?.name ?? "", pickerFile];
+        grabber.running = true;
+    }
+
+    // Congela el monitor y lista sus ventanas para el modo «Ventana».
+    function shotDone(geometry) {
+        if (shotAction === "record")
+            Capture.record(geometry);
+        else
+            Capture.screenshot(geometry);
+    }
+
+    // El monitor se decide por donde está el cursor: el foco de Hyprland puede quedarse en el otro.
+    function startShot(action) {
+        if (shotOpen || shotGrabber.running || cursor.running)
+            return;
+        shotAction = action ?? "screenshot";
+        cursor.running = true;
+    }
+
+    Process {
+        id: cursor
+
+        command: ["hyprctl", "cursorpos"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const [x, y] = text.trim().split(/,\s*/).map(Number);
+                const s = Quickshell.screens.find(s => x >= s.x && x < s.x + s.width && y >= s.y && y < s.y + s.height) ?? Quickshell.screens[0];
+                shell.shotScreen = s.name;
+                shell.shotMode = "region";
+                shell.shotDragging = false;
+                shotGrabber.command = ["sh", "-c", 'for o in "$@"; do grim -t ppm -o "$o" "$XDG_RUNTIME_DIR/qs-shot-$o.ppm" || exit 1; done', "sh"].concat(Quickshell.screens.map(o => o.name));
+                shotGrabber.running = true;
+            }
+        }
+    }
+
+    Process {
+        id: shotGrabber
+
+        onExited: code => {
+            if (code !== 0)
+                return;
+            clients.running = true;
+        }
+    }
+
+    Process {
+        id: clients
+
+        command: ["hyprctl", "clients", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const visible = Hyprland.monitors.values.map(m => m.activeWorkspace?.id);
+                shell.shotWindows = JSON.parse(text).filter(c => c.mapped && !c.hidden && visible.includes(c.workspace.id)).sort((a, b) => a.focusHistoryID - b.focusHistoryID);
+                shell.shotOpen = true;
+            }
+        }
+    }
+
+    IpcHandler {
+        target: "screenshot"
+
+        function open(): void {
+            shell.startShot("screenshot");
+        }
+    }
+
+    IpcHandler {
+        target: "notifications"
+
+        function clear(): void {
+            NotificationHistory.clear();
+        }
+
+        function toggle(): void {
+            shell.centerScreen = Hyprland.focusedMonitor?.name ?? "";
+            shell.centerOpen = !shell.centerOpen;
+            NotificationHistory.unread = 0;
+        }
+    }
+
+    IpcHandler {
+        target: "updates"
+
+        function refresh(): void {
+            Updates.refresh();
+        }
+    }
+
+    IpcHandler {
+        target: "power"
+
+        function toggle(): void {
+            shell.powerScreen = Hyprland.focusedMonitor?.name ?? "";
+            shell.powerOpen = !shell.powerOpen;
+        }
+    }
+
+    IpcHandler {
+        target: "record"
+
+        function toggle(): void {
+            if (Capture.recording)
+                Capture.stopRecording();
+            else
+                shell.startShot("record");
+        }
+    }
+
+    Process {
+        id: grabber
+
+        onExited: code => shell.pickerOpen = code === 0
+    }
+
+    IpcHandler {
+        target: "picker"
+
+        function pick(): void {
+            shell.startPicker();
+        }
+    }
 
     IpcHandler {
         target: "launcher"
@@ -32,6 +189,21 @@ ShellRoot {
         function toggle(): void {
             shell.launcherOpen = false;
             shell.wallpaperOpen = !shell.wallpaperOpen;
+        }
+    }
+
+    NotificationServer {
+        id: notifications
+
+        keepOnReload: true
+        actionsSupported: true
+        bodySupported: true
+        bodyMarkupSupported: true
+        imageSupported: true
+        onNotification: n => {
+            NotificationHistory.add(n);
+            // Con «No molestar» solo se muestran las críticas.
+            n.tracked = !NotificationHistory.dnd || n.urgency === NotificationUrgency.Critical;
         }
     }
 
@@ -117,9 +289,176 @@ ShellRoot {
                 }
 
                 BarButton {
-                    id: wallpaperButton
+                    id: bellButton
+
+                    anchors.right: updatesButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.height - bar.padding * 2
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: shell.centerOpen
+                    textColor: NotificationHistory.dnd ? Qt.rgba(1, 1, 1, 0.45) : "#ffffff"
+                    text: NotificationHistory.dnd ? "" : ""
+                    onClicked: {
+                        calendar.visible = false;
+                        clockPopup.visible = false;
+                        updatesPopup.visible = false;
+                        shell.powerOpen = false;
+                        shell.launcherOpen = false;
+                        shell.wallpaperOpen = false;
+                        shell.centerScreen = modelData.name;
+                        shell.centerOpen = !shell.centerOpen;
+                        NotificationHistory.unread = 0;
+                    }
+
+                    // Punto de «sin leer».
+                    Rectangle {
+                        visible: NotificationHistory.unread > 0 && !shell.centerOpen
+                        x: parent.width - 11
+                        y: 5
+                        width: 6
+                        height: 6
+                        radius: 3
+                        color: "#f7768e"
+                    }
+                }
+
+                BarButton {
+                    id: updatesButton
+
+                    anchors.right: colorButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.height - bar.padding * 2
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: updatesPopup.visible
+                    // Del blanco al amarillo según cuántas actualizaciones hay pendientes.
+                    textColor: Qt.rgba(1 + (0.88 - 1) * Updates.urgency, 1 + (0.69 - 1) * Updates.urgency, 1 + (0.41 - 1) * Updates.urgency, 1)
+                    text: "󰮯"
+                    onClicked: {
+                        if (updatesPopup.visible) {
+                            updatesPopup.visible = false;
+                        } else {
+                            calendar.visible = false;
+                            clockPopup.visible = false;
+                            shell.powerOpen = false;
+                            shell.launcherOpen = false;
+                            shell.wallpaperOpen = false;
+                            updatesPopup.visible = true;
+                        }
+                    }
+                }
+
+                BarButton {
+                    id: colorButton
+
+                    anchors.right: captureButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.height - bar.padding * 2
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    text: ""
+                    onClicked: {
+                        calendar.visible = false;
+                        clockPopup.visible = false;
+                        shell.launcherOpen = false;
+                        shell.wallpaperOpen = false;
+                        shell.startPicker();
+                    }
+                }
+
+                BarButton {
+                    id: captureButton
+
+                    anchors.right: recordButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.height - bar.padding * 2
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: shell.shotOpen && shell.shotAction === "screenshot"
+                    text: ""
+                    onClicked: {
+                        calendar.visible = false;
+                        clockPopup.visible = false;
+                        shell.launcherOpen = false;
+                        shell.wallpaperOpen = false;
+                        shell.startShot("screenshot");
+                    }
+                }
+
+                BarButton {
+                    id: recordButton
+
+                    function clock(total) {
+                        const m = Math.floor(total / 60);
+                        const s = total % 60;
+                        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+                    }
+
+                    anchors.right: wallpaperButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.height - bar.padding * 2
+                    radius: bar.innerRadius
+                    fontSize: Capture.recording ? 13 : 14
+                    icon: !Capture.recording
+                    active: shell.shotOpen && shell.shotAction === "record"
+                    textColor: Capture.recording ? "#f7768e" : "#ffffff"
+                    pulse: Capture.recording
+                    text: Capture.recording ? "\uf111  " + clock(Capture.seconds) : ""
+                    onClicked: {
+                        if (Capture.recording) {
+                            Capture.stopRecording();
+                            return;
+                        }
+                        calendar.visible = false;
+                        clockPopup.visible = false;
+                        shell.launcherOpen = false;
+                        shell.wallpaperOpen = false;
+                        shell.startShot("record");
+                    }
+                }
+
+                BarButton {
+                    id: keyboardButton
 
                     anchors.right: dateButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.height - bar.padding * 2
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: keyboardPopup.visible
+                    text: ""
+                    onClicked: {
+                        if (keyboardPopup.visible) {
+                            keyboardPopup.visible = false;
+                        } else {
+                            calendar.visible = false;
+                            clockPopup.visible = false;
+                            updatesPopup.visible = false;
+                            shell.powerOpen = false;
+                            shell.centerOpen = false;
+                            shell.launcherOpen = false;
+                            shell.wallpaperOpen = false;
+                            keyboardPopup.visible = true;
+                        }
+                    }
+                }
+
+                BarButton {
+                    id: wallpaperButton
+
+                    anchors.right: keyboardButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.height - bar.padding * 2
@@ -137,9 +476,31 @@ ShellRoot {
                 }
 
                 BarButton {
-                    id: dateButton
+                    id: powerButton
 
                     anchors.right: parent.right
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.height - bar.padding * 2
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: shell.powerOpen
+                    text: ""
+                    onClicked: {
+                        calendar.visible = false;
+                        clockPopup.visible = false;
+                        shell.launcherOpen = false;
+                        shell.wallpaperOpen = false;
+                        shell.powerScreen = modelData.name;
+                        shell.powerOpen = !shell.powerOpen;
+                    }
+                }
+
+                BarButton {
+                    id: dateButton
+
+                    anchors.right: powerButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.height - bar.padding * 2
@@ -161,12 +522,48 @@ ShellRoot {
             }
 
             BarPopup {
+                id: updatesPopup
+                screen: modelData
+
+                target: updatesButton
+                bar: bar
+                contentWidth: updatesPanel.implicitWidth
+                contentHeight: updatesPanel.implicitHeight
+
+                UpdatesPanel {
+                    id: updatesPanel
+                    anchors.fill: parent
+                }
+            }
+
+            BarPopup {
+                id: keyboardPopup
+
+                screen: modelData
+                target: keyboardButton
+                bar: bar
+                contentWidth: keyboardPanel.implicitWidth
+                contentHeight: keyboardPanel.implicitHeight
+
+                KeyboardPanel {
+                    id: keyboardPanel
+                    anchors.fill: parent
+                    onViewRequested: id => {
+                        keyboardPopup.visible = false;
+                        shell.keyboardScreen = modelData.name;
+                        shell.keyboardView = id;
+                    }
+                }
+            }
+
+            BarPopup {
                 id: calendar
+                screen: modelData
 
                 target: dateButton
                 bar: bar
-                implicitWidth: panel.implicitWidth
-                implicitHeight: panel.implicitHeight
+                contentWidth: panel.implicitWidth
+                contentHeight: panel.implicitHeight
 
                 CalendarPanel {
                     id: panel
@@ -176,11 +573,12 @@ ShellRoot {
 
             BarPopup {
                 id: clockPopup
+                screen: modelData
 
                 target: clockButton
                 bar: bar
-                implicitWidth: clockPanel.implicitWidth
-                implicitHeight: clockPanel.implicitHeight
+                contentWidth: clockPanel.implicitWidth
+                contentHeight: clockPanel.implicitHeight
 
                 SystemClock {
                     enabled: clockPopup.visible
@@ -228,6 +626,49 @@ ShellRoot {
             anchors.centerIn: parent
             onCloseRequested: shell.launcherOpen = false
             onWallpaperRequested: shell.wallpaperOpen = true
+        }
+    }
+
+    PanelWindow {
+        id: powerWindow
+
+        // En el monitor de la barra donde se pulsó.
+        screen: Quickshell.screens.find(s => s.name === shell.powerScreen) ?? Quickshell.screens[0]
+        visible: shell.powerOpen
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        Item {
+            anchors.fill: parent
+            focus: true
+            Keys.onEscapePressed: shell.powerOpen = false
+            Keys.forwardTo: [powerPanel]
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, 0.4)
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: shell.powerOpen = false
+            }
+
+            PowerPanel {
+                id: powerPanel
+
+                anchors.centerIn: parent
+                onDone: shell.powerOpen = false
+            }
         }
     }
 
@@ -284,5 +725,315 @@ ShellRoot {
                 flow: polkitAgent.flow
             }
         }
+    }
+
+    PanelWindow {
+        id: pickerWindow
+
+        screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+        visible: shell.pickerOpen
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        Loader {
+            anchors.fill: parent
+            focus: true
+            active: pickerWindow.visible
+            sourceComponent: ColorPicker {
+                source: shell.pickerFile
+                onCloseRequested: shell.pickerOpen = false
+            }
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: shotWindow
+
+            required property var modelData
+            screen: modelData
+            visible: shell.shotOpen
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: shell.shotScreen === modelData.name ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+
+            Loader {
+                anchors.fill: parent
+                focus: true
+                active: shotWindow.visible
+                sourceComponent: ScreenshotOverlay {
+                    source: shell.shotFile(shotWindow.modelData.name)
+                    windows: shell.shotWindows
+                    origin: Qt.point(shotWindow.modelData.x, shotWindow.modelData.y)
+                    mode: shell.shotMode
+                    recording: shell.shotAction === "record"
+                    withAudio: Capture.withAudio
+                    onAudioToggled: Capture.withAudio = !Capture.withAudio
+                    showToolbar: shell.shotScreen === shotWindow.modelData.name
+                    dragActive: shell.shotDragging
+                    dragRect: shell.shotRect
+                    dragCursor: shell.shotCursor
+                    onModeRequested: id => {
+                        shell.shotDragging = false;
+                        shell.shotMode = id;
+                    }
+                    onDragStarted: p => {
+                        shell.shotPress = p;
+                        shell.shotCursor = p;
+                        shell.shotDragging = true;
+                    }
+                    onPointerEntered: shell.shotScreen = shotWindow.modelData.name
+                    onDragMoved: p => shell.shotCursor = p
+                    onDragFinished: {
+                        // Se copia antes de soltar: la selección se recalcula al terminar el arrastre.
+                        const r = shell.shotRect;
+                        shell.shotDragging = false;
+                        if (r.width < 2 || r.height < 2)
+                            return;
+                        shell.shotOpen = false;
+                        shell.shotDone(`${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+                    }
+                    onCloseRequested: shell.shotOpen = false
+                    onCaptured: geometry => {
+                        shell.shotOpen = false;
+                        shell.shotDone(geometry);
+                    }
+                }
+            }
+        }
+    }
+
+    // Marco rojo alrededor de lo que se graba. Va por fuera del área: wf-recorder no lo captura.
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: frameWindow
+
+            required property var modelData
+            readonly property rect zone: Capture.area
+            readonly property int thickness: 3
+            readonly property bool fullScreen: zone.x === modelData.x && zone.y === modelData.y && zone.width === modelData.width && zone.height === modelData.height
+
+            screen: modelData
+            visible: Capture.recording && zone.width > 0 && !fullScreen
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            mask: Region {}
+
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+
+            Rectangle {
+                x: frameWindow.zone.x - frameWindow.modelData.x - frameWindow.thickness
+                y: frameWindow.zone.y - frameWindow.modelData.y - frameWindow.thickness
+                width: frameWindow.zone.width + frameWindow.thickness * 2
+                height: frameWindow.zone.height + frameWindow.thickness * 2
+                color: "transparent"
+                border.width: frameWindow.thickness
+                border.color: "#f7768e"
+            }
+        }
+    }
+
+    PanelWindow {
+        id: notificationWindow
+
+        screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+        visible: notifications.trackedNotifications.values.length > 0 && !shell.centerOpen
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        implicitWidth: 380
+        implicitHeight: notificationList.contentHeight
+
+        anchors {
+            top: true
+            right: true
+        }
+        // Justo debajo de la barra, con el mismo margen que usa Hyprland.
+        margins {
+            top: HyprGaps.top + 32 + HyprGaps.top
+            right: HyprGaps.right
+        }
+
+        ListView {
+            id: notificationList
+
+            anchors.fill: parent
+            interactive: false
+            spacing: 8
+            model: notifications.trackedNotifications
+
+            delegate: NotificationCard {
+                required property var modelData
+
+                width: notificationList.width
+                notification: modelData
+            }
+
+            add: Transition {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 }
+                NumberAnimation { property: "x"; from: 40; duration: 200; easing.type: Easing.OutCubic }
+            }
+            remove: Transition {
+                ParallelAnimation {
+                    NumberAnimation { property: "x"; to: 420; duration: 200; easing.type: Easing.InCubic }
+                    NumberAnimation { property: "opacity"; to: 0; duration: 200 }
+                }
+            }
+            displaced: Transition {
+                NumberAnimation { properties: "y"; duration: 180; easing.type: Easing.OutCubic }
+            }
+        }
+    }
+
+    PanelWindow {
+        id: keyboardWindow
+
+        screen: Quickshell.screens.find(s => s.name === shell.keyboardScreen) ?? Quickshell.screens[0]
+        visible: shell.keyboardView !== ""
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        Item {
+            anchors.fill: parent
+            focus: true
+            Keys.onEscapePressed: shell.keyboardView = ""
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, 0.4)
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: shell.keyboardView = ""
+            }
+
+            KeyboardView {
+                anchors.centerIn: parent
+                layoutId: shell.keyboardView === "" ? "engrammer" : shell.keyboardView
+
+                // Un clic dentro no cierra.
+                MouseArea {
+                    anchors.fill: parent
+                    z: -1
+                }
+            }
+        }
+    }
+
+    // Centro de notificaciones: entra deslizándose desde el borde derecho.
+    Variants {
+        model: Quickshell.screens
+
+    PanelWindow {
+        id: centerWindow
+
+        required property var modelData
+        readonly property bool mine: shell.centerOpen && shell.centerScreen === modelData.name
+
+        readonly property int panelWidth: 380
+        // Mientras el panel está fuera, la ventana no capta clics.
+        readonly property bool active: mine || centerPanel.x < screen.width
+
+        screen: modelData
+        // Siempre mapeada (sin clics cuando está inactiva): así el deslizado empieza al instante.
+        visible: true
+        mask: active ? null : emptyMask
+
+        Region {
+            id: emptyMask
+        }
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: mine ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        Item {
+            anchors.fill: parent
+            focus: true
+            Keys.onEscapePressed: shell.centerOpen = false
+
+            MouseArea {
+                anchors.fill: parent
+                enabled: centerWindow.mine
+                acceptedButtons: Qt.AllButtons
+                onClicked: shell.centerOpen = false
+            }
+
+            NotificationCenter {
+                id: centerPanel
+
+                width: centerWindow.panelWidth
+                // Bajo la barra, con los mismos márgenes de Hyprland.
+                y: HyprGaps.top + 32 + HyprGaps.top
+                height: centerWindow.screen.height - y - HyprGaps.top
+                x: centerWindow.mine ? centerWindow.screen.width - width - HyprGaps.right : centerWindow.screen.width + 10
+                opacity: centerWindow.mine ? 1 : 0
+
+                Behavior on x {
+                    NumberAnimation {
+                        duration: centerWindow.mine ? 220 : 180
+                        easing.type: centerWindow.mine ? Easing.OutCubic : Easing.InCubic
+                    }
+                }
+
+                Behavior on opacity {
+                    NumberAnimation { duration: 140 }
+                }
+
+                // Un clic dentro del panel no llega al fondo.
+                MouseArea {
+                    anchors.fill: parent
+                    z: -1
+                    acceptedButtons: Qt.AllButtons
+                }
+            }
+        }
+    }
     }
 }

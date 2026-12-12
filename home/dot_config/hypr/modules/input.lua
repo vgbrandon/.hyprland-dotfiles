@@ -1,6 +1,6 @@
 hl.config({
     input = {
-        kb_layout  = "engrammer",
+        kb_layout  = "engrammer,us",
         kb_variant = "",
         kb_model   = "",
         kb_options = "",
