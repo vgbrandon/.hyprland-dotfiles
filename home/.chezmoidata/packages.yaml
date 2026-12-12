@@ -37,9 +37,11 @@ packages:
       - awww
       - quickshell
       - ffmpeg
+      - wf-recorder
+      - libnotify
+      - pacman-contrib
       # Apps
       - kitty
-      - dunst
       - thunar
       - gvfs
       - thunar-volman
@@ -82,6 +84,7 @@ packages:
   # Paquetes que ya no se usan: el instalador los desinstala si siguen en el sistema.
   remove:
     pacman:
+      - dunst
       - wofi
       - polkit-kde-agent
       - hyprpicker
