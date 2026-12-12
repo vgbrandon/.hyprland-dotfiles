@@ -2,6 +2,7 @@
 {{- $profile := index .packages .profile -}}
 {{- $pacman := concat .packages.common.pacman $profile.pacman | uniq -}}
 {{- $aur := concat .packages.common.aur $profile.aur | uniq -}}
+{{- $remove := .packages.remove.pacman -}}
 #!/usr/bin/env bash
 # packages.yaml: {{ .packages | toJson | sha256sum }}
 set -euo pipefail
@@ -14,5 +15,14 @@ sudo pacman -S --needed --noconfirm {{ $pacman | join " " }}
 {{ if $aur -}}
 echo ":: Instalando paquetes del AUR"
 paru -S --needed --noconfirm {{ $aur | join " " }}
+{{- end }}
+
+{{ if $remove -}}
+echo ":: Quitando paquetes que ya no se usan"
+for pkg in {{ $remove | join " " }}; do
+  if pacman -Qq "$pkg" >/dev/null 2>&1; then
+    sudo pacman -Rns --noconfirm "$pkg" || echo "No se pudo quitar $pkg (¿lo necesita otro paquete?)"
+  fi
+done
 {{- end }}
 {{- end }}

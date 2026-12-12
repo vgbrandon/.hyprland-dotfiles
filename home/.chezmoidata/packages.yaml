@@ -78,3 +78,10 @@ packages:
     pacman:
       - brightnessctl
     aur: []
+
+  # Paquetes que ya no se usan: el instalador los desinstala si siguen en el sistema.
+  remove:
+    pacman:
+      - wofi
+      - polkit-kde-agent
+      - hyprpicker
