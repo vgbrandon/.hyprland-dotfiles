@@ -214,7 +214,7 @@ Rectangle {
             id: slot
 
             anchors.right: parent.right
-            anchors.rightMargin: 14
+            anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             width: 28
             height: 28
