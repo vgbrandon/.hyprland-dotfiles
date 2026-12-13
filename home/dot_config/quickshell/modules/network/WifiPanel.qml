@@ -273,9 +273,9 @@ Rectangle {
 
                             anchors.fill: parent
                             anchors.leftMargin: 12
-                            anchors.rightMargin: 12
+                            anchors.rightMargin: 38
                             verticalAlignment: TextInput.AlignVCenter
-                            echoMode: TextInput.Password
+                            echoMode: peek.shown ? TextInput.Normal : TextInput.Password
                             color: "#ffffff"
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 12
@@ -299,6 +299,24 @@ Rectangle {
                                 color: Qt.rgba(1, 1, 1, 0.35)
                                 font: field.font
                             }
+                        }
+
+                        // Ver la clave mientras se escribe; no roba el foco al campo.
+                        Text {
+                            id: peek
+
+                            property bool shown: false
+
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: shown ? "󰈈" : "󰈉"
+                            color: shown ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.5)
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 14
+
+                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: peek.shown = !peek.shown }
                         }
                     }
 
