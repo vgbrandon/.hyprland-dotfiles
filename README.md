@@ -18,10 +18,10 @@ install.sh              # bootstrap (el link de arriba)
 home/
   .chezmoi.toml.tmpl    # prompts, sourceDir, cifrado age
   .chezmoiignore        # exclusiones por perfil
-  .chezmoidata/         # packages.yaml, services.yaml, hosts.yaml, theme.yaml
+  .chezmoidata/         # packages.yaml, services.yaml, theme.yaml
   .chezmoiscripts/      # 00 clave age -> 10 paru -> 20 paquetes -> 30 servicios
   key.txt.age           # clave privada age cifrada con passphrase
-  dot_config/hypr/      # hyprland.lua + modules/ (monitors.lua.tmpl es el único templado)
+  dot_config/hypr/      # hyprland.lua + modules/
 ```
 
 ## Uso diario
@@ -36,7 +36,7 @@ home/
 | Actualizar desde GitHub | `chezmoi update` |
 
 - **Paquetes nuevos**: añádelos a `home/.chezmoidata/packages.yaml`; el siguiente `chezmoi apply` los instala.
-- **Monitores**: edita `home/.chezmoidata/hosts.yaml`.
+- **Monitores**: se configuran desde el panel de pantallas de quickshell, que escribe `~/.config/hypr/modules/monitors.lua` (fuera de chezmoi).
 - **Teclado**: distribución [Engrammer](https://github.com/sunaku/engrammer) (copia propia en `home/dot_config/xkb/symbols/engrammer`), activada en `modules/input.lua`. Solo aplica dentro de Hyprland: sddm y la TTY siguen en `us`.
   - Si la distribución no compila, Hyprland vuelve a `us` y muestra el error en pantalla.
   - Recuperación: `Ctrl+Alt+F2` (TTY en `us`), cambia `kb_layout` a `"us"` en `~/.hyprland-dotfiles/home/dot_config/hypr/modules/input.lua` y ejecuta `chezmoi apply`.
