@@ -9,5 +9,7 @@ echo ":: Cambiando systemd-networkd por NetworkManager (la red se corta unos seg
 sudo systemctl enable NetworkManager.service
 sudo systemctl disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
 # Si NetworkManager no arranca, ~/.local/bin/network-rescue devuelve la red anterior.
-sudo systemctl stop systemd-networkd.socket systemd-networkd.service
+# Todos los sockets de networkd lo reactivan al pararlo, de ahí que se paren antes que el servicio.
+sudo systemctl stop systemd-networkd.socket systemd-networkd-varlink.socket systemd-networkd-resolve-hook.socket systemd-networkd-varlink-metrics.socket
+sudo systemctl stop systemd-networkd.service
 sudo systemctl start NetworkManager.service || { echo "!! NetworkManager no arrancó: ejecuta network-rescue"; exit 1; }
