@@ -129,8 +129,9 @@ Rectangle {
             anchors.margins: 1
 
             Text {
-                x: 0
-                width: 48
+                // El glifo trae holgura interna a la izquierda: se compensa para centrarlo.
+                x: -2
+                width: 55
                 height: parent.height
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -141,7 +142,7 @@ Rectangle {
             }
 
             Rectangle {
-                x: 48
+                x: 55
                 width: 1
                 height: parent.height
                 color: Qt.rgba(1, 1, 1, 0.07)
@@ -158,7 +159,7 @@ Rectangle {
             id: input
 
             anchors.left: parent.left
-            anchors.leftMargin: 64
+            anchors.leftMargin: 71
             anchors.right: parent.right
             anchors.rightMargin: 72
             anchors.verticalCenter: parent.verticalCenter
