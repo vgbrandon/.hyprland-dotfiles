@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Widgets
 import Quickshell.Services.Pipewire
 import qs.components
 import qs.services
@@ -6,45 +7,60 @@ import qs.services
 Rectangle {
     id: root
 
-    readonly property int padding: 10
+    // 0 salida, 1 entrada, 2 aplicaciones.
+    property int tab: 0
+    readonly property bool input: tab === 1
+    readonly property var node: input ? Audio.source : Audio.sink
+    readonly property real volume: node?.audio?.volume ?? 0
+    readonly property bool muted: node?.audio?.muted ?? false
 
-    implicitWidth: 360
-    implicitHeight: column.y + column.height + padding
+    readonly property int margin: 10
+
+    implicitWidth: 340
+    implicitHeight: frame.height + margin * 2
     radius: HyprGaps.rounding
     color: "#1a1b26"
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.08)
+    clip: true
+
+    Behavior on implicitHeight { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+
+    // Las líneas separadoras llegan de lado a lado del marco.
+    component Separator: Rectangle {
+        width: parent ? parent.width : 0
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.07)
+    }
 
     component Heading: Text {
+        leftPadding: 16
+        topPadding: 10
+        bottomPadding: 6
         color: Qt.rgba(1, 1, 1, 0.4)
         font.family: "JetBrainsMono Nerd Font"
         font.pixelSize: 10
         font.letterSpacing: 1.5
-        leftPadding: 8
-        topPadding: 6
-        bottomPadding: 6
     }
 
-    // Icono (silencia), barra y porcentaje de un nodo.
     component VolumeRow: Item {
         id: vrow
 
         required property var node
-        property string glyph: ""
-        property string mutedGlyph: ""
+        property string glyph: "󰕾"
+        property string mutedGlyph: "󰝟"
+        property bool showPercent: true
         readonly property real volume: node?.audio?.volume ?? 0
         readonly property bool muted: node?.audio?.muted ?? false
 
-        width: parent.width
-        height: 34
+        width: parent ? parent.width : 0
+        height: 36
 
         BarButton {
-            id: muteButton
+            id: mute
 
-            x: 4
+            x: 12
             anchors.verticalCenter: parent.verticalCenter
-            implicitHeight: 28
-            radius: Math.max(0, HyprGaps.rounding - 2)
+            implicitHeight: 26
+            radius: 8
             fontSize: 15
             icon: true
             text: vrow.muted ? vrow.mutedGlyph : vrow.glyph
@@ -53,10 +69,10 @@ Rectangle {
         }
 
         VolumeSlider {
-            anchors.left: muteButton.right
+            anchors.left: mute.right
             anchors.leftMargin: 10
             anchors.right: percent.left
-            anchors.rightMargin: 10
+            anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             value: vrow.volume
             muted: vrow.muted
@@ -67,18 +83,19 @@ Rectangle {
             id: percent
 
             anchors.right: parent.right
-            anchors.rightMargin: 8
+            anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter
-            width: 38
+            width: vrow.showPercent ? 36 : 0
+            visible: vrow.showPercent
             horizontalAlignment: Text.AlignRight
             text: Math.round(vrow.volume * 100) + "%"
             color: vrow.muted ? Qt.rgba(1, 1, 1, 0.4) : "#ffffff"
             font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 12
+            font.pixelSize: 11
         }
     }
 
-    // Dispositivo seleccionable; el predeterminado queda sombreado.
+    // El dispositivo predeterminado lleva el punto relleno.
     component DeviceRow: Rectangle {
         id: drow
 
@@ -86,24 +103,32 @@ Rectangle {
         required property bool current
         signal picked
 
-        width: parent.width
-        height: 34
-        radius: Math.max(0, HyprGaps.rounding - root.padding + 2)
-        color: current ? Qt.rgba(0.48, 0.64, 0.97, 0.16) : Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered ? 0.06 : 0)
-        border.width: current ? 1 : 0
-        border.color: Qt.rgba(0.48, 0.64, 0.97, 0.6)
+        width: parent ? parent.width : 0
+        height: 30
+        color: Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered ? 0.05 : 0)
 
         Behavior on color { ColorAnimation { duration: 100 } }
 
+        Rectangle {
+            x: 16
+            anchors.verticalCenter: parent.verticalCenter
+            width: 8
+            height: 8
+            radius: 4
+            color: drow.current ? "#7aa2f7" : "transparent"
+            border.width: 1
+            border.color: drow.current ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.3)
+        }
+
         Text {
             anchors.left: parent.left
-            anchors.leftMargin: 12
+            anchors.leftMargin: 34
             anchors.right: parent.right
-            anchors.rightMargin: 12
+            anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
-            text: drow.node.description || drow.node.nickname || drow.node.name
+            text: Audio.name(drow.node)
             elide: Text.ElideRight
-            color: "#ffffff"
+            color: drow.current ? "#ffffff" : Qt.rgba(1, 1, 1, 0.65)
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 12
         }
@@ -119,90 +144,209 @@ Rectangle {
         }
     }
 
-    Column {
-        id: column
+    Rectangle {
+        id: frame
 
-        x: root.padding
-        y: root.padding
-        width: parent.width - root.padding * 2
-        spacing: 2
+        x: root.margin
+        y: root.margin
+        width: parent.width - root.margin * 2
+        height: column.height + 2
+        radius: 10
+        color: "transparent"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
 
-        Heading { text: "SALIDA" }
+        Column {
+            id: column
 
-        VolumeRow {
-            node: Audio.sink
-            glyph: "󰕾"
-            mutedGlyph: "󰝟"
-        }
+            x: 1
+            y: 1
+            width: parent.width - 2
 
-        Repeater {
-            model: Audio.sinks
+            Item {
+                width: parent.width
+                height: 56
 
-            DeviceRow {
-                required property var modelData
+                // Recorta el resaltado a las esquinas redondeadas del selector.
+                ClippingRectangle {
+                    x: 12
+                    y: 12
+                    width: parent.width - 24
+                    height: 32
+                    radius: 8
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.12)
 
-                width: column.width
-                node: modelData
-                current: modelData === Audio.sink
-                onPicked: Pipewire.preferredDefaultAudioSink = modelData
+                    Rectangle {
+                        x: root.tab * width
+                        width: parent.width / 3
+                        height: parent.height
+                        color: Qt.rgba(0.48, 0.64, 0.97, 0.15)
+
+                        Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                    }
+
+                    Row {
+                        anchors.fill: parent
+
+                        Repeater {
+                            model: ["Salida", "Entrada", "Apps"]
+
+                            Item {
+                                id: segment
+
+                                required property string modelData
+                                required property int index
+                                readonly property bool selected: root.tab === index
+
+                                width: parent.width / 3
+                                height: parent.height
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    color: Qt.rgba(1, 1, 1, segment.selected ? 0 : segmentHover.hovered ? 0.04 : 0)
+
+                                    Behavior on color { ColorAnimation { duration: 100 } }
+                                }
+
+                                Rectangle {
+                                    visible: segment.index > 0
+                                    width: 1
+                                    height: parent.height
+                                    color: Qt.rgba(1, 1, 1, 0.12)
+                                }
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: segment.modelData
+                                    color: segment.selected ? "#ffffff" : Qt.rgba(1, 1, 1, 0.5)
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 12
+                                }
+
+                                HoverHandler {
+                                    id: segmentHover
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+
+                                TapHandler {
+                                    onTapped: root.tab = segment.index
+                                }
+                            }
+                        }
+                    }
+                }
             }
-        }
 
-        Heading {
-            text: "ENTRADA"
-            topPadding: 14
-        }
-
-        VolumeRow {
-            node: Audio.source
-            glyph: "󰍬"
-            mutedGlyph: "󰍭"
-        }
-
-        Repeater {
-            model: Audio.sources
-
-            DeviceRow {
-                required property var modelData
-
-                width: column.width
-                node: modelData
-                current: modelData === Audio.source
-                onPicked: Pipewire.preferredDefaultAudioSource = modelData
-            }
-        }
-
-        Heading {
-            visible: Audio.streams.length > 0
-            text: "APLICACIONES"
-            topPadding: 14
-        }
-
-        Repeater {
-            model: Audio.streams
+            Separator {}
 
             Column {
-                id: app
+                width: parent.width
+                visible: root.tab < 2
 
-                required property var modelData
+                Item {
+                    width: parent.width
+                    height: 70
 
-                width: column.width
+                    Text {
+                        x: 16
+                        y: 14
+                        width: parent.width - 100
+                        text: Audio.name(root.node)
+                        elide: Text.ElideRight
+                        color: "#ffffff"
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 12
+                    }
+
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16
+                        y: 8
+                        text: Math.round(root.volume * 100) + "%"
+                        color: root.muted ? Qt.rgba(1, 1, 1, 0.35) : "#7aa2f7"
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 20
+                        font.bold: true
+                    }
+
+                    VolumeRow {
+                        y: 32
+                        node: root.node
+                        glyph: root.input ? "󰍬" : "󰕾"
+                        mutedGlyph: root.input ? "󰍭" : "󰝟"
+                        showPercent: false
+                    }
+                }
+
+                Separator {}
+
+                Heading { text: "DISPOSITIVOS" }
+
+                Repeater {
+                    model: root.input ? Audio.sources : Audio.sinks
+
+                    DeviceRow {
+                        required property var modelData
+
+                        width: column.width
+                        node: modelData
+                        current: modelData === root.node
+                        onPicked: {
+                            if (root.input)
+                                Pipewire.preferredDefaultAudioSource = modelData;
+                            else
+                                Pipewire.preferredDefaultAudioSink = modelData;
+                        }
+                    }
+                }
+
+                Item { width: 1; height: 6 }
+            }
+
+            Column {
+                width: parent.width
+                visible: root.tab === 2
+
+                Item { width: 1; height: 8 }
+
+                Repeater {
+                    model: Audio.streams
+
+                    Column {
+                        id: app
+
+                        required property var modelData
+
+                        width: column.width
+
+                        Text {
+                            leftPadding: 16
+                            width: parent.width
+                            text: Audio.label(app.modelData)
+                            elide: Text.ElideRight
+                            color: Qt.rgba(1, 1, 1, 0.7)
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 11
+                        }
+
+                        VolumeRow { node: app.modelData }
+                    }
+                }
 
                 Text {
-                    leftPadding: 8
-                    width: parent.width
-                    text: Audio.label(app.modelData)
-                    elide: Text.ElideRight
-                    color: Qt.rgba(1, 1, 1, 0.7)
+                    visible: Audio.streams.length === 0
+                    leftPadding: 16
+                    topPadding: 6
+                    bottomPadding: 10
+                    text: "Nada está sonando"
+                    color: Qt.rgba(1, 1, 1, 0.4)
                     font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 11
+                    font.pixelSize: 12
                 }
 
-                VolumeRow {
-                    node: app.modelData
-                    glyph: "󰕾"
-                    mutedGlyph: "󰝟"
-                }
+                Item { width: 1; height: 4 }
             }
         }
     }
