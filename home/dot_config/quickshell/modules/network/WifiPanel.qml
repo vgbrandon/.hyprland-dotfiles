@@ -229,7 +229,10 @@ Rectangle {
                     TapHandler {
                         id: tap
 
-                        onTapped: {
+                        // El campo de la clave cuelga de la fila: sus clics no son de la fila.
+                        onTapped: eventPoint => {
+                            if (eventPoint.position.y > root.rowHeight)
+                                return;
                             root.failure = "";
                             if (row.modelData.connected) {
                                 row.modelData.disconnect();
@@ -246,7 +249,9 @@ Rectangle {
                     TapHandler {
                         acceptedButtons: Qt.RightButton
                         enabled: row.modelData.known
-                        onTapped: {
+                        onTapped: eventPoint => {
+                            if (eventPoint.position.y > root.rowHeight)
+                                return;
                             row.modelData.forget();
                             root.failure = "";
                             if (row.secured) {
