@@ -31,7 +31,7 @@ Rectangle {
     Binding {
         target: NetworkState
         property: "scanning"
-        value: root.visible && root.asking === null
+        value: root.visible
     }
 
     component Separator: Rectangle {
