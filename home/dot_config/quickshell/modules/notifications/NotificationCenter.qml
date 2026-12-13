@@ -176,6 +176,15 @@ Rectangle {
                         source: entry.icon
                     }
 
+                    Text {
+                        x: parent.width - width - 14
+                        y: 12
+                        text: Qt.formatTime(new Date(entry.time), "hh:mm")
+                        color: Qt.rgba(1, 1, 1, 0.35)
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 10
+                    }
+
                     Column {
                         id: column
 
@@ -184,29 +193,17 @@ Rectangle {
                         width: parent.width - 80
                         spacing: 2
 
-                        Item {
-                            width: parent.width
-                            height: 14
-
-                            Text {
-                                text: entry.app.toUpperCase()
-                                color: "#7aa2f7"
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 10
-                                font.letterSpacing: 1
-                            }
-
-                            Text {
-                                anchors.right: parent.right
-                                text: Qt.formatTime(new Date(entry.time), "hh:mm")
-                                color: Qt.rgba(1, 1, 1, 0.35)
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 10
-                            }
+                        Text {
+                            visible: entry.app !== ""
+                            text: entry.app.toUpperCase()
+                            color: "#7aa2f7"
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 10
+                            font.letterSpacing: 1
                         }
 
                         Text {
-                            width: parent.width
+                            width: parent.width - (entry.app === "" ? 44 : 0)
                             text: entry.summary
                             elide: Text.ElideRight
                             color: "#ffffff"

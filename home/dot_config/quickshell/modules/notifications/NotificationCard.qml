@@ -64,6 +64,15 @@ Rectangle {
             source: root.iconSource
         }
 
+        Text {
+            x: parent.width - width - 14
+            y: 12
+            text: Qt.formatTime(root.stamp, "hh:mm")
+            color: Qt.rgba(1, 1, 1, 0.35)
+            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: 10
+        }
+
         Column {
             id: column
 
@@ -72,29 +81,17 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
 
-            Item {
-                width: parent.width
-                height: 14
-
-                Text {
-                    text: root.appName.toUpperCase()
-                    color: "#7aa2f7"
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
-                    font.letterSpacing: 1
-                }
-
-                Text {
-                    anchors.right: parent.right
-                    text: Qt.formatTime(root.stamp, "hh:mm")
-                    color: Qt.rgba(1, 1, 1, 0.35)
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
-                }
+            Text {
+                visible: root.appName !== ""
+                text: root.appName.toUpperCase()
+                color: "#7aa2f7"
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 10
+                font.letterSpacing: 1
             }
 
             Text {
-                width: parent.width
+                width: parent.width - (root.appName === "" ? 44 : 0)
                 text: root.notification?.summary ?? ""
                 elide: Text.ElideRight
                 color: "#ffffff"
