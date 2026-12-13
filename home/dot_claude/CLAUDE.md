@@ -36,7 +36,7 @@ Edítalo con `chezmoi edit ~/.claude/CLAUDE.md`, no directamente.
 - `main` es lo que instala el link único (`install.sh`). Nunca debe quedar roto.
 - **chezmoi aplica la rama activa.** Tras abandonar una rama: volver a `main` y `chezmoi apply`. Los paquetes que instaló una rama (`run_onchange_` de `packages.yaml`) no se desinstalan al volver.
 - `chezmoi init` regenera `~/.config/chezmoi/chezmoi.toml` desde `home/.chezmoi.toml.tmpl`. Los cambios de config van en la plantilla; solo se conservan los valores `prompt*Once`.
-- Hyprland usa config en **Lua** (`hyprland.lua` + `modules/`). Solo `monitors.lua.tmpl` es plantilla.
+- Hyprland usa config en **Lua** (`hyprland.lua` + `modules/`). Ninguna es plantilla. `monitors.lua` no está en chezmoi: lo escribe el panel de pantallas de quickshell.
 - Teclado **Engrammer** (`~/.config/xkb/symbols/engrammer`). Los atajos se resuelven por letra en Engrammer, no por tecla física QWERTY; indicar la tecla física al proponer atajos. sddm y la TTY siguen en `us`.
 - chezmoi escribe `~/.config/hypr` antes que `~/.config/xkb`; por eso existe `run_onchange_after_40-reload-hyprland`.
 - Validar antes de pedir que se aplique:
