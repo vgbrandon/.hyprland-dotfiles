@@ -16,7 +16,7 @@ Singleton {
     property int remaining: 0
     readonly property int timeout: 15
     // Fuera de chezmoi: lo que se guarda aquí sobrevive a «chezmoi apply».
-    readonly property string localFile: Quickshell.env("HOME") + "/.config/hypr/modules/monitors-local.lua"
+    readonly property string localFile: Quickshell.env("HOME") + "/.config/hypr/modules/monitors.lua"
 
     // Monitor principal: el único con barra. Se guarda aparte de Hyprland, que no tiene ese concepto.
     property string primary: ""
@@ -115,7 +115,8 @@ Singleton {
     function keep() {
         countdown.stop();
         pending = false;
-        saveFile.setText("-- Escrito por el panel de pantallas; se carga tras monitors.lua.\n" + toLua(applied) + "\n");
+        // El último bloque cubre monitores nuevos que aún no están en la lista.
+        saveFile.setText("-- Escrito por el panel de pantallas de quickshell.\n" + toLua(applied) + '\nhl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })\n');
     }
 
     function revert() {
