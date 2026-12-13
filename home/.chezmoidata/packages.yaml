@@ -8,6 +8,7 @@ packages:
       - github-cli
       - chezmoi
       - openssh
+      - networkmanager
       - htop
       - wget
       - nano
