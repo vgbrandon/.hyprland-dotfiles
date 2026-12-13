@@ -3,9 +3,9 @@
 add_newline = true
 
 [character]
-success_symbol = '[❯](bold green)'
-error_symbol = '[❯](bold red)'
-vimcmd_symbol = '[❮](bold green)'
+success_symbol = '[➜](bold green)'
+error_symbol = '[➜](bold red)'
+vimcmd_symbol = '[⬅](bold green)'
 
 [cmd_duration]
 min_time = 2_000
@@ -99,6 +99,28 @@ symbol = " "
 
 [git_commit]
 tag_symbol = '  '
+
+[git_status]
+format = '([$all_status$ahead_behind]($style) )'
+conflicted = " "
+ahead = "${count} "
+behind = "${count} "
+diverged = " ${ahead_count} ${behind_count} "
+up_to_date = " "
+untracked = " "
+stashed = " "
+modified = " "
+staged = " "
+renamed = " "
+deleted = " "
+
+[git_state]
+format = '[$state( $progress_current/$progress_total)]($style) '
+
+[git_metrics]
+disabled = false
+added_style = "bold green"
+deleted_style = "bold red"
 
 [golang]
 symbol = " "
