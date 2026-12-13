@@ -108,110 +108,140 @@ Rectangle {
     }
 
     implicitWidth: 520
-    implicitHeight: 56
+    implicitHeight: frame.height + 20
     radius: HyprGaps.rounding
     color: "#1a1b26"
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.07)
 
-    Text {
-        id: searchIcon
+    ClippingRectangle {
+        id: frame
 
-        anchors.left: parent.left
-        anchors.leftMargin: 20
-        anchors.verticalCenter: parent.verticalCenter
-        text: "\uf002"
-        color: Qt.rgba(1, 1, 1, 0.5)
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 16
-    }
+        x: 10
+        y: 10
+        width: parent.width - 20
+        height: 54
+        radius: 10
+        color: "transparent"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
 
-    TextInput {
-        id: input
+        Item {
+            anchors.fill: parent
+            anchors.margins: 1
 
-        anchors.left: searchIcon.right
-        anchors.leftMargin: 12
-        anchors.right: slot.left
-        anchors.rightMargin: 12
-        anchors.verticalCenter: parent.verticalCenter
-        color: "#ffffff"
-        selectionColor: Qt.rgba(1, 1, 1, 0.25)
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 16
-        clip: true
-        onTextChanged: {
-            root.typed = text;
-            if (!root.completing) {
-                root.query = text;
-                root.current = 0;
-                root.cycled = false;
+            Text {
+                x: 0
+                width: 48
+                height: parent.height
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: "\uf002"
+                color: Qt.rgba(1, 1, 1, 0.55)
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 15
             }
-        }
 
-        Keys.onPressed: event => {
-            if (event.key === Qt.Key_Tab || event.key === Qt.Key_Down) {
-                root.step(1);
-            } else if (event.key === Qt.Key_Backtab || event.key === Qt.Key_Up) {
-                root.step(-1);
-            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                root.launchMatch();
-            } else if (event.key === Qt.Key_Escape) {
-                root.closeRequested();
-            } else {
-                return;
+            Rectangle {
+                x: 48
+                width: 1
+                height: parent.height
+                color: Qt.rgba(1, 1, 1, 0.07)
             }
-            event.accepted = true;
-        }
 
-        // El resto del nombre, tenue, justo tras lo escrito.
-        Text {
-            x: input.contentWidth
+            Rectangle {
+                x: parent.width - 56
+                width: 1
+                height: parent.height
+                color: Qt.rgba(1, 1, 1, 0.07)
+            }
+
+        TextInput {
+            id: input
+
+            anchors.left: parent.left
+            anchors.leftMargin: 64
+            anchors.right: parent.right
+            anchors.rightMargin: 72
             anchors.verticalCenter: parent.verticalCenter
-            text: root.ghost
-            color: Qt.rgba(1, 1, 1, 0.3)
-            font: input.font
-        }
-
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: input.text === "" && !root.match
-            text: "Buscar aplicaciones…"
-            color: Qt.rgba(1, 1, 1, 0.4)
-            font: input.font
-        }
-    }
-
-    Item {
-        id: slot
-
-        anchors.right: parent.right
-        anchors.rightMargin: 16
-        anchors.verticalCenter: parent.verticalCenter
-        width: 28
-        height: 28
-
-        IconImage {
-            anchors.centerIn: parent
-            implicitSize: 28
-            source: root.match && !root.match.glyph ? Quickshell.iconPath(root.match.icon, true) : ""
-            opacity: root.match && !root.match.glyph ? 1 : 0
-            scale: root.match && !root.match.glyph ? 1 : 0.6
-
-            Behavior on opacity { NumberAnimation { duration: 140 } }
-            Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
-        }
-
-        Text {
-            anchors.centerIn: parent
-            text: root.match && root.match.glyph ? root.match.glyph : ""
             color: "#ffffff"
+            selectionColor: Qt.rgba(1, 1, 1, 0.25)
             font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 24
-            opacity: root.match && root.match.glyph ? 1 : 0
-            scale: root.match && root.match.glyph ? 1 : 0.6
+            font.pixelSize: 16
+            clip: true
+            onTextChanged: {
+                root.typed = text;
+                if (!root.completing) {
+                    root.query = text;
+                    root.current = 0;
+                    root.cycled = false;
+                }
+            }
 
-            Behavior on opacity { NumberAnimation { duration: 140 } }
-            Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Tab || event.key === Qt.Key_Down) {
+                    root.step(1);
+                } else if (event.key === Qt.Key_Backtab || event.key === Qt.Key_Up) {
+                    root.step(-1);
+                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    root.launchMatch();
+                } else if (event.key === Qt.Key_Escape) {
+                    root.closeRequested();
+                } else {
+                    return;
+                }
+                event.accepted = true;
+            }
+
+            // El resto del nombre, tenue, justo tras lo escrito.
+            Text {
+                x: input.contentWidth
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.ghost
+                color: Qt.rgba(1, 1, 1, 0.3)
+                font: input.font
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: input.text === "" && !root.match
+                text: "Buscar aplicaciones…"
+                color: Qt.rgba(1, 1, 1, 0.4)
+                font: input.font
+            }
+        }
+
+        Item {
+            id: slot
+
+            anchors.right: parent.right
+            anchors.rightMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: 28
+            height: 28
+
+            IconImage {
+                anchors.centerIn: parent
+                implicitSize: 28
+                source: root.match && !root.match.glyph ? Quickshell.iconPath(root.match.icon, true) : ""
+                opacity: root.match && !root.match.glyph ? 1 : 0
+                scale: root.match && !root.match.glyph ? 1 : 0.6
+
+                Behavior on opacity { NumberAnimation { duration: 140 } }
+                Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+            }
+
+            Text {
+                anchors.centerIn: parent
+                text: root.match && root.match.glyph ? root.match.glyph : ""
+                color: "#ffffff"
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 24
+                opacity: root.match && root.match.glyph ? 1 : 0
+                scale: root.match && root.match.glyph ? 1 : 0.6
+
+                Behavior on opacity { NumberAnimation { duration: 140 } }
+                Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+            }
+        }
         }
     }
 }
