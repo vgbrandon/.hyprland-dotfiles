@@ -4,76 +4,80 @@ import qs.services
 Rectangle {
     id: root
 
-    readonly property int padding: 10
+    readonly property int margin: 10
 
-    // Al pulsar una distribución se pide ver su teclado.
+    // Pide ver el teclado de una distribución en grande.
     signal viewRequested(string layoutId)
 
-    implicitWidth: 340
-    implicitHeight: column.y + column.height + padding
+    implicitWidth: 352
+    implicitHeight: frame.height + margin * 2
     radius: HyprGaps.rounding
     color: "#1a1b26"
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.08)
+    clip: true
 
-    Text {
-        id: header
-
-        x: root.padding + 8
-        y: root.padding + 6
-        text: "DISTRIBUCIONES"
-        color: Qt.rgba(1, 1, 1, 0.4)
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 10
-        font.letterSpacing: 1.5
+    // Las líneas separadoras llegan de lado a lado del marco.
+    component Separator: Rectangle {
+        width: parent ? parent.width : 0
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.07)
     }
 
-    Column {
-        id: column
+    Rectangle {
+        id: frame
 
-        x: root.padding
-        y: header.y + header.height + 8
-        width: parent.width - root.padding * 2
-        spacing: 2
+        x: root.margin
+        y: root.margin
+        width: parent.width - root.margin * 2
+        height: column.height + 2
+        radius: 10
+        color: "transparent"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
 
-        Repeater {
-            model: Keyboard.layouts
+        Column {
+            id: column
 
-            Rectangle {
-                id: item
+            x: 1
+            y: 1
+            width: parent.width - 2
 
-                required property var modelData
-                required property int index
-                readonly property bool current: Keyboard.index === index
+            Item {
+                width: parent.width
+                height: 54
 
-                width: column.width
-                height: 48
-                radius: Math.max(0, HyprGaps.rounding - root.padding + 2)
-                // La distribución en uso queda sombreada y con borde.
-                color: current ? Qt.rgba(0.48, 0.64, 0.97, 0.16) : Qt.rgba(1, 1, 1, rowTap.pressed ? 0.1 : rowHover.hovered ? 0.06 : 0)
-                border.width: current ? 1 : 0
-                border.color: Qt.rgba(0.48, 0.64, 0.97, 0.6)
-                scale: rowTap.pressed ? 0.98 : 1
+                Text {
+                    x: 16
+                    y: 9
+                    text: "Teclado"
+                    color: "#ffffff"
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 18
+                    font.bold: true
+                }
 
-                Behavior on color { ColorAnimation { duration: 100 } }
-                Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutBack } }
+                Text {
+                    x: 16
+                    y: 32
+                    text: Keyboard.current.label
+                    color: "#7aa2f7"
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 11
+                }
 
-                Rectangle {
-                    id: badge
-
-                    x: 8
+                // Ver el teclado de la distribución en uso.
+                Item {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 32
-                    height: 32
-                    radius: HyprGaps.rounding
-                    color: Qt.rgba(1, 1, 1, badgeHover.hovered ? 0.18 : item.current ? 0.1 : 0.06)
-                    border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, badgeHover.hovered ? 0.2 : 0.06)
+                    width: 30
+                    height: 26
 
-                    // El icono abre el teclado en grande; el resto de la fila activa la distribución.
-                    HoverHandler {
-                        id: badgeHover
-                        cursorShape: Qt.PointingHandCursor
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 8
+                        color: Qt.rgba(1, 1, 1, viewTap.pressed ? 0.1 : viewHover.hovered ? 0.06 : 0)
+
+                        Behavior on color { ColorAnimation { duration: 100 } }
                     }
 
                     Text {
@@ -81,39 +85,95 @@ Rectangle {
                         text: ""
                         color: "#ffffff"
                         font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 15
-                    }
-                }
-
-                Column {
-                    anchors.left: badge.right
-                    anchors.leftMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
-
-                    Text {
-                        text: item.modelData.label
-                        color: "#ffffff"
-                        font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 13
                     }
-                }
 
-                HoverHandler {
-                    id: rowHover
-                    cursorShape: Qt.PointingHandCursor
-                }
+                    HoverHandler {
+                        id: viewHover
+                        cursorShape: Qt.PointingHandCursor
+                    }
 
-                TapHandler {
-                    id: rowTap
-                    onTapped: point => {
-                        if (badge.contains(item.mapToItem(badge, point.position)))
-                            root.viewRequested(item.modelData.id);
-                        else
-                            Keyboard.select(item.index);
+                    TapHandler {
+                        id: viewTap
+                        onTapped: root.viewRequested(Keyboard.current.id)
                     }
                 }
             }
+
+            Separator {}
+
+            Text {
+                leftPadding: 16
+                topPadding: 10
+                bottomPadding: 6
+                text: "DISTRIBUCIONES"
+                color: Qt.rgba(1, 1, 1, 0.4)
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 10
+                font.letterSpacing: 1.5
+            }
+
+            Repeater {
+                model: Keyboard.layouts
+
+                Rectangle {
+                    id: item
+
+                    required property var modelData
+                    required property int index
+                    // La distribución en uso lleva el punto relleno.
+                    readonly property bool current: Keyboard.index === index
+
+                    width: column.width
+                    height: 34
+                    color: Qt.rgba(1, 1, 1, rowTap.pressed ? 0.1 : rowHover.hovered ? 0.05 : 0)
+
+                    Behavior on color { ColorAnimation { duration: 100 } }
+
+                    Rectangle {
+                        x: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: item.current ? "#7aa2f7" : "transparent"
+                        border.width: 1
+                        border.color: item.current ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.3)
+                    }
+
+                    Text {
+                        x: 34
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: item.modelData.label
+                        color: item.current ? "#ffffff" : Qt.rgba(1, 1, 1, 0.65)
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 12
+                    }
+
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: item.modelData.short
+                        color: Qt.rgba(1, 1, 1, 0.4)
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 10
+                        font.letterSpacing: 1
+                    }
+
+                    HoverHandler {
+                        id: rowHover
+                        cursorShape: Qt.PointingHandCursor
+                    }
+
+                    TapHandler {
+                        id: rowTap
+                        onTapped: Keyboard.select(item.index)
+                    }
+                }
+            }
+
+            Item { width: 1; height: 6 }
         }
     }
 }

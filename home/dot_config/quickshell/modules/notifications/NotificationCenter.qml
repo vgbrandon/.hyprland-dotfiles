@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Widgets
 import qs.services
 
 Rectangle {
@@ -6,24 +7,8 @@ Rectangle {
 
     signal closeRequested
 
-    readonly property int padding: 14
-
     radius: HyprGaps.rounding
     color: "#1a1b26"
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.08)
-
-    Text {
-        id: title
-
-        x: root.padding + 4
-        y: root.padding + 6
-        text: "NOTIFICACIONES"
-        color: Qt.rgba(1, 1, 1, 0.4)
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 10
-        font.letterSpacing: 1.5
-    }
 
     component HeaderButton: Rectangle {
         id: button
@@ -35,13 +20,13 @@ Rectangle {
 
         width: 28
         height: 28
-        radius: Math.max(0, HyprGaps.rounding - 2)
-        color: active ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, tap.pressed ? 0.12 : hover.hovered ? 0.07 : 0)
+        radius: 8
+        color: active ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered ? 0.06 : 0)
 
         Text {
             anchors.centerIn: parent
             text: button.glyph
-            color: button.active ? "#ffffff" : Qt.rgba(1, 1, 1, 0.7)
+            color: button.active ? "#ffffff" : Qt.rgba(1, 1, 1, 0.75)
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 13
         }
@@ -57,139 +42,204 @@ Rectangle {
         }
     }
 
-    Row {
-        anchors.verticalCenter: title.verticalCenter
-        anchors.right: parent.right
-        anchors.rightMargin: root.padding
-        spacing: 4
-
-        // «No molestar»: queda resaltado mientras está activo.
-        HeaderButton {
-            glyph: ""
-            active: NotificationHistory.dnd
-            onClicked: NotificationHistory.dnd = !NotificationHistory.dnd
-        }
-
-        HeaderButton {
-            glyph: ""
-            onClicked: NotificationHistory.clear()
-        }
+    component Separator: Rectangle {
+        width: parent ? parent.width : 0
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.07)
     }
 
-    Text {
-        anchors.centerIn: parent
-        visible: NotificationHistory.count === 0
-        text: NotificationHistory.dnd ? "No molestar activado" : "Sin notificaciones"
-        color: Qt.rgba(1, 1, 1, 0.4)
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 12
-    }
+    ClippingRectangle {
+        x: 10
+        y: 10
+        width: parent.width - 20
+        height: parent.height - 20
+        radius: 10
+        color: "transparent"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
 
-    ListView {
-        x: root.padding
-        y: title.y + title.height + 14
-        width: parent.width - root.padding * 2
-        height: parent.height - y - root.padding
-        clip: true
-        spacing: 8
-        boundsBehavior: Flickable.StopAtBounds
-        model: NotificationHistory.model
+        Item {
+            anchors.fill: parent
+            anchors.margins: 1
 
-        add: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 }
-                NumberAnimation { property: "x"; from: 60; to: 0; duration: 200; easing.type: Easing.OutCubic }
-            }
-        }
-        remove: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "x"; to: 420; duration: 220; easing.type: Easing.InCubic }
-                NumberAnimation { property: "opacity"; to: 0; duration: 220 }
-            }
-        }
-        displaced: Transition {
-            NumberAnimation { properties: "x,y"; duration: 200; easing.type: Easing.OutCubic }
-        }
+            Item {
+                id: header
 
-        delegate: Rectangle {
-            id: card
+                width: parent.width
+                height: 60
 
-            required property int index
-            required property string appName
-            required property string summary
-            required property string body
-            required property string icon
-            required property real time
-
-            width: ListView.view.width
-            height: 76
-            radius: Math.max(0, HyprGaps.rounding - 2)
-            color: Qt.rgba(1, 1, 1, cardHover.hovered ? 0.07 : 0.04)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.06)
-
-            NotificationImage {
-                id: cardImage
-
-                x: 12
-                anchors.verticalCenter: parent.verticalCenter
-                width: 52
-                height: 52
-                source: card.icon
-            }
-
-            Column {
-                anchors.left: cardImage.right
-                anchors.leftMargin: 12
-                anchors.right: parent.right
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 3
-
-                Row {
-                    width: parent.width
-                    spacing: 8
+                Column {
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
 
                     Text {
-                        width: parent.width - stamp.width - parent.spacing
-                        text: card.summary
-                        elide: Text.ElideRight
+                        text: "Notificaciones"
                         color: "#ffffff"
                         font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 12
+                        font.pixelSize: 18
                         font.bold: true
                     }
 
                     Text {
-                        id: stamp
+                        text: NotificationHistory.dnd ? "No molestar activado" : NotificationHistory.count === 0 ? "Sin notificaciones" : NotificationHistory.count === 1 ? "1 notificación" : NotificationHistory.count + " notificaciones"
+                        color: "#7aa2f7"
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 11
+                    }
+                }
 
-                        text: (card.appName !== "notify-send" && card.appName !== "" ? card.appName + "  ·  " : "") + Qt.formatTime(new Date(card.time), "hh:mm")
+                Row {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+
+                    // «No molestar»: queda resaltado mientras está activo.
+                    HeaderButton {
+                        glyph: "\uf1f6"
+                        active: NotificationHistory.dnd
+                        onClicked: NotificationHistory.dnd = !NotificationHistory.dnd
+                    }
+
+                    HeaderButton {
+                        glyph: "\uf1f8"
+                        onClicked: NotificationHistory.clear()
+                    }
+                }
+            }
+
+            Separator {
+                id: headerLine
+
+                y: header.height
+            }
+
+            Text {
+                anchors.centerIn: parent
+                visible: NotificationHistory.count === 0
+                text: NotificationHistory.dnd ? "No molestar activado" : "Sin notificaciones"
+                color: Qt.rgba(1, 1, 1, 0.4)
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 12
+            }
+
+            ListView {
+                y: headerLine.y + 1
+                width: parent.width
+                height: parent.height - y
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: NotificationHistory.model
+
+                add: Transition {
+                    ParallelAnimation {
+                        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 }
+                        NumberAnimation { property: "x"; from: 60; to: 0; duration: 200; easing.type: Easing.OutCubic }
+                    }
+                }
+                remove: Transition {
+                    ParallelAnimation {
+                        NumberAnimation { property: "x"; to: 420; duration: 220; easing.type: Easing.InCubic }
+                        NumberAnimation { property: "opacity"; to: 0; duration: 220 }
+                    }
+                }
+                displaced: Transition {
+                    NumberAnimation { properties: "x,y"; duration: 200; easing.type: Easing.OutCubic }
+                }
+
+                delegate: Item {
+                    id: entry
+
+                    required property int index
+                    required property string appName
+                    required property string summary
+                    required property string body
+                    required property string icon
+                    required property real time
+
+                    readonly property string app: appName === "notify-send" ? "" : appName
+
+                    width: ListView.view.width
+                    height: Math.max(40, column.height) + 28 + 1
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: Qt.rgba(1, 1, 1, cardHover.hovered ? 0.04 : 0)
+                    }
+
+                    NotificationImage {
+                        x: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: -0.5
+                        width: 40
+                        height: 40
+                        source: entry.icon
+                    }
+
+                    Text {
+                        x: parent.width - width - 14
+                        y: 12
+                        text: Qt.formatTime(new Date(entry.time), "hh:mm")
                         color: Qt.rgba(1, 1, 1, 0.35)
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 10
                     }
+
+                    Column {
+                        id: column
+
+                        x: 66
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: -0.5
+                        width: parent.width - 80
+                        spacing: 2
+
+                        Text {
+                            visible: entry.app !== ""
+                            text: entry.app.toUpperCase()
+                            color: "#7aa2f7"
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 10
+                            font.letterSpacing: 1
+                        }
+
+                        Text {
+                            width: parent.width - (entry.app === "" ? 44 : 0)
+                            text: entry.summary
+                            elide: Text.ElideRight
+                            color: "#ffffff"
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 13
+                            font.bold: true
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: entry.body
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                            textFormat: Text.StyledText
+                            color: Qt.rgba(1, 1, 1, 0.65)
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 12
+                        }
+                    }
+
+                    Separator {
+                        y: parent.height - 1
+                    }
+
+                    HoverHandler {
+                        id: cardHover
+                    }
+
+                    // Clic en la fila la quita del historial.
+                    TapHandler {
+                        onTapped: NotificationHistory.removeAt(entry.index)
+                    }
                 }
-
-                Text {
-                    width: parent.width
-                    text: card.body
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
-                    textFormat: Text.StyledText
-                    color: Qt.rgba(1, 1, 1, 0.6)
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 11
-                }
-            }
-
-            HoverHandler {
-                id: cardHover
-            }
-
-            // Clic en la tarjeta la quita del historial.
-            TapHandler {
-                onTapped: NotificationHistory.removeAt(card.index)
             }
         }
     }

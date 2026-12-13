@@ -16,8 +16,8 @@ Item {
 
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 6
-        radius: 3
+        height: 4
+        radius: 2
         color: Qt.rgba(1, 1, 1, 0.1)
 
         Rectangle {
@@ -38,9 +38,12 @@ Item {
         height: 14
         radius: 7
         color: "#ffffff"
-        scale: drag.active ? 1.2 : hover.hovered ? 1.1 : 1
+        // El círculo solo aparece con el cursor encima.
+        opacity: hover.hovered || drag.active ? 1 : 0
+        scale: drag.active ? 1.2 : hover.hovered ? 1 : 0.6
 
-        Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutBack } }
+        Behavior on opacity { NumberAnimation { duration: 120 } }
+        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
     }
 
     HoverHandler {

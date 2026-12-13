@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import Quickshell.Services.Polkit
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.components
 import qs.modules.audio
 import qs.modules.calendar
@@ -234,27 +235,46 @@ ShellRoot {
                 left: HyprGaps.left
                 right: HyprGaps.right
             }
-            implicitHeight: 32
+            implicitHeight: 44
             color: "transparent"
 
             Rectangle {
                 id: bar
 
-                readonly property int padding: 4
-                // Radio concéntrico con el de la barra.
-                readonly property int innerRadius: Math.max(0, radius - padding)
+                // Alto de cada celda: el marco inscrito (32) menos su borde.
+                readonly property int cell: 30
+                readonly property int padding: 0
+                readonly property int innerRadius: 0
 
                 anchors.fill: parent
                 radius: HyprGaps.rounding
                 color: "#1a1b26"
 
+                // Marco inscrito, como en los paneles: los botones son celdas pegadas dentro de él.
+                ClippingRectangle {
+                    id: strip
+
+                    x: 6
+                    y: 6
+                    width: bar.width - 12
+                    height: 32
+                    radius: 8
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.14)
+
+                Item {
+                    anchors.fill: parent
+                    anchors.margins: 1
+
                 BarButton {
                     id: logoButton
 
+                    // Los extremos se adentran 1 px bajo el borde: el recorte deja ese píxel sin cubrir.
                     anchors.left: parent.left
-                    anchors.leftMargin: bar.padding
+                    anchors.leftMargin: -1
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     fontSize: 16
                     icon: true
@@ -272,7 +292,7 @@ ShellRoot {
                     id: clockButton
 
                     anchors.centerIn: parent
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     active: clockPopup.visible
                     text: Qt.formatTime(clock.date, "HH:mm")
@@ -295,7 +315,7 @@ ShellRoot {
                     anchors.right: updatesButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     fontSize: 14
                     icon: true
@@ -332,7 +352,7 @@ ShellRoot {
                     anchors.right: colorButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     fontSize: 14
                     icon: true
@@ -360,7 +380,7 @@ ShellRoot {
                     anchors.right: captureButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     fontSize: 14
                     icon: true
@@ -380,7 +400,7 @@ ShellRoot {
                     anchors.right: recordButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     fontSize: 14
                     icon: true
@@ -407,7 +427,7 @@ ShellRoot {
                     anchors.right: wallpaperButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     fontSize: Capture.recording ? 13 : 14
                     icon: !Capture.recording
@@ -434,7 +454,7 @@ ShellRoot {
                     anchors.right: dateButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     fontSize: 14
                     icon: true
@@ -475,7 +495,7 @@ ShellRoot {
                     anchors.right: audioButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     fontSize: 14
                     icon: true
@@ -503,7 +523,7 @@ ShellRoot {
                     anchors.right: keyboardButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     fontSize: 14
                     icon: true
@@ -521,9 +541,9 @@ ShellRoot {
                     id: powerButton
 
                     anchors.right: parent.right
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: -1
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     fontSize: 14
                     icon: true
@@ -545,7 +565,7 @@ ShellRoot {
                     anchors.right: powerButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: bar.height - bar.padding * 2
+                    implicitHeight: bar.cell
                     radius: bar.innerRadius
                     active: calendar.visible
                     text: Qt.formatDate(clock.date, "ddd d MMM")
@@ -560,6 +580,64 @@ ShellRoot {
                             calendar.visible = true;
                         }
                     }
+                }
+
+                Rectangle {
+                    anchors.left: logoButton.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: bar.cell
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                }
+
+                Rectangle {
+                    anchors.right: clockButton.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: bar.cell
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                }
+
+                Rectangle {
+                    anchors.left: clockButton.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: bar.cell
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                }
+
+                Rectangle {
+                    anchors.right: bellButton.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: bar.cell
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                }
+
+                Rectangle {
+                    anchors.right: keyboardButton.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: bar.cell
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                }
+
+                Rectangle {
+                    anchors.right: dateButton.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: bar.cell
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                }
+
+                Rectangle {
+                    anchors.right: powerButton.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: bar.cell
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                }
+                }
                 }
             }
 
@@ -936,7 +1014,7 @@ ShellRoot {
         }
         // Justo debajo de la barra, con el mismo margen que usa Hyprland.
         margins {
-            top: HyprGaps.top + 32 + HyprGaps.top
+            top: HyprGaps.top + 44 + HyprGaps.top
             right: HyprGaps.right
         }
 
@@ -1067,7 +1145,7 @@ ShellRoot {
 
                 width: centerWindow.panelWidth
                 // Bajo la barra, con los mismos márgenes de Hyprland.
-                y: HyprGaps.top + 32 + HyprGaps.top
+                y: HyprGaps.top + 44 + HyprGaps.top
                 height: centerWindow.screen.height - y - HyprGaps.top
                 x: centerWindow.mine ? centerWindow.screen.width - width - HyprGaps.right : centerWindow.screen.width + 10
                 opacity: centerWindow.mine ? 1 : 0

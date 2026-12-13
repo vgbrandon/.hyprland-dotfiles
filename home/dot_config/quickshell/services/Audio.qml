@@ -47,6 +47,12 @@ Singleton {
         setVolume(sink, volume + delta);
     }
 
+    function name(node) {
+        if (!node)
+            return "—";
+        return (node.nickname || node.description || node.name).replace(/ Digital Stereo| Analog Stereo| Stereo/g, "");
+    }
+
     function label(node) {
         return node.properties["application.name"] || node.nickname || node.description || node.name;
     }

@@ -4,8 +4,8 @@ import qs.services
 Rectangle {
     id: root
 
-    readonly property int padding: 10
-    readonly property int rowHeight: 28
+    readonly property int margin: 10
+    readonly property int rowHeight: 30
     readonly property int maxHeight: 8 * rowHeight
 
     // Lista plana con una cabecera por origen.
@@ -22,205 +22,252 @@ Rectangle {
         return out;
     }
 
-    implicitWidth: 380
-    implicitHeight: footer.y + footer.height + padding
+    implicitWidth: 360
+    implicitHeight: frame.height + margin * 2
     radius: HyprGaps.rounding
     color: "#1a1b26"
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.08)
+    clip: true
 
-    Text {
-        id: header
-
-        x: root.padding + 8
-        y: root.padding + 6
-        text: "ACTUALIZACIONES"
-        color: Qt.rgba(1, 1, 1, 0.4)
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 10
-        font.letterSpacing: 1.5
+    // Las líneas separadoras llegan de lado a lado del marco.
+    component Separator: Rectangle {
+        width: parent ? parent.width : 0
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.07)
     }
 
-    // Volver a buscar.
     Rectangle {
-        anchors.verticalCenter: header.verticalCenter
-        anchors.right: parent.right
-        anchors.rightMargin: root.padding + 4
-        width: 24
-        height: 24
-        radius: Math.max(0, HyprGaps.rounding - 3)
-        color: Qt.rgba(1, 1, 1, refreshTap.pressed ? 0.12 : refreshHover.hovered ? 0.07 : 0)
+        id: frame
 
-        Text {
-            anchors.centerIn: parent
-            text: ""
-            color: Qt.rgba(1, 1, 1, 0.7)
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 12
-            rotation: Updates.checking ? spin.angle : 0
-
-            NumberAnimation on rotation {
-                id: spin
-
-                property real angle: 0
-                running: Updates.checking
-                from: 0
-                to: 360
-                duration: 900
-                loops: Animation.Infinite
-            }
-        }
-
-        HoverHandler {
-            id: refreshHover
-            cursorShape: Qt.PointingHandCursor
-        }
-
-        TapHandler {
-            id: refreshTap
-            onTapped: Updates.refresh()
-        }
-    }
-
-    Item {
-        id: body
-
-        x: root.padding
-        y: header.y + header.height + 8
-        width: parent.width - root.padding * 2
-        height: Updates.count > 0 ? Math.min(list.contentHeight, root.maxHeight) : Updates.error !== "" ? 96 : 64
+        x: root.margin
+        y: root.margin
+        width: parent.width - root.margin * 2
+        height: column.height + 2
+        radius: 10
+        color: "transparent"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
 
         Column {
-            anchors.centerIn: parent
-            visible: Updates.count === 0
-            width: parent.width - 24
-            spacing: 6
+            id: column
 
-            Text {
+            x: 1
+            y: 1
+            width: parent.width - 2
+
+            Item {
                 width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: Updates.error !== "" ? "Falta pacman-contrib" : Updates.checking ? "Buscando…" : "Todo está al día"
-                color: Qt.rgba(1, 1, 1, 0.7)
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 13
-            }
-
-            Text {
-                visible: Updates.error !== ""
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: "Instálalo para buscar actualizaciones:"
-                color: Qt.rgba(1, 1, 1, 0.4)
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 11
-            }
-
-            Rectangle {
-                visible: Updates.error !== ""
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: command.implicitWidth + 20
-                height: 26
-                radius: Math.max(0, HyprGaps.rounding - 3)
-                color: Qt.rgba(1, 1, 1, 0.06)
+                height: 54
 
                 Text {
-                    id: command
-
-                    anchors.centerIn: parent
-                    text: "sudo pacman -S pacman-contrib"
+                    x: 16
+                    y: 9
+                    text: "Actualizaciones"
                     color: "#ffffff"
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 18
+                    font.bold: true
+                }
+
+                Text {
+                    x: 16
+                    y: 32
+                    text: Updates.error !== "" ? "Falta pacman-contrib" : Updates.checking ? "Buscando…" : Updates.count > 0 ? "Hay paquetes por actualizar" : "Todo está al día"
+                    color: "#7aa2f7"
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 11
                 }
+
+                // Volver a buscar.
+                Item {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 30
+                    height: 26
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 8
+                        color: Qt.rgba(1, 1, 1, refreshTap.pressed ? 0.1 : refreshHover.hovered ? 0.06 : 0)
+
+                        Behavior on color { ColorAnimation { duration: 100 } }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: ""
+                        color: "#ffffff"
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 12
+                        rotation: Updates.checking ? spin.angle : 0
+
+                        NumberAnimation on rotation {
+                            id: spin
+
+                            property real angle: 0
+                            running: Updates.checking
+                            from: 0
+                            to: 360
+                            duration: 900
+                            loops: Animation.Infinite
+                        }
+                    }
+
+                    HoverHandler {
+                        id: refreshHover
+                        cursorShape: Qt.PointingHandCursor
+                    }
+
+                    TapHandler {
+                        id: refreshTap
+                        onTapped: Updates.refresh()
+                    }
+                }
             }
-        }
 
-        ListView {
-            id: list
+            Separator { visible: Updates.count > 0 || Updates.error !== "" }
 
-            anchors.fill: parent
-            visible: Updates.count > 0
-            clip: true
-            model: root.entries
-            boundsBehavior: Flickable.StopAtBounds
-
-            delegate: Item {
-                required property var modelData
-
-                width: ListView.view.width
-                height: modelData.header ? 30 : root.rowHeight
+            // Sin paquetes pendientes solo hay algo que mostrar si falta pacman-contrib.
+            Column {
+                visible: Updates.error !== ""
+                width: parent.width
+                topPadding: 14
+                bottomPadding: 14
+                spacing: 8
 
                 Text {
-                    visible: parent.modelData.header === true
-                    x: 8
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 4
-                    text: parent.modelData.label ?? ""
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: "Instálalo para buscar actualizaciones:"
                     color: Qt.rgba(1, 1, 1, 0.4)
                     font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
-                    font.letterSpacing: 1.5
+                    font.pixelSize: 11
+                }
+
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: command.implicitWidth + 20
+                    height: 26
+                    radius: 8
+                    color: Qt.rgba(1, 1, 1, 0.06)
+
+                    Text {
+                        id: command
+
+                        anchors.centerIn: parent
+                        text: "sudo pacman -S pacman-contrib"
+                        color: "#ffffff"
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 11
+                    }
+                }
+            }
+
+            Item {
+                width: parent.width
+                height: Math.min(list.contentHeight, root.maxHeight)
+                visible: Updates.count > 0
+
+                ListView {
+                    id: list
+
+                    anchors.fill: parent
+                    clip: true
+                    model: root.entries
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    delegate: Item {
+                        id: row
+
+                        required property var modelData
+
+                        width: ListView.view.width
+                        height: modelData.header ? 30 : root.rowHeight
+
+                        Text {
+                            visible: row.modelData.header === true
+                            x: 16
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 5
+                            text: row.modelData.label ?? ""
+                            color: Qt.rgba(1, 1, 1, 0.4)
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 10
+                            font.letterSpacing: 1.5
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: row.modelData.header !== true
+                            color: Qt.rgba(1, 1, 1, rowHover.hovered ? 0.04 : 0)
+                        }
+
+                        HoverHandler { id: rowHover }
+
+                        Text {
+                            visible: row.modelData.header !== true
+                            x: 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - versions.width - 40
+                            text: row.modelData.name ?? ""
+                            elide: Text.ElideRight
+                            color: "#ffffff"
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 12
+                        }
+
+                        Text {
+                            id: versions
+
+                            visible: row.modelData.header !== true
+                            anchors.right: parent.right
+                            anchors.rightMargin: 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, 150)
+                            text: (row.modelData.from ?? "") + " → " + (row.modelData.to ?? "")
+                            elide: Text.ElideLeft
+                            color: Qt.rgba(1, 1, 1, 0.4)
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 10
+                        }
+                    }
+                }
+            }
+
+            Separator {}
+
+            Item {
+                width: parent.width
+                height: 44
+                opacity: Updates.count > 0 ? 1 : 0.4
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Qt.rgba(1, 1, 1, Updates.count > 0 && upgradeTap.pressed ? 0.1 : Updates.count > 0 && upgradeHover.hovered ? 0.05 : 0)
+
+                    Behavior on color { ColorAnimation { duration: 100 } }
                 }
 
                 Text {
-                    visible: parent.modelData.header !== true
-                    x: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - versions.width - 28
-                    text: parent.modelData.name ?? ""
-                    elide: Text.ElideRight
+                    anchors.centerIn: parent
+                    text: "Actualizar todo"
                     color: "#ffffff"
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 12
+                    font.bold: true
                 }
 
-                Text {
-                    id: versions
+                HoverHandler {
+                    id: upgradeHover
+                    cursorShape: Qt.PointingHandCursor
+                }
 
-                    visible: parent.modelData.header !== true
-                    anchors.right: parent.right
-                    anchors.rightMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: (parent.modelData.from ?? "") + " → " + (parent.modelData.to ?? "")
-                    color: Qt.rgba(1, 1, 1, 0.4)
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
-                    elide: Text.ElideLeft
-                    width: Math.min(implicitWidth, 160)
+                TapHandler {
+                    id: upgradeTap
+                    enabled: Updates.count > 0
+                    onTapped: Updates.upgrade()
                 }
             }
-        }
-    }
-
-    Rectangle {
-        id: footer
-
-        x: root.padding
-        y: body.y + body.height + 10
-        width: parent.width - root.padding * 2
-        height: 36
-        radius: Math.max(0, HyprGaps.rounding - 2)
-        opacity: Updates.count > 0 ? 1 : 0.4
-        color: Qt.rgba(1, 1, 1, Updates.count > 0 && upgradeTap.pressed ? 0.18 : Updates.count > 0 && upgradeHover.hovered ? 0.14 : 0.1)
-
-        Text {
-            anchors.centerIn: parent
-            text: "Actualizar todo"
-            color: "#ffffff"
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 12
-            font.bold: true
-        }
-
-        HoverHandler {
-            id: upgradeHover
-            cursorShape: Qt.PointingHandCursor
-        }
-
-        TapHandler {
-            id: upgradeTap
-            enabled: Updates.count > 0
-            onTapped: Updates.upgrade()
         }
     }
 }

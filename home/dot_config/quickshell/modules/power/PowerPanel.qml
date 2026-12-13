@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 import qs.services
 
 Rectangle {
@@ -17,12 +18,10 @@ Rectangle {
         { id: "poweroff", key: "a", label: "Apagar", short: "Apaga el equipo", glyph: "", confirm: true, command: ["systemctl", "poweroff"] }
     ]
 
-    implicitWidth: row.width + padding * 2
-    implicitHeight: row.height + padding * 2
+    implicitWidth: 580
+    implicitHeight: frame.height + padding * 2
     radius: HyprGaps.rounding
     color: "#1a1b26"
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.08)
 
     function run(action) {
         if (action.confirm && armed !== action.id) {
@@ -49,72 +48,127 @@ Rectangle {
         onTriggered: root.armed = ""
     }
 
-    Row {
-        id: row
+    ClippingRectangle {
+        id: frame
 
         x: root.padding
         y: root.padding
-        spacing: 8
+        width: parent.width - root.padding * 2
+        height: column.height + 2
+        radius: 10
+        color: "transparent"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
 
-        Repeater {
-            model: root.actions
+        Column {
+            id: column
+
+            x: 1
+            y: 1
+            width: parent.width - 2
+
+            Row {
+                Repeater {
+                    model: root.actions
+
+                    Row {
+                        id: cell
+
+                        required property var modelData
+                        required property int index
+                        readonly property bool isArmed: root.armed === modelData.id
+
+                        Item {
+                            width: (column.width - (root.actions.length - 1)) / root.actions.length
+                            height: 124
+
+                            // El relleno se extiende bajo el borde del marco: el recorte deja 1 px sin cubrir.
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.leftMargin: cell.index === 0 ? -1 : 0
+                                anchors.rightMargin: cell.index === root.actions.length - 1 ? -1 : 0
+                                color: cell.isArmed ? Qt.rgba(0.97, 0.46, 0.56, 0.15) : Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered ? 0.05 : 0)
+
+                                Behavior on color { ColorAnimation { duration: 110 } }
+                            }
+
+                            Text {
+                                x: 8
+                                y: parent.height - height - 5
+                                text: cell.modelData.key.toUpperCase()
+                                color: Qt.rgba(1, 1, 1, 0.35)
+                                font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 10
+                            }
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 12
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: cell.modelData.glyph
+                                    color: cell.isArmed ? "#f7768e" : "#ffffff"
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 32
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: cell.isArmed ? "Pulsa otra vez" : cell.modelData.label
+                                    color: cell.isArmed ? "#f7768e" : Qt.rgba(1, 1, 1, 0.85)
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 13
+                                }
+                            }
+
+                            HoverHandler {
+                                id: hover
+                                cursorShape: Qt.PointingHandCursor
+                            }
+
+                            TapHandler {
+                                id: tap
+                                onTapped: root.run(cell.modelData)
+                            }
+                        }
+
+                        Rectangle {
+                            visible: cell.index < root.actions.length - 1
+                            width: 1
+                            height: 124
+                            color: Qt.rgba(1, 1, 1, 0.07)
+                        }
+                    }
+                }
+            }
 
             Rectangle {
-                id: tile
+                width: parent.width
+                height: 1
+                color: Qt.rgba(1, 1, 1, 0.07)
+            }
 
-                required property var modelData
-                required property int index
-                readonly property bool isArmed: root.armed === modelData.id
-
-                width: 148
-                height: 140
-                radius: Math.max(0, HyprGaps.rounding - 2)
-                color: isArmed ? Qt.rgba(0.97, 0.46, 0.56, 0.14) : Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered ? 0.06 : 0)
-                border.width: 1
-                border.color: isArmed ? Qt.rgba(0.97, 0.46, 0.56, 0.6) : Qt.rgba(1, 1, 1, hover.hovered ? 0.12 : 0.06)
-
-                Behavior on color { ColorAnimation { duration: 110 } }
-                Behavior on border.color { ColorAnimation { duration: 110 } }
+            Item {
+                width: parent.width
+                height: 36
 
                 Text {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 12
-                    y: 10
-                    text: tile.modelData.key.toUpperCase()
-                    color: Qt.rgba(1, 1, 1, 0.25)
+                    x: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.armed !== "" ? "Pulsa otra vez para confirmar" : "Elige una acción"
+                    color: root.armed !== "" ? "#f7768e" : Qt.rgba(1, 1, 1, 0.45)
                     font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                 }
 
-                Column {
-                    anchors.centerIn: parent
-                    spacing: 14
-
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: tile.modelData.glyph
-                        color: tile.isArmed ? "#f7768e" : "#ffffff"
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 30
-                    }
-
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: tile.isArmed ? "Pulsa otra vez" : tile.modelData.label
-                        color: tile.isArmed ? "#f7768e" : Qt.rgba(1, 1, 1, 0.85)
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 12
-                    }
-                }
-
-                HoverHandler {
-                    id: hover
-                    cursorShape: Qt.PointingHandCursor
-                }
-
-                TapHandler {
-                    id: tap
-                    onTapped: root.run(tile.modelData)
+                Text {
+                    x: parent.width - width - 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Esc"
+                    color: Qt.rgba(1, 1, 1, 0.4)
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 11
                 }
             }
         }

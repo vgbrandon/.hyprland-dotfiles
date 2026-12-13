@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import qs.services
 
 // La imagen congelada es un PPM de la pantalla: el color se lee de ahí, así la lupa nunca se ve a sí misma.
@@ -96,118 +97,151 @@ Item {
         id: card
 
         readonly property int gap: 22
+        readonly property int margin: 10
         readonly property bool flipX: root.mouse.x + gap + width > root.width
         readonly property bool flipY: root.mouse.y + gap + height > root.height
 
-        x: flipX ? root.mouse.x - gap - width : root.mouse.x + gap
-        y: flipY ? root.mouse.y - gap - height : root.mouse.y + gap
-        width: root.loupe + 20
-        height: root.loupe + 20 + 44
+        x: Math.round(flipX ? root.mouse.x - gap - width : root.mouse.x + gap)
+        y: Math.round(flipY ? root.mouse.y - gap - height : root.mouse.y + gap)
+        width: root.loupe + 24 + 2 + margin * 2
+        height: frame.height + margin * 2
 
         Rectangle {
             anchors.fill: parent
             radius: HyprGaps.rounding
             color: "#1a1b26"
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.1)
         }
 
-        // Lupa cuadrada de 9x9 píxeles ampliados.
-        Item {
-            id: zoom
+        // Recorta el bloque de color a las esquinas redondeadas del marco.
+        ClippingRectangle {
+            id: frame
 
-            x: 10
-            y: 10
-            width: root.loupe
-            height: root.loupe
-
-            ShaderEffectSource {
-                anchors.fill: parent
-                sourceItem: image
-                sourceRect: Qt.rect(root.mouse.x - Math.floor(root.cells / 2), root.mouse.y - Math.floor(root.cells / 2), root.cells, root.cells)
-                smooth: false
-                live: true
-            }
-
-            // Rejilla tenue entre píxeles.
-            Repeater {
-                model: root.cells - 1
-
-                Rectangle {
-                    required property int index
-
-                    x: (index + 1) * root.cellSize
-                    width: 1
-                    height: parent.height
-                    color: Qt.rgba(0, 0, 0, 0.18)
-                }
-            }
-
-            Repeater {
-                model: root.cells - 1
-
-                Rectangle {
-                    required property int index
-
-                    y: (index + 1) * root.cellSize
-                    width: parent.width
-                    height: 1
-                    color: Qt.rgba(0, 0, 0, 0.18)
-                }
-            }
-
-            // El píxel elegido, con doble contorno para que se vea sobre cualquier color.
-            Rectangle {
-                anchors.centerIn: parent
-                width: root.cellSize
-                height: root.cellSize
-                color: "transparent"
-                border.width: 2
-                border.color: "#000000"
-
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 2
-                    color: "transparent"
-                    border.width: 1
-                    border.color: "#ffffff"
-                }
-            }
-        }
-
-        Rectangle {
-            x: 10
-            y: 10
-            width: root.loupe
-            height: root.loupe
+            x: card.margin
+            y: card.margin
+            width: parent.width - card.margin * 2
+            height: column.height + 2
+            radius: 10
             color: "transparent"
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.12)
-        }
+            border.color: Qt.rgba(1, 1, 1, 0.14)
 
-        Row {
-            x: 10
-            y: root.loupe + 20
-            height: 34
-            spacing: 10
+            Column {
+                id: column
 
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 26
-                height: 26
-                radius: Math.max(0, HyprGaps.rounding - 3)
-                color: root.hex
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.25)
-            }
+                x: 1
+                y: 1
+                width: parent.width - 2
 
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.hex
-                color: "#ffffff"
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 15
-                font.bold: true
+                Item {
+                    width: parent.width
+                    height: root.loupe + 24
+
+                    // Lupa cuadrada de 9x9 píxeles ampliados.
+                    Item {
+                        id: zoom
+
+                        x: Math.round((parent.width - width) / 2)
+                        y: 12
+                        width: root.loupe
+                        height: root.loupe
+
+                        ShaderEffectSource {
+                            anchors.fill: parent
+                            sourceItem: image
+                            sourceRect: Qt.rect(root.mouse.x - Math.floor(root.cells / 2), root.mouse.y - Math.floor(root.cells / 2), root.cells, root.cells)
+                            smooth: false
+                            live: true
+                        }
+
+                        // Rejilla tenue entre píxeles.
+                        Repeater {
+                            model: root.cells - 1
+
+                            Rectangle {
+                                required property int index
+
+                                x: (index + 1) * root.cellSize
+                                width: 1
+                                height: parent.height
+                                color: Qt.rgba(0, 0, 0, 0.18)
+                            }
+                        }
+
+                        Repeater {
+                            model: root.cells - 1
+
+                            Rectangle {
+                                required property int index
+
+                                y: (index + 1) * root.cellSize
+                                width: parent.width
+                                height: 1
+                                color: Qt.rgba(0, 0, 0, 0.18)
+                            }
+                        }
+
+                        // El píxel elegido, con doble contorno para que se vea sobre cualquier color.
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: root.cellSize
+                            height: root.cellSize
+                            color: "transparent"
+                            border.width: 2
+                            border.color: "#000000"
+
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 2
+                                color: "transparent"
+                                border.width: 1
+                                border.color: "#ffffff"
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: Qt.rgba(1, 1, 1, 0.07)
+                }
+
+                Row {
+                    width: parent.width
+                    height: 46
+
+                    Item {
+                        width: 46
+                        height: 46
+
+                        // Se extiende bajo el borde: el recorte deja 1 px sin cubrir a la izquierda.
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.leftMargin: -1
+                            color: root.hex
+                        }
+                    }
+
+                    Rectangle {
+                        width: 1
+                        height: 46
+                        color: Qt.rgba(1, 1, 1, 0.12)
+                    }
+
+                    Item {
+                        width: parent.width - 47
+                        height: 46
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: root.hex
+                            color: "#ffffff"
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 15
+                            font.bold: true
+                        }
+                    }
+                }
             }
         }
     }
