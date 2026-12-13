@@ -20,11 +20,16 @@ Rectangle {
     Behavior on implicitHeight { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
     onVisibleChanged: {
-        NetworkState.scanning = visible;
         if (!visible) {
             asking = null;
             failure = "";
         }
+    }
+
+    Binding {
+        target: NetworkState
+        property: "scanning"
+        value: root.visible
     }
 
     component Separator: Rectangle {
