@@ -18,7 +18,7 @@ Rectangle {
         { id: "poweroff", key: "a", label: "Apagar", short: "Apaga el equipo", glyph: "", confirm: true, command: ["systemctl", "poweroff"] }
     ]
 
-    implicitWidth: 462
+    implicitWidth: 580
     implicitHeight: frame.height + padding * 2
     radius: HyprGaps.rounding
     color: "#1a1b26"
@@ -80,7 +80,7 @@ Rectangle {
 
                         Item {
                             width: (column.width - (root.actions.length - 1)) / root.actions.length
-                            height: 96
+                            height: 124
 
                             // El relleno se extiende bajo el borde del marco: el recorte deja 1 px sin cubrir.
                             Rectangle {
@@ -98,19 +98,19 @@ Rectangle {
                                 text: cell.modelData.key.toUpperCase()
                                 color: Qt.rgba(1, 1, 1, 0.35)
                                 font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                             }
 
                             Column {
                                 anchors.centerIn: parent
-                                spacing: 8
+                                spacing: 12
 
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: cell.modelData.glyph
                                     color: cell.isArmed ? "#f7768e" : "#ffffff"
                                     font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 24
+                                    font.pixelSize: 32
                                 }
 
                                 Text {
@@ -118,7 +118,7 @@ Rectangle {
                                     text: cell.isArmed ? "Pulsa otra vez" : cell.modelData.label
                                     color: cell.isArmed ? "#f7768e" : Qt.rgba(1, 1, 1, 0.85)
                                     font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 11
+                                    font.pixelSize: 13
                                 }
                             }
 
@@ -136,7 +136,7 @@ Rectangle {
                         Rectangle {
                             visible: cell.index < root.actions.length - 1
                             width: 1
-                            height: 96
+                            height: 124
                             color: Qt.rgba(1, 1, 1, 0.07)
                         }
                     }
@@ -151,24 +151,24 @@ Rectangle {
 
             Item {
                 width: parent.width
-                height: 30
+                height: 36
 
                 Text {
-                    x: 14
+                    x: 16
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.armed !== "" ? "Pulsa otra vez para confirmar" : "S  C  R  A  atajos"
                     color: root.armed !== "" ? "#f7768e" : Qt.rgba(1, 1, 1, 0.45)
                     font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                 }
 
                 Text {
-                    x: parent.width - width - 14
+                    x: parent.width - width - 16
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Esc  Cancelar"
                     color: Qt.rgba(1, 1, 1, 0.4)
                     font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                 }
             }
         }
