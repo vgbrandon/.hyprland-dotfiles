@@ -101,8 +101,8 @@ Item {
         readonly property bool flipX: root.mouse.x + gap + width > root.width
         readonly property bool flipY: root.mouse.y + gap + height > root.height
 
-        x: flipX ? root.mouse.x - gap - width : root.mouse.x + gap
-        y: flipY ? root.mouse.y - gap - height : root.mouse.y + gap
+        x: Math.round(flipX ? root.mouse.x - gap - width : root.mouse.x + gap)
+        y: Math.round(flipY ? root.mouse.y - gap - height : root.mouse.y + gap)
         width: root.loupe + 24 + 2 + margin * 2
         height: frame.height + margin * 2
 
@@ -140,7 +140,7 @@ Item {
                     Item {
                         id: zoom
 
-                        x: 12
+                        x: Math.round((parent.width - width) / 2)
                         y: 12
                         width: root.loupe
                         height: root.loupe
