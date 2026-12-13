@@ -22,7 +22,7 @@ Rectangle {
         return out;
     }
 
-    implicitWidth: 392
+    implicitWidth: 360
     implicitHeight: frame.height + margin * 2
     radius: HyprGaps.rounding
     color: "#1a1b26"
