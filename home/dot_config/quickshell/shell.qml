@@ -10,6 +10,7 @@ import qs.components
 import qs.modules.audio
 import qs.modules.calendar
 import qs.modules.clock
+import qs.modules.displays
 import qs.modules.keyboard
 import qs.modules.launcher
 import qs.modules.notifications
@@ -28,6 +29,8 @@ ShellRoot {
     property bool wallpaperOpen: false
     property bool pickerOpen: false
     property bool powerOpen: false
+    property bool displaysOpen: false
+    property string displaysScreen: ""
     // Distribución que se está viendo en grande (vacío = cerrado).
     property string keyboardView: ""
     property string keyboardScreen: ""
@@ -118,6 +121,15 @@ ShellRoot {
 
         function open(): void {
             shell.startShot("screenshot");
+        }
+    }
+
+    IpcHandler {
+        target: "displays"
+
+        function toggle(): void {
+            shell.displaysScreen = Hyprland.focusedMonitor?.name ?? "";
+            shell.displaysOpen = !shell.displaysOpen;
         }
     }
 
@@ -219,7 +231,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Quickshell.screens
+        model: Quickshell.screens.filter(s => s.name === Monitors.main)
 
         PanelWindow {
             required property var modelData
@@ -490,6 +502,29 @@ ShellRoot {
                 }
 
                 BarButton {
+                    id: displaysButton
+
+                    anchors.right: keyboardButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.cell
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: shell.displaysOpen
+                    text: "󰍹"
+                    onClicked: {
+                        calendar.visible = false;
+                        clockPopup.visible = false;
+                        shell.powerOpen = false;
+                        shell.launcherOpen = false;
+                        shell.wallpaperOpen = false;
+                        shell.displaysScreen = modelData.name;
+                        shell.displaysOpen = !shell.displaysOpen;
+                    }
+                }
+
+                BarButton {
                     id: keyboardButton
 
                     anchors.right: audioButton.left
@@ -520,7 +555,7 @@ ShellRoot {
                 BarButton {
                     id: wallpaperButton
 
-                    anchors.right: keyboardButton.left
+                    anchors.right: displaysButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
@@ -765,6 +800,54 @@ ShellRoot {
     }
 
     PanelWindow {
+        id: displaysWindow
+
+        // En el monitor de la barra donde se pulsó.
+        screen: Quickshell.screens.find(s => s.name === shell.displaysScreen) ?? Quickshell.screens[0]
+        visible: shell.displaysOpen
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        onVisibleChanged: if (visible) displaysPanel.open()
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        Item {
+            anchors.fill: parent
+            focus: true
+            Keys.onEscapePressed: shell.displaysOpen = false
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, 0.4)
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: shell.displaysOpen = false
+            }
+
+            DisplaysPanel {
+                id: displaysPanel
+
+                anchors.centerIn: parent
+
+                // Absorbe el clic para que no llegue al fondo y cierre el panel.
+                MouseArea {
+                    anchors.fill: parent
+                    z: -1
+                }
+            }
+        }
+    }
+
+    PanelWindow {
         id: powerWindow
 
         // En el monitor de la barra donde se pulsó.
@@ -992,6 +1075,36 @@ ShellRoot {
                 color: "transparent"
                 border.width: frameWindow.thickness
                 border.color: "#f7768e"
+            }
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            required property var modelData
+
+            screen: modelData
+            visible: Monitors.pending
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            implicitWidth: confirm.implicitWidth
+            implicitHeight: confirm.implicitHeight
+
+            anchors {
+                top: true
+            }
+            margins {
+                top: HyprGaps.top + 44 + HyprGaps.top
+            }
+
+            DisplaysConfirm {
+                id: confirm
+
+                anchors.fill: parent
             }
         }
     }
