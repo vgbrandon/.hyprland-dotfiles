@@ -156,7 +156,7 @@ Rectangle {
                 Text {
                     x: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.armed !== "" ? "Pulsa otra vez para confirmar" : "S  C  R  A  atajos"
+                    text: root.armed !== "" ? "Pulsa otra vez para confirmar" : "Elige una acción"
                     color: root.armed !== "" ? "#f7768e" : Qt.rgba(1, 1, 1, 0.45)
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 11
@@ -165,7 +165,7 @@ Rectangle {
                 Text {
                     x: parent.width - width - 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Esc  Cancelar"
+                    text: "Esc"
                     color: Qt.rgba(1, 1, 1, 0.4)
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 11
