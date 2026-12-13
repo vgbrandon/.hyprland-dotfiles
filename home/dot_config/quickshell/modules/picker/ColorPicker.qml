@@ -103,7 +103,7 @@ Item {
 
         x: flipX ? root.mouse.x - gap - width : root.mouse.x + gap
         y: flipY ? root.mouse.y - gap - height : root.mouse.y + gap
-        width: root.loupe + 32 + 2 + margin * 2
+        width: root.loupe + 24 + 2 + margin * 2
         height: frame.height + margin * 2
 
         Rectangle {
@@ -134,14 +134,14 @@ Item {
 
                 Item {
                     width: parent.width
-                    height: root.loupe + 32
+                    height: root.loupe + 24
 
                     // Lupa cuadrada de 9x9 píxeles ampliados.
                     Item {
                         id: zoom
 
-                        x: 16
-                        y: 16
+                        x: 12
+                        y: 12
                         width: root.loupe
                         height: root.loupe
 
