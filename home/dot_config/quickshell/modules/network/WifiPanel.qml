@@ -9,6 +9,8 @@ Rectangle {
     readonly property int rowHeight: 38
     // Red a la que se le está pidiendo la clave, y el último fallo.
     property var asking: null
+    // Las señales cambian al escanear y reordenan la lista: eso destruiría el campo de la clave a mitad de escribir.
+    property var frozen: []
     property string failure: ""
 
     implicitWidth: 340
@@ -29,7 +31,7 @@ Rectangle {
     Binding {
         target: NetworkState
         property: "scanning"
-        value: root.visible
+        value: root.visible && root.asking === null
     }
 
     component Separator: Rectangle {
@@ -154,7 +156,7 @@ Rectangle {
                 visible: NetworkState.wifiOn && NetworkState.networks.length > 0
                 clip: true
                 interactive: contentHeight > height
-                model: NetworkState.wifiOn ? NetworkState.networks : []
+                model: !NetworkState.wifiOn ? [] : root.asking ? root.frozen : NetworkState.networks
 
                 delegate: Rectangle {
                     id: row
@@ -232,6 +234,7 @@ Rectangle {
                             } else if (row.modelData.known || !row.secured) {
                                 row.modelData.connect();
                             } else {
+                                root.frozen = NetworkState.networks;
                                 root.asking = row.asking ? null : row.modelData;
                             }
                         }
@@ -262,6 +265,7 @@ Rectangle {
                             font.pixelSize: 12
                             focus: row.asking
                             onVisibleChanged: if (visible) forceActiveFocus()
+                            Component.onCompleted: if (row.asking) forceActiveFocus()
                             onAccepted: {
                                 if (text === "")
                                     return;
