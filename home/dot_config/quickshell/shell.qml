@@ -8,6 +8,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.components
 import qs.modules.audio
+import qs.modules.bluetooth
 import qs.modules.calendar
 import qs.modules.clock
 import qs.modules.displays
@@ -464,7 +465,7 @@ ShellRoot {
                 BarButton {
                     id: wifiButton
 
-                    anchors.right: audioButton.left
+                    anchors.right: bluetoothButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
@@ -483,11 +484,44 @@ ShellRoot {
                             updatesPopup.visible = false;
                             keyboardPopup.visible = false;
                             audioPopup.visible = false;
+                            bluetoothPopup.visible = false;
                             shell.powerOpen = false;
                             shell.centerOpen = false;
                             shell.launcherOpen = false;
                             shell.wallpaperOpen = false;
                             wifiPopup.visible = true;
+                        }
+                    }
+                }
+
+                BarButton {
+                    id: bluetoothButton
+
+                    anchors.right: audioButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.cell
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: bluetoothPopup.visible
+                    textColor: BluetoothState.on ? "#ffffff" : Qt.rgba(1, 1, 1, 0.5)
+                    text: BluetoothState.icon
+                    onClicked: {
+                        if (bluetoothPopup.visible) {
+                            bluetoothPopup.visible = false;
+                        } else {
+                            calendar.visible = false;
+                            clockPopup.visible = false;
+                            updatesPopup.visible = false;
+                            keyboardPopup.visible = false;
+                            wifiPopup.visible = false;
+                            audioPopup.visible = false;
+                            shell.powerOpen = false;
+                            shell.centerOpen = false;
+                            shell.launcherOpen = false;
+                            shell.wallpaperOpen = false;
+                            bluetoothPopup.visible = true;
                         }
                     }
                 }
@@ -754,6 +788,21 @@ ShellRoot {
 
                 WifiPanel {
                     id: wifiPanel
+                    anchors.fill: parent
+                }
+            }
+
+            BarPopup {
+                id: bluetoothPopup
+
+                screen: modelData
+                target: bluetoothButton
+                bar: bar
+                contentWidth: bluetoothPanel.implicitWidth
+                contentHeight: bluetoothPanel.implicitHeight
+
+                BluetoothPanel {
+                    id: bluetoothPanel
                     anchors.fill: parent
                 }
             }
