@@ -170,7 +170,8 @@ Rectangle {
 
                     NotificationImage {
                         x: 14
-                        y: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: -0.5
                         width: 40
                         height: 40
                         source: entry.icon
@@ -189,7 +190,8 @@ Rectangle {
                         id: column
 
                         x: 66
-                        y: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: -0.5
                         width: parent.width - 80
                         spacing: 2
 
