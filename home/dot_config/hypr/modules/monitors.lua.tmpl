@@ -13,3 +13,6 @@ hl.monitor({
     position = "auto",
     scale    = "auto",
 })
+
+-- Lo guarda el panel de pantallas de quickshell; no existe hasta que se guarda algo, de ahí el pcall.
+pcall(require, "modules.monitors-local")
