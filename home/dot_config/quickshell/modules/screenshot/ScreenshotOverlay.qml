@@ -177,7 +177,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 40
-        width: 422
+        width: 362
         height: frame.height + 20
         radius: HyprGaps.rounding
         color: "#1a1b26"
@@ -210,10 +210,10 @@ Item {
 
                 Item {
                     width: parent.width
-                    height: 34
+                    height: 30
 
                     Text {
-                        x: 14
+                        x: 12
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.mode === "region" ? (root.recording ? "Arrastra para grabar un área" : "Arrastra para elegir un área") : root.mode === "window" ? "Clic en una ventana" : (root.recording ? "Clic o Enter para grabar el monitor" : "Clic o Enter para capturar el monitor")
                         color: Qt.rgba(1, 1, 1, 0.65)
@@ -222,7 +222,7 @@ Item {
                     }
 
                     Text {
-                        x: parent.width - width - 14
+                        x: parent.width - width - 12
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Esc"
                         color: Qt.rgba(1, 1, 1, 0.35)
@@ -251,10 +251,14 @@ Item {
                             readonly property color tint: audio ? "#f7768e" : "#7aa2f7"
 
                             width: column.width / toolbar.count
-                            height: 58
+                            height: 48
 
+                            // El relleno se extiende bajo el borde del marco: el recorte deja 1 px sin cubrir.
                             Rectangle {
                                 anchors.fill: parent
+                                anchors.leftMargin: item.index === 0 ? -1 : 0
+                                anchors.rightMargin: item.index === toolbar.count - 1 ? -1 : 0
+                                anchors.bottomMargin: -1
                                 color: item.current ? (item.audio ? Qt.rgba(0.97, 0.46, 0.56, 0.15) : Qt.rgba(0.48, 0.64, 0.97, 0.15)) : hover.hovered ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
                             }
 
@@ -265,21 +269,30 @@ Item {
                                 color: Qt.rgba(1, 1, 1, 0.07)
                             }
 
+                            Text {
+                                x: 8
+                                y: parent.height - height - 5
+                                text: item.audio ? "A" : item.index + 1
+                                color: Qt.rgba(1, 1, 1, 0.35)
+                                font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 9
+                            }
+
                             Column {
                                 anchors.centerIn: parent
-                                spacing: 4
+                                spacing: 3
 
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: item.audio ? (root.withAudio ? "\uf028" : "\uf026") : item.info.glyph
                                     color: item.current ? item.tint : "#ffffff"
                                     font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 17
+                                    font.pixelSize: 15
                                 }
 
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: item.audio ? "A  Audio" : (item.index + 1) + "  " + item.info.label
+                                    text: item.audio ? "Audio" : item.info.label
                                     color: item.current ? "#ffffff" : Qt.rgba(1, 1, 1, 0.6)
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 10
