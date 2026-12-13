@@ -26,14 +26,6 @@ Rectangle {
         shown = new Date(today.getFullYear(), today.getMonth(), 1);
     }
 
-    // Semana ISO 8601.
-    function weekOf(date) {
-        const t = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-        t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7) + 3);
-        const first = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
-        return 1 + Math.round(((t - first) / 86400000 - 3 + ((first.getUTCDay() + 6) % 7)) / 7);
-    }
-
     implicitWidth: cell * 7 + 2 + margin * 2
     implicitHeight: frame.height + margin * 2
     radius: HyprGaps.rounding
@@ -235,7 +227,7 @@ Rectangle {
                 Text {
                     x: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Semana " + root.weekOf(root.today)
+                    text: root.today.toLocaleDateString(root.locale, "dddd, d MMMM")
                     color: Qt.rgba(1, 1, 1, 0.6)
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 11
