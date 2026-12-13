@@ -210,10 +210,16 @@ Item {
                     width: parent.width
                     height: 46
 
-                    Rectangle {
+                    Item {
                         width: 46
                         height: 46
-                        color: root.hex
+
+                        // Se extiende bajo el borde: el recorte deja 1 px sin cubrir a la izquierda.
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.leftMargin: -1
+                            color: root.hex
+                        }
                     }
 
                     Rectangle {
