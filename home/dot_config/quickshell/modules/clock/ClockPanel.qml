@@ -61,6 +61,7 @@ Rectangle {
                                 visible: cell.index === 2
                                 anchors.fill: parent
                                 anchors.rightMargin: -1
+                                anchors.topMargin: -1
                                 color: Qt.rgba(0.48, 0.64, 0.97, 0.15)
                             }
 
