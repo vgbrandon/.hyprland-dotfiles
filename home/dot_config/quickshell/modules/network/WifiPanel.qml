@@ -1,0 +1,304 @@
+import QtQuick
+import Quickshell.Networking
+import qs.services
+
+Rectangle {
+    id: root
+
+    readonly property int margin: 10
+    readonly property int rowHeight: 38
+    // Red a la que se le está pidiendo la clave, y el último fallo.
+    property var asking: null
+    property string failure: ""
+
+    implicitWidth: 340
+    implicitHeight: frame.height + margin * 2
+    radius: HyprGaps.rounding
+    color: "#1a1b26"
+    clip: true
+
+    Behavior on implicitHeight { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+
+    onVisibleChanged: {
+        NetworkState.scanning = visible;
+        if (!visible) {
+            asking = null;
+            failure = "";
+        }
+    }
+
+    component Separator: Rectangle {
+        width: parent ? parent.width : 0
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.07)
+    }
+
+    Rectangle {
+        id: frame
+
+        x: root.margin
+        y: root.margin
+        width: parent.width - root.margin * 2
+        height: column.height + 2
+        radius: 10
+        color: "transparent"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
+
+        Column {
+            id: column
+
+            x: 1
+            y: 1
+            width: parent.width - 2
+
+            Item {
+                width: parent.width
+                height: 52
+
+                Text {
+                    x: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Wi-Fi"
+                    color: "#ffffff"
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 15
+                    font.bold: true
+                }
+
+                // Interruptor: el valor sale de NetworkManager, no de un estado propio.
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 38
+                    height: 20
+                    radius: 10
+                    visible: NetworkState.available
+                    color: NetworkState.wifiOn ? Qt.rgba(0.48, 0.64, 0.97, 0.35) : Qt.rgba(1, 1, 1, 0.1)
+                    border.width: 1
+                    border.color: NetworkState.wifiOn ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.2)
+
+                    Rectangle {
+                        x: NetworkState.wifiOn ? parent.width - width - 3 : 3
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 12
+                        height: 12
+                        radius: 6
+                        color: NetworkState.wifiOn ? "#ffffff" : Qt.rgba(1, 1, 1, 0.55)
+
+                        Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    }
+
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: NetworkState.setWifi(!NetworkState.wifiOn) }
+                }
+            }
+
+            Separator {}
+
+            // Cable: se muestra aunque no haya wifi, que es lo que pasa en este equipo.
+            Item {
+                width: parent.width
+                height: NetworkState.wiredUp ? root.rowHeight : 0
+                visible: NetworkState.wiredUp
+
+                Text {
+                    x: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "󰈀"
+                    color: "#7aa2f7"
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 15
+                }
+
+                Text {
+                    x: 42
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Cable conectado"
+                    color: "#ffffff"
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 12
+                }
+            }
+
+            Separator { visible: NetworkState.wiredUp }
+
+            // Estados sin lista: sin NetworkManager, sin tarjeta o con el wifi apagado.
+            Item {
+                readonly property string message: !NetworkState.available ? "NetworkManager no está activo" : !NetworkState.wifi ? "No hay tarjeta wifi" : !NetworkState.wifiOn ? "Wi-Fi apagado" : NetworkState.networks.length === 0 ? "Buscando redes…" : ""
+
+                width: parent.width
+                height: message !== "" ? 64 : 0
+                visible: message !== ""
+
+                Text {
+                    anchors.centerIn: parent
+                    text: parent.message
+                    color: Qt.rgba(1, 1, 1, 0.5)
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 12
+                }
+            }
+
+            ListView {
+                id: list
+
+                width: parent.width
+                height: Math.min(contentHeight, 6.5 * root.rowHeight)
+                visible: NetworkState.wifiOn && NetworkState.networks.length > 0
+                clip: true
+                interactive: contentHeight > height
+                model: NetworkState.wifiOn ? NetworkState.networks : []
+
+                delegate: Rectangle {
+                    id: row
+
+                    required property var modelData
+                    readonly property bool secured: modelData.security !== WifiSecurityType.Open && modelData.security !== WifiSecurityType.Owe
+                    readonly property bool asking: root.asking === modelData
+                    readonly property bool busy: modelData.state === ConnectionState.Connecting
+
+                    width: ListView.view.width
+                    height: root.rowHeight + (asking ? 44 : 0)
+                    color: Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered ? 0.05 : 0)
+
+                    Behavior on color { ColorAnimation { duration: 100 } }
+                    Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+
+                    Text {
+                        x: 16
+                        y: (root.rowHeight - height) / 2
+                        text: NetworkState.signalIcon(row.modelData.signalStrength)
+                        color: row.modelData.connected ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.7)
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 15
+                    }
+
+                    Text {
+                        x: 42
+                        y: (root.rowHeight - height) / 2
+                        width: parent.width - 42 - 16 - (state.visible ? state.width + 8 : 0) - (lock.visible ? 22 : 0)
+                        text: row.modelData.name
+                        elide: Text.ElideRight
+                        color: row.modelData.connected ? "#ffffff" : Qt.rgba(1, 1, 1, 0.75)
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 12
+                    }
+
+                    Text {
+                        id: state
+
+                        anchors.right: lock.visible ? lock.left : parent.right
+                        anchors.rightMargin: lock.visible ? 8 : 16
+                        y: (root.rowHeight - height) / 2
+                        visible: text !== ""
+                        text: row.busy ? "Conectando…" : row.modelData.connected ? "Conectada" : row.modelData.known ? "Guardada" : ""
+                        color: row.modelData.connected ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 10
+                    }
+
+                    Text {
+                        id: lock
+
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16
+                        y: (root.rowHeight - height) / 2
+                        visible: row.secured
+                        text: "󰌾"
+                        color: Qt.rgba(1, 1, 1, 0.4)
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 12
+                    }
+
+                    HoverHandler {
+                        id: hover
+                        cursorShape: Qt.PointingHandCursor
+                    }
+
+                    TapHandler {
+                        id: tap
+
+                        onTapped: {
+                            root.failure = "";
+                            if (row.modelData.connected) {
+                                row.modelData.disconnect();
+                            } else if (row.modelData.known || !row.secured) {
+                                row.modelData.connect();
+                            } else {
+                                root.asking = row.asking ? null : row.modelData;
+                            }
+                        }
+                    }
+
+                    // Clave de una red nueva: Enter conecta.
+                    Rectangle {
+                        x: 16
+                        y: root.rowHeight - 2
+                        width: parent.width - 32
+                        height: 34
+                        radius: 8
+                        visible: row.asking
+                        color: Qt.rgba(1, 1, 1, 0.05)
+                        border.width: 1
+                        border.color: field.activeFocus ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
+
+                        TextInput {
+                            id: field
+
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            verticalAlignment: TextInput.AlignVCenter
+                            echoMode: TextInput.Password
+                            color: "#ffffff"
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 12
+                            focus: row.asking
+                            onVisibleChanged: if (visible) forceActiveFocus()
+                            onAccepted: {
+                                if (text === "")
+                                    return;
+                                row.modelData.connectWithPsk(text);
+                                text = "";
+                                root.asking = null;
+                            }
+
+                            Text {
+                                anchors.fill: parent
+                                verticalAlignment: Text.AlignVCenter
+                                visible: field.text === ""
+                                text: "Contraseña"
+                                color: Qt.rgba(1, 1, 1, 0.35)
+                                font: field.font
+                            }
+                        }
+                    }
+
+                    Connections {
+                        target: row.modelData
+
+                        function onConnectionFailed(reason) {
+                            root.failure = "No se pudo conectar a " + row.modelData.name;
+                        }
+                    }
+                }
+            }
+
+            Separator { visible: root.failure !== "" }
+
+            Text {
+                visible: root.failure !== ""
+                width: parent.width
+                height: visible ? 32 : 0
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: root.failure
+                color: "#f7768e"
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 11
+            }
+        }
+    }
+}

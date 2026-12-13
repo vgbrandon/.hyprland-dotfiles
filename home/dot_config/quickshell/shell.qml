@@ -13,6 +13,7 @@ import qs.modules.clock
 import qs.modules.displays
 import qs.modules.keyboard
 import qs.modules.launcher
+import qs.modules.network
 import qs.modules.notifications
 import qs.modules.picker
 import qs.modules.screenshot
@@ -461,6 +462,37 @@ ShellRoot {
                 }
 
                 BarButton {
+                    id: wifiButton
+
+                    anchors.right: audioButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.cell
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: wifiPopup.visible
+                    textColor: NetworkState.available && (NetworkState.active || NetworkState.wiredUp) ? "#ffffff" : Qt.rgba(1, 1, 1, 0.5)
+                    text: NetworkState.icon
+                    onClicked: {
+                        if (wifiPopup.visible) {
+                            wifiPopup.visible = false;
+                        } else {
+                            calendar.visible = false;
+                            clockPopup.visible = false;
+                            updatesPopup.visible = false;
+                            keyboardPopup.visible = false;
+                            audioPopup.visible = false;
+                            shell.powerOpen = false;
+                            shell.centerOpen = false;
+                            shell.launcherOpen = false;
+                            shell.wallpaperOpen = false;
+                            wifiPopup.visible = true;
+                        }
+                    }
+                }
+
+                BarButton {
                     id: audioButton
 
                     anchors.right: dateButton.left
@@ -527,7 +559,7 @@ ShellRoot {
                 BarButton {
                     id: keyboardButton
 
-                    anchors.right: audioButton.left
+                    anchors.right: wifiButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
@@ -708,6 +740,21 @@ ShellRoot {
                         shell.keyboardScreen = modelData.name;
                         shell.keyboardView = id;
                     }
+                }
+            }
+
+            BarPopup {
+                id: wifiPopup
+
+                screen: modelData
+                target: wifiButton
+                bar: bar
+                contentWidth: wifiPanel.implicitWidth
+                contentHeight: wifiPanel.implicitHeight
+
+                WifiPanel {
+                    id: wifiPanel
+                    anchors.fill: parent
                 }
             }
 
