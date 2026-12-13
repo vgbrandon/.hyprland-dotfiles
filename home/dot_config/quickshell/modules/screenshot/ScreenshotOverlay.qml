@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Widgets
 import qs.services
 
 // Pantalla congelada con atenuado; el modo activo decide qué se elige con el ratón.
@@ -149,9 +150,11 @@ Item {
         x: Math.min(root.width - width, local.x + 14)
         y: Math.min(root.height - height, local.y + 14)
         width: size.implicitWidth + 16
-        height: 24
-        radius: HyprGaps.rounding
+        height: 26
+        radius: 8
         color: "#1a1b26"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
 
         Text {
             id: size
@@ -167,137 +170,133 @@ Item {
     Rectangle {
         id: toolbar
 
+        // Un segmento más (Audio) cuando se graba.
+        readonly property int count: root.modes.length + (root.recording ? 1 : 0)
+
         visible: root.showToolbar && !root.dragActive
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 40
-        width: row.width + 20
-        height: 64
+        width: 422
+        height: frame.height + 20
         radius: HyprGaps.rounding
         color: "#1a1b26"
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.1)
 
-        // Absorbe el ratón en los huecos entre opciones para que no llegue a la selección de detrás.
+        // Absorbe el ratón para que no llegue a la selección de detrás.
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.AllButtons
         }
 
-        Row {
-            id: row
+        ClippingRectangle {
+            id: frame
 
-            anchors.centerIn: parent
-            spacing: 6
+            x: 10
+            y: 10
+            width: parent.width - 20
+            height: column.height + 2
+            radius: 10
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.14)
 
-            Repeater {
-                model: root.modes
+            Column {
+                id: column
 
-                Rectangle {
-                    id: item
+                x: 1
+                y: 1
+                width: parent.width - 2
 
-                    required property var modelData
-                    required property int index
-                    readonly property bool current: root.mode === modelData.id
-
-                    width: 88
-                    height: 48
-                    radius: Math.max(0, HyprGaps.rounding - 4)
-                    color: current ? Qt.rgba(0.48, 0.64, 0.97, 0.22) : hover.hovered ? Qt.rgba(1, 1, 1, 0.07) : "transparent"
-                    border.width: current ? 1 : 0
-                    border.color: "#7aa2f7"
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 3
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: item.modelData.glyph
-                            color: item.current ? "#7aa2f7" : "#ffffff"
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 16
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: (item.index + 1) + "  " + item.modelData.label
-                            color: item.current ? "#ffffff" : Qt.rgba(1, 1, 1, 0.6)
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 10
-                        }
-                    }
-
-                    HoverHandler {
-                        id: hover
-                    }
-
-                    TapHandler {
-                        onTapped: root.setMode(item.modelData.id)
-                    }
-                }
-            }
-
-            Rectangle {
-                visible: root.recording
-                anchors.verticalCenter: parent.verticalCenter
-                width: 1
-                height: 32
-                color: Qt.rgba(1, 1, 1, 0.12)
-            }
-
-            Rectangle {
-                visible: root.recording
-                width: 88
-                height: 48
-                radius: Math.max(0, HyprGaps.rounding - 4)
-                color: root.withAudio ? Qt.rgba(0.97, 0.46, 0.56, 0.22) : audioHover.hovered ? Qt.rgba(1, 1, 1, 0.07) : "transparent"
-                border.width: root.withAudio ? 1 : 0
-                border.color: "#f7768e"
-
-                Column {
-                    anchors.centerIn: parent
-                    spacing: 3
+                Item {
+                    width: parent.width
+                    height: 34
 
                     Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.withAudio ? "" : ""
-                        color: root.withAudio ? "#f7768e" : "#ffffff"
+                        x: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.mode === "region" ? (root.recording ? "Arrastra para grabar un área" : "Arrastra para elegir un área") : root.mode === "window" ? "Clic en una ventana" : (root.recording ? "Clic o Enter para grabar el monitor" : "Clic o Enter para capturar el monitor")
+                        color: Qt.rgba(1, 1, 1, 0.65)
                         font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 16
+                        font.pixelSize: 11
                     }
 
                     Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "A  Audio"
-                        color: root.withAudio ? "#ffffff" : Qt.rgba(1, 1, 1, 0.6)
+                        x: parent.width - width - 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Esc"
+                        color: Qt.rgba(1, 1, 1, 0.35)
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 10
                     }
                 }
 
-                HoverHandler {
-                    id: audioHover
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: Qt.rgba(1, 1, 1, 0.07)
                 }
 
-                TapHandler {
-                    onTapped: root.audioToggled()
+                Row {
+                    Repeater {
+                        model: toolbar.count
+
+                        Item {
+                            id: item
+
+                            required property int index
+                            readonly property bool audio: index === root.modes.length
+                            readonly property var info: audio ? null : root.modes[index]
+                            readonly property bool current: audio ? root.withAudio : root.mode === info.id
+                            readonly property color tint: audio ? "#f7768e" : "#7aa2f7"
+
+                            width: column.width / toolbar.count
+                            height: 58
+
+                            Rectangle {
+                                anchors.fill: parent
+                                color: item.current ? (item.audio ? Qt.rgba(0.97, 0.46, 0.56, 0.15) : Qt.rgba(0.48, 0.64, 0.97, 0.15)) : hover.hovered ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
+                            }
+
+                            Rectangle {
+                                visible: item.index > 0
+                                width: 1
+                                height: parent.height
+                                color: Qt.rgba(1, 1, 1, 0.07)
+                            }
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 4
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: item.audio ? (root.withAudio ? "\uf028" : "\uf026") : item.info.glyph
+                                    color: item.current ? item.tint : "#ffffff"
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 17
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: item.audio ? "A  Audio" : (item.index + 1) + "  " + item.info.label
+                                    color: item.current ? "#ffffff" : Qt.rgba(1, 1, 1, 0.6)
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 10
+                                }
+                            }
+
+                            HoverHandler {
+                                id: hover
+                            }
+
+                            TapHandler {
+                                onTapped: item.audio ? root.audioToggled() : root.setMode(item.info.id)
+                            }
+                        }
+                    }
                 }
             }
         }
-    }
-
-    Text {
-        visible: root.showToolbar && !root.dragActive
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: toolbar.top
-        anchors.bottomMargin: 10
-        text: root.mode === "region" ? (root.recording ? "Arrastra para grabar un área" : "Arrastra para elegir un área") : root.mode === "window" ? "Clic en una ventana" : (root.recording ? "Clic o Enter para grabar el monitor" : "Clic o Enter para capturar el monitor")
-        color: "#ffffff"
-        style: Text.Outline
-        styleColor: Qt.rgba(0, 0, 0, 0.6)
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 12
     }
 }
