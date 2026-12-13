@@ -6,6 +6,7 @@ import Quickshell.Services.Notifications
 import Quickshell.Services.Polkit
 import Quickshell.Wayland
 import qs.components
+import qs.modules.audio
 import qs.modules.calendar
 import qs.modules.clock
 import qs.modules.keyboard
@@ -428,9 +429,50 @@ ShellRoot {
                 }
 
                 BarButton {
-                    id: keyboardButton
+                    id: audioButton
 
                     anchors.right: dateButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.height - bar.padding * 2
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: audioPopup.visible
+                    textColor: Audio.muted ? "#f7768e" : "#ffffff"
+                    text: Audio.icon
+                    onClicked: {
+                        if (audioPopup.visible) {
+                            audioPopup.visible = false;
+                        } else {
+                            calendar.visible = false;
+                            clockPopup.visible = false;
+                            updatesPopup.visible = false;
+                            keyboardPopup.visible = false;
+                            shell.powerOpen = false;
+                            shell.centerOpen = false;
+                            shell.launcherOpen = false;
+                            shell.wallpaperOpen = false;
+                            audioPopup.visible = true;
+                        }
+                    }
+
+                    // Rueda: sube o baja el volumen; clic central: silencia.
+                    WheelHandler {
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                        onWheel: event => Audio.nudge(event.angleDelta.y > 0 ? 0.05 : -0.05)
+                    }
+
+                    TapHandler {
+                        acceptedButtons: Qt.MiddleButton
+                        onTapped: Audio.toggleMute(Audio.sink)
+                    }
+                }
+
+                BarButton {
+                    id: keyboardButton
+
+                    anchors.right: audioButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.height - bar.padding * 2
@@ -553,6 +595,21 @@ ShellRoot {
                         shell.keyboardScreen = modelData.name;
                         shell.keyboardView = id;
                     }
+                }
+            }
+
+            BarPopup {
+                id: audioPopup
+
+                screen: modelData
+                target: audioButton
+                bar: bar
+                contentWidth: audioPanel.implicitWidth
+                contentHeight: audioPanel.implicitHeight
+
+                AudioPanel {
+                    id: audioPanel
+                    anchors.fill: parent
                 }
             }
 
