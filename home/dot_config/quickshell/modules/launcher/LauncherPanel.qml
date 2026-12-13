@@ -118,7 +118,7 @@ Rectangle {
         x: 10
         y: 10
         width: parent.width - 20
-        height: 54
+        height: 44
         radius: 10
         color: "transparent"
         border.width: 1
