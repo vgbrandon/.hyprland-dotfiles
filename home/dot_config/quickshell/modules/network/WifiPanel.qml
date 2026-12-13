@@ -12,6 +12,8 @@ Rectangle {
     // Las señales cambian al escanear y reordenan la lista: eso destruiría el campo de la clave a mitad de escribir.
     property var frozen: []
     property string failure: ""
+    // Red a la que se acaba de enviar una clave: si falla, la clave era mala.
+    property var sent: null
 
     implicitWidth: 340
     implicitHeight: frame.height + margin * 2
@@ -240,6 +242,20 @@ Rectangle {
                         }
                     }
 
+                    // Clic derecho en una red guardada: la olvida y, si tiene clave, la vuelve a pedir.
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        enabled: row.modelData.known
+                        onTapped: {
+                            row.modelData.forget();
+                            root.failure = "";
+                            if (row.secured) {
+                                root.frozen = NetworkState.networks;
+                                root.asking = row.modelData;
+                            }
+                        }
+                    }
+
                     // Clave de una red nueva: Enter conecta.
                     Rectangle {
                         x: 16
@@ -269,6 +285,7 @@ Rectangle {
                             onAccepted: {
                                 if (text === "")
                                     return;
+                                root.sent = row.modelData;
                                 row.modelData.connectWithPsk(text);
                                 text = "";
                                 root.asking = null;
@@ -289,7 +306,16 @@ Rectangle {
                         target: row.modelData
 
                         function onConnectionFailed(reason) {
-                            root.failure = "No se pudo conectar a " + row.modelData.name;
+                            if (root.sent !== row.modelData) {
+                                root.failure = "No se pudo conectar a " + row.modelData.name;
+                                return;
+                            }
+                            // NetworkManager guarda la red aunque la clave sea mala; hay que olvidarla para poder pedirla otra vez.
+                            root.sent = null;
+                            row.modelData.forget();
+                            root.failure = "Contraseña incorrecta";
+                            root.frozen = NetworkState.networks;
+                            root.asking = row.modelData;
                         }
                     }
                 }
