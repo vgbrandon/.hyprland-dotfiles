@@ -366,6 +366,8 @@ Rectangle {
                             color: "#ffffff"
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 12
+                            // Solo con la clave oculta: en claro, el espaciado deforma el texto.
+                            font.letterSpacing: peek.shown ? 0 : 3
                             focus: row.asking
                             onVisibleChanged: if (visible) forceActiveFocus()
                             Component.onCompleted: if (row.asking) forceActiveFocus()
@@ -384,7 +386,8 @@ Rectangle {
                                 visible: field.text === ""
                                 text: "Contraseña"
                                 color: Qt.rgba(1, 1, 1, 0.35)
-                                font: field.font
+                                font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 12
                             }
                         }
 
