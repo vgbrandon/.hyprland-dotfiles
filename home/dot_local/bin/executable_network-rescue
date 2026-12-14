@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Vuelve a systemd-networkd si NetworkManager deja el equipo sin red (usable desde una TTY: Ctrl+Alt+F2).
+set -euo pipefail
+
+sudo systemctl disable --now NetworkManager.service
+sudo systemctl enable --now systemd-networkd.socket systemd-networkd.service systemd-resolved.service
+networkctl --no-pager status | head -n 12
+echo "Red restaurada con systemd-networkd. Para volver a NetworkManager: sudo systemctl disable --now systemd-networkd.service systemd-networkd.socket && sudo systemctl enable --now NetworkManager"
