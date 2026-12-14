@@ -14,6 +14,8 @@ Rectangle {
     property string failure: ""
     // Red a la que se acaba de enviar una clave: si falla, la clave era mala.
     property var sent: null
+    // Red cuyas acciones (desconectar, olvidar…) están desplegadas.
+    property var menu: null
 
     implicitWidth: 340
     implicitHeight: frame.height + margin * 2
@@ -26,6 +28,7 @@ Rectangle {
     onVisibleChanged: {
         if (!visible) {
             asking = null;
+            menu = null;
             failure = "";
         }
     }
@@ -34,6 +37,11 @@ Rectangle {
         target: NetworkState
         property: "scanning"
         value: root.visible
+    }
+
+    function toggleMenu(network) {
+        frozen = NetworkState.networks;
+        menu = menu === network ? null : network;
     }
 
     component Separator: Rectangle {
@@ -158,7 +166,7 @@ Rectangle {
                 visible: NetworkState.wifiOn && NetworkState.networks.length > 0
                 clip: true
                 interactive: contentHeight > height
-                model: !NetworkState.wifiOn ? [] : root.asking ? root.frozen : NetworkState.networks
+                model: !NetworkState.wifiOn ? [] : root.asking || root.menu ? root.frozen : NetworkState.networks
 
                 delegate: Rectangle {
                     id: row
@@ -166,10 +174,11 @@ Rectangle {
                     required property var modelData
                     readonly property bool secured: modelData.security !== WifiSecurityType.Open && modelData.security !== WifiSecurityType.Owe
                     readonly property bool asking: root.asking === modelData
+                    readonly property bool menu: root.menu === modelData
                     readonly property bool busy: modelData.state === ConnectionState.Connecting
 
                     width: ListView.view.width
-                    height: root.rowHeight + (asking ? 44 : 0)
+                    height: root.rowHeight + (asking ? 44 : 0) + (menu ? 44 : 0)
                     color: Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered ? 0.05 : 0)
 
                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -229,34 +238,106 @@ Rectangle {
                     TapHandler {
                         id: tap
 
-                        // El campo de la clave cuelga de la fila: sus clics no son de la fila.
+                        // Lo que cuelga de la fila (clave, acciones) no es de la fila: sus clics se ignoran aquí.
                         onTapped: eventPoint => {
                             if (eventPoint.position.y > root.rowHeight)
                                 return;
                             root.failure = "";
+                            root.asking = null;
                             if (row.modelData.connected) {
-                                row.modelData.disconnect();
+                                root.toggleMenu(row.modelData);
                             } else if (row.modelData.known || !row.secured) {
+                                root.menu = null;
                                 row.modelData.connect();
                             } else {
+                                root.menu = null;
                                 root.frozen = NetworkState.networks;
-                                root.asking = row.asking ? null : row.modelData;
+                                root.asking = row.modelData;
                             }
                         }
                     }
 
-                    // Clic derecho en una red guardada: la olvida y, si tiene clave, la vuelve a pedir.
+                    // Clic derecho en una red guardada: sus acciones (conectar, olvidar).
                     TapHandler {
                         acceptedButtons: Qt.RightButton
                         enabled: row.modelData.known
                         onTapped: eventPoint => {
                             if (eventPoint.position.y > root.rowHeight)
                                 return;
-                            row.modelData.forget();
                             root.failure = "";
-                            if (row.secured) {
-                                root.frozen = NetworkState.networks;
-                                root.asking = row.modelData;
+                            root.asking = null;
+                            root.toggleMenu(row.modelData);
+                        }
+                    }
+
+                    // Acciones de la red: la primera depende de si está conectada; la segunda siempre olvida.
+                    Rectangle {
+                        x: 16
+                        y: root.rowHeight - 2
+                        width: parent.width - 32
+                        height: 34
+                        radius: 8
+                        visible: row.menu
+                        color: "transparent"
+                        border.width: 1
+                        border.color: Qt.rgba(1, 1, 1, 0.14)
+
+                        Row {
+                            anchors.fill: parent
+
+                            Repeater {
+                                model: [row.modelData.connected ? "Desconectar" : "Conectar", "Olvidar red"]
+
+                                Item {
+                                    id: action
+
+                                    required property string modelData
+                                    required property int index
+
+                                    width: parent.width / 2
+                                    height: parent.height
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: 1
+                                        radius: 7
+                                        color: Qt.rgba(1, 1, 1, actionTap.pressed ? 0.1 : actionHover.hovered ? 0.05 : 0)
+                                    }
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: action.modelData
+                                        color: action.index === 1 ? "#f7768e" : "#ffffff"
+                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 11
+                                    }
+
+                                    Rectangle {
+                                        visible: action.index === 1
+                                        width: 1
+                                        height: parent.height
+                                        color: Qt.rgba(1, 1, 1, 0.12)
+                                    }
+
+                                    HoverHandler {
+                                        id: actionHover
+                                        cursorShape: Qt.PointingHandCursor
+                                    }
+
+                                    TapHandler {
+                                        id: actionTap
+
+                                        onTapped: {
+                                            root.menu = null;
+                                            if (action.index === 1)
+                                                row.modelData.forget();
+                                            else if (row.modelData.connected)
+                                                row.modelData.disconnect();
+                                            else
+                                                row.modelData.connect();
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
