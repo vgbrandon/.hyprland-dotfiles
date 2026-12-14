@@ -243,6 +243,7 @@ Rectangle {
                             if (eventPoint.position.y > root.rowHeight)
                                 return;
                             root.failure = "";
+                            const wasAsking = row.asking;
                             root.asking = null;
                             if (row.modelData.connected) {
                                 root.toggleMenu(row.modelData);
@@ -252,7 +253,7 @@ Rectangle {
                             } else {
                                 root.menu = null;
                                 root.frozen = NetworkState.networks;
-                                root.asking = row.modelData;
+                                root.asking = wasAsking ? null : row.modelData;
                             }
                         }
                     }
