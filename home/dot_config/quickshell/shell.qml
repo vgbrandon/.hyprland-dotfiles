@@ -14,6 +14,7 @@ import qs.modules.clock
 import qs.modules.displays
 import qs.modules.keyboard
 import qs.modules.launcher
+import qs.modules.notes
 import qs.modules.network
 import qs.modules.notifications
 import qs.modules.picker
@@ -32,6 +33,8 @@ ShellRoot {
     property bool pickerOpen: false
     property bool powerOpen: false
     property bool displaysOpen: false
+    property bool notesOpen: false
+    property string notesScreen: ""
     property string displaysScreen: ""
     // Distribución que se está viendo en grande (vacío = cerrado).
     property string keyboardView: ""
@@ -132,6 +135,15 @@ ShellRoot {
         function toggle(): void {
             shell.displaysScreen = Hyprland.focusedMonitor?.name ?? "";
             shell.displaysOpen = !shell.displaysOpen;
+        }
+    }
+
+    IpcHandler {
+        target: "notes"
+
+        function toggle(): void {
+            shell.notesScreen = Hyprland.focusedMonitor?.name ?? "";
+            shell.notesOpen = !shell.notesOpen;
         }
     }
 
@@ -570,7 +582,7 @@ ShellRoot {
                 BarButton {
                     id: displaysButton
 
-                    anchors.right: keyboardButton.left
+                    anchors.right: notesButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
@@ -587,6 +599,29 @@ ShellRoot {
                         shell.wallpaperOpen = false;
                         shell.displaysScreen = modelData.name;
                         shell.displaysOpen = !shell.displaysOpen;
+                    }
+                }
+
+                BarButton {
+                    id: notesButton
+
+                    anchors.right: keyboardButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.cell
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: shell.notesOpen
+                    text: "󰎚"
+                    onClicked: {
+                        calendar.visible = false;
+                        clockPopup.visible = false;
+                        shell.powerOpen = false;
+                        shell.launcherOpen = false;
+                        shell.wallpaperOpen = false;
+                        shell.notesScreen = modelData.name;
+                        shell.notesOpen = !shell.notesOpen;
                     }
                 }
 
@@ -931,6 +966,59 @@ ShellRoot {
 
             DisplaysPanel {
                 id: displaysPanel
+
+                anchors.centerIn: parent
+
+                // Absorbe el clic para que no llegue al fondo y cierre el panel.
+                MouseArea {
+                    anchors.fill: parent
+                    z: -1
+                }
+            }
+        }
+    }
+
+    PanelWindow {
+        id: notesWindow
+
+        // En el monitor de la barra donde se pulsó.
+        screen: Quickshell.screens.find(s => s.name === shell.notesScreen) ?? Quickshell.screens[0]
+        visible: shell.notesOpen
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        onVisibleChanged: {
+            if (visible)
+                notesPanel.show();
+            else
+                notesPanel.flush();
+        }
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        Item {
+            anchors.fill: parent
+            focus: true
+            Keys.onEscapePressed: shell.notesOpen = false
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, 0.4)
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: shell.notesOpen = false
+            }
+
+            NotesPanel {
+                id: notesPanel
 
                 anchors.centerIn: parent
 
