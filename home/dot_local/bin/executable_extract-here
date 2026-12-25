@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# El diálogo del shell (askpass); zenity solo si no está.
+ask() {
+    if command -v askpass >/dev/null && command -v qs >/dev/null; then
+        askpass "$1" "archivo cifrado" "$2"
+    else
+        zenity --password --title="$1" 2>/dev/null
+    fi
+}
+
+# Cada archivo va a su propia carpeta junto a él, para no esparcir su contenido.
+status=0
+for archive in "$@"; do
+    base=$(basename "$archive")
+    name=${base%.*}
+    [[ $name == *.tar ]] && name=${name%.tar}
+    [ -n "$name" ] || name=$base
+
+    dest="$(dirname "$archive")/$name"
+    n=1
+    while [ -e "$dest" ]; do
+        dest="$(dirname "$archive")/$name-$n"
+        n=$((n + 1))
+    done
+    ok=0
+    # libarchive cubre casi todo; 7z queda para lo que él no abre y para lo cifrado.
+    # bsdtar toma un texto cualquiera por mtree y deja restos al fallar: cada intento parte de una carpeta nueva.
+    # Sin stdin cerrado, ambos se quedan esperando la contraseña en vez de fallar.
+    mkdir -p "$dest"
+    if bsdtar -xf "$archive" -C "$dest" </dev/null 2>/dev/null; then
+        ok=1
+    elif command -v 7z >/dev/null; then
+        rm -rf -- "$dest" && mkdir -p "$dest"
+        if 7z x -y -o"$dest" "$archive" </dev/null >/dev/null 2>&1; then
+            ok=1
+        elif 7z l -slt "$archive" </dev/null 2>/dev/null | grep -q '^Encrypted = +'; then
+            failed=
+            for _ in 1 2 3; do
+                pass=$(ask "$base" "$failed") || break
+                [ -n "$pass" ] || break
+                rm -rf -- "$dest" && mkdir -p "$dest"
+                if printf '%s\n' "$pass" | 7z x -y -o"$dest" "$archive" >/dev/null 2>&1; then
+                    ok=1
+                    break
+                fi
+                failed=1
+            done
+        fi
+    fi
+
+    if [ $ok = 1 ]; then
+        notify-send "Extraído" "$base → $(basename "$dest")"
+    else
+        rm -rf -- "$dest"
+        notify-send -u critical "No se pudo extraer" "$base"
+        status=1
+    fi
+done
+exit $status
