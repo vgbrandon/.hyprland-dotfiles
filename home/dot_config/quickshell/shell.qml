@@ -17,6 +17,7 @@ import qs.modules.launcher
 import qs.modules.notes
 import qs.modules.network
 import qs.modules.nightlight
+import qs.modules.bitwarden
 import qs.modules.notifications
 import qs.modules.picker
 import qs.modules.screenshot
@@ -316,6 +317,7 @@ ShellRoot {
                     onClicked: {
                         calendar.visible = false;
                         nightPopup.visible = false;
+                        bitwardenPopup.visible = false;
                         clockPopup.visible = false;
                         shell.wallpaperOpen = false;
                         shell.launcherOpen = !shell.launcherOpen;
@@ -342,8 +344,41 @@ ShellRoot {
                             shell.wallpaperOpen = false;
                             calendar.visible = false;
                             nightPopup.visible = false;
-                        nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
                             clockPopup.visible = true;
+                        }
+                    }
+                }
+
+                BarButton {
+                    id: bitwardenButton
+
+                    anchors.right: nightButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.cell
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: bitwardenPopup.visible
+                    text: "󰌋"
+                    onClicked: {
+                        if (bitwardenPopup.visible) {
+                            bitwardenPopup.visible = false;
+                        } else {
+                            calendar.visible = false;
+                            clockPopup.visible = false;
+                            updatesPopup.visible = false;
+                            keyboardPopup.visible = false;
+                            wifiPopup.visible = false;
+                            bluetoothPopup.visible = false;
+                            audioPopup.visible = false;
+                            nightPopup.visible = false;
+                            shell.powerOpen = false;
+                            shell.centerOpen = false;
+                            shell.launcherOpen = false;
+                            shell.wallpaperOpen = false;
+                            bitwardenPopup.visible = true;
                         }
                     }
                 }
@@ -364,10 +399,11 @@ ShellRoot {
                     onClicked: {
                         if (nightPopup.visible) {
                             nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
                         } else {
                             calendar.visible = false;
                             nightPopup.visible = false;
-                        nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             keyboardPopup.visible = false;
@@ -399,6 +435,7 @@ ShellRoot {
                     onClicked: {
                         calendar.visible = false;
                         nightPopup.visible = false;
+                        bitwardenPopup.visible = false;
                         clockPopup.visible = false;
                         updatesPopup.visible = false;
                         shell.powerOpen = false;
@@ -441,7 +478,7 @@ ShellRoot {
                         } else {
                             calendar.visible = false;
                             nightPopup.visible = false;
-                        nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             shell.powerOpen = false;
                             shell.launcherOpen = false;
@@ -465,6 +502,7 @@ ShellRoot {
                     onClicked: {
                         calendar.visible = false;
                         nightPopup.visible = false;
+                        bitwardenPopup.visible = false;
                         clockPopup.visible = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = false;
@@ -487,6 +525,7 @@ ShellRoot {
                     onClicked: {
                         calendar.visible = false;
                         nightPopup.visible = false;
+                        bitwardenPopup.visible = false;
                         clockPopup.visible = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = false;
@@ -521,6 +560,7 @@ ShellRoot {
                         }
                         calendar.visible = false;
                         nightPopup.visible = false;
+                        bitwardenPopup.visible = false;
                         clockPopup.visible = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = false;
@@ -547,7 +587,7 @@ ShellRoot {
                         } else {
                             calendar.visible = false;
                             nightPopup.visible = false;
-                        nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             keyboardPopup.visible = false;
@@ -581,7 +621,7 @@ ShellRoot {
                         } else {
                             calendar.visible = false;
                             nightPopup.visible = false;
-                        nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             keyboardPopup.visible = false;
@@ -615,7 +655,7 @@ ShellRoot {
                         } else {
                             calendar.visible = false;
                             nightPopup.visible = false;
-                        nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             keyboardPopup.visible = false;
@@ -654,6 +694,7 @@ ShellRoot {
                     onClicked: {
                         calendar.visible = false;
                         nightPopup.visible = false;
+                        bitwardenPopup.visible = false;
                         clockPopup.visible = false;
                         shell.powerOpen = false;
                         shell.launcherOpen = false;
@@ -678,6 +719,7 @@ ShellRoot {
                     onClicked: {
                         calendar.visible = false;
                         nightPopup.visible = false;
+                        bitwardenPopup.visible = false;
                         clockPopup.visible = false;
                         shell.powerOpen = false;
                         shell.launcherOpen = false;
@@ -705,7 +747,7 @@ ShellRoot {
                         } else {
                             calendar.visible = false;
                             nightPopup.visible = false;
-                        nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             shell.powerOpen = false;
@@ -732,6 +774,7 @@ ShellRoot {
                     onClicked: {
                         calendar.visible = false;
                         nightPopup.visible = false;
+                        bitwardenPopup.visible = false;
                         clockPopup.visible = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = !shell.wallpaperOpen;
@@ -755,6 +798,7 @@ ShellRoot {
                     onClicked: {
                         calendar.visible = false;
                         nightPopup.visible = false;
+                        bitwardenPopup.visible = false;
                         clockPopup.visible = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = false;
@@ -779,7 +823,7 @@ ShellRoot {
                         if (calendar.visible) {
                             calendar.visible = false;
                             nightPopup.visible = false;
-                        nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
                         } else {
                             panel.reset();
                             shell.launcherOpen = false;
@@ -850,6 +894,23 @@ ShellRoot {
                 WifiPanel {
                     id: wifiPanel
                     anchors.fill: parent
+                }
+            }
+
+            BarPopup {
+                id: bitwardenPopup
+
+                screen: modelData
+                target: bitwardenButton
+                bar: bar
+                contentWidth: bitwardenPanel.implicitWidth
+                contentHeight: bitwardenPanel.implicitHeight
+                onVisibleChanged: if (visible) bitwardenPanel.show()
+
+                BitwardenPanel {
+                    id: bitwardenPanel
+                    anchors.fill: parent
+                    onCopied: bitwardenPopup.visible = false
                 }
             }
 
