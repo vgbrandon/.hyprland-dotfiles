@@ -45,3 +45,7 @@ Nada de esto está aplicado todavía a los módulos reales.
 ## Orden del preview
 - Arriba: paneles de 340 px en columnas (wifi/bluetooth/teclado, audio/actualizaciones/reloj, luz nocturna/calendario/¿conservar?, color/notificaciones sueltas) y el centro de notificaciones a la derecha.
 - Abajo, "otros tamaños": lanzador, energía, polkit (normal y error), notas, pantallas, fondos, barra de captura.
+
+## Migración (rama feat/quickshell-tema-minimalista)
+- Aplicado a todos los módulos; el preview queda en docs/rediseno-minimalista del repo.
+- Sin equivalente real todavía: luz nocturna (su rama no está mergeada), relojes del mundo del panel del reloj, "bloquear" en energía.

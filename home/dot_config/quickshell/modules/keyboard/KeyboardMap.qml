@@ -63,10 +63,10 @@ Item {
                             visible: !(cell.special && cell.modelData.gap)
                             anchors.fill: parent
                             anchors.margins: 2
-                            radius: 5
-                            color: cell.changed ? Qt.rgba(0.48, 0.64, 0.97, 0.2) : Qt.rgba(1, 1, 1, cell.special ? 0.03 : 0.06)
+                            radius: 4
+                            color: cell.changed ? Qt.rgba(0.48, 0.64, 0.97, 0.1) : Qt.rgba(1, 1, 1, cell.special ? 0.02 : 0.04)
                             border.width: 1
-                            border.color: cell.changed ? Qt.rgba(0.48, 0.64, 0.97, 0.55) : Qt.rgba(1, 1, 1, 0.05)
+                            border.color: cell.changed ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.1)
 
                             Text {
                                 anchors.centerIn: parent

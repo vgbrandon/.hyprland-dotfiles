@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Widgets
+import qs.components
 import qs.services
 
 Rectangle {
@@ -151,7 +152,7 @@ xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt
                 anchors.centerIn: parent
                 width: (root.cellWidth - 24) * (cell.selected ? 1.12 : 0.92)
                 height: (root.cellHeight - 24) * (cell.selected ? 1.12 : 0.92)
-                radius: Math.max(0, HyprGaps.rounding)
+                radius: 6
                 color: Qt.rgba(1, 1, 1, 0.05)
                 border.width: 1
                 border.color: cell.selected ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
@@ -199,7 +200,7 @@ xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt
         spacing: 14
 
         Text {
-            text: list.count > 0 ? (files.get(list.currentIndex, "fileBaseName") ?? "") : "No hay imágenes en ~/Pictures/wallpapers"
+            text: list.count > 0 ? (files.get(list.currentIndex, "fileBaseName") ?? "") : "no hay imágenes en ~/Pictures/wallpapers"
             color: Qt.rgba(1, 1, 1, list.count > 0 ? 0.65 : 0.4)
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 13
@@ -218,85 +219,60 @@ xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt
         id: bar
 
         readonly property var segments: [
-            { label: "←  →   Navegar", width: 130 },
-            { label: "Enter   Aplicar", width: 124 },
-            { label: "Esc   Cerrar", width: 116 }
+            { label: "←  →  navegar", width: 130 },
+            { label: "enter  aplicar", width: 124 },
+            { label: "esc  cerrar", width: 116 }
         ]
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 48
-        width: 130 + 124 + 116 + 2 + 22
-        height: 44 + 20
-        radius: HyprGaps.rounding
+        width: 130 + 124 + 116 + 2
+        height: 44
+        radius: 8
         color: "#1a1b26"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
 
         // Absorbe el clic en los huecos para que no cierre el selector.
         MouseArea {
             anchors.fill: parent
         }
 
-        ClippingRectangle {
-            x: 10
-            y: 10
-            width: parent.width - 20
-            height: 44
-            radius: 10
-            color: "transparent"
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.14)
+        Row {
+            x: 1
+            y: 1
 
-            Row {
-                x: 1
-                y: 1
+            Repeater {
+                model: bar.segments
 
-                Repeater {
-                    model: bar.segments
+                Item {
+                    id: segment
 
-                    Row {
-                        id: segment
+                    required property var modelData
+                    required property int index
 
-                        required property var modelData
-                        required property int index
+                    width: segment.modelData.width
+                    height: 42
 
-                        Item {
-                            width: segment.modelData.width
-                            height: 42
+                    MonoText {
+                        anchors.centerIn: parent
+                        text: segment.modelData.label
+                        color: hover.hovered && segment.index > 0 ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+                        font.pixelSize: 11
+                    }
 
-                            Rectangle {
-                                anchors.fill: parent
-                                color: Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered && segment.index > 0 ? 0.05 : 0)
-                            }
+                    HoverHandler {
+                        id: hover
+                        cursorShape: segment.index > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    }
 
-                            Text {
-                                anchors.centerIn: parent
-                                text: segment.modelData.label
-                                color: Qt.rgba(1, 1, 1, 0.7)
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 11
-                            }
-
-                            HoverHandler {
-                                id: hover
-                                cursorShape: segment.index > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            }
-
-                            TapHandler {
-                                id: tap
-                                onTapped: {
-                                    if (segment.index === 1 && list.count > 0)
-                                        root.apply(files.get(list.currentIndex, "filePath"));
-                                    else if (segment.index === 2)
-                                        root.closeRequested();
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            visible: segment.index < bar.segments.length - 1
-                            width: 1
-                            height: 42
-                            color: Qt.rgba(1, 1, 1, 0.07)
+                    TapHandler {
+                        onTapped: {
+                            if (segment.index === 1 && list.count > 0)
+                                root.apply(files.get(list.currentIndex, "filePath"));
+                            else if (segment.index === 2)
+                                root.closeRequested();
                         }
                     }
                 }

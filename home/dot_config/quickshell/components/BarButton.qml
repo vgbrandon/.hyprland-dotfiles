@@ -9,7 +9,7 @@ Item {
     // Un glifo suelto desborda su avance: ahí manda el rectángulo de tinta, no el avance.
     property bool icon: false
     property bool active: false
-    property color textColor: "#ffffff"
+    property color textColor: Qt.rgba(1, 1, 1, 0.55)
     property bool pulse: false
 
     signal clicked

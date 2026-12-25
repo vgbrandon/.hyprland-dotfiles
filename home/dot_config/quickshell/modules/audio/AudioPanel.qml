@@ -1,10 +1,9 @@
 import QtQuick
-import Quickshell.Widgets
 import Quickshell.Services.Pipewire
 import qs.components
 import qs.services
 
-Rectangle {
+PanelFrame {
     id: root
 
     // 0 salida, 1 entrada, 2 aplicaciones.
@@ -14,89 +13,54 @@ Rectangle {
     readonly property real volume: node?.audio?.volume ?? 0
     readonly property bool muted: node?.audio?.muted ?? false
 
-    readonly property int margin: 10
-
-    implicitWidth: 340
-    implicitHeight: frame.height + margin * 2
-    radius: HyprGaps.rounding
-    color: "#1a1b26"
-    clip: true
-
-    Behavior on implicitHeight { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-
-    // Las líneas separadoras llegan de lado a lado del marco.
-    component Separator: Rectangle {
-        width: parent ? parent.width : 0
-        height: 1
-        color: Qt.rgba(1, 1, 1, 0.07)
-    }
-
-    component Heading: Text {
-        leftPadding: 16
-        topPadding: 10
+    component Heading: MonoText {
+        leftPadding: 18
+        topPadding: 12
         bottomPadding: 6
-        color: Qt.rgba(1, 1, 1, 0.4)
-        font.family: "JetBrainsMono Nerd Font"
+        color: Qt.rgba(1, 1, 1, 0.45)
         font.pixelSize: 10
-        font.letterSpacing: 1.5
     }
 
     component VolumeRow: Item {
         id: vrow
 
         required property var node
-        property string glyph: "󰕾"
-        property string mutedGlyph: "󰝟"
-        property bool showPercent: true
         readonly property real volume: node?.audio?.volume ?? 0
         readonly property bool muted: node?.audio?.muted ?? false
 
         width: parent ? parent.width : 0
-        height: 36
-
-        BarButton {
-            id: mute
-
-            x: 12
-            anchors.verticalCenter: parent.verticalCenter
-            implicitHeight: 26
-            radius: 8
-            fontSize: 15
-            icon: true
-            text: vrow.muted ? vrow.mutedGlyph : vrow.glyph
-            textColor: vrow.muted ? "#f7768e" : "#ffffff"
-            onClicked: Audio.toggleMute(vrow.node)
-        }
+        height: 34
 
         VolumeSlider {
-            anchors.left: mute.right
-            anchors.leftMargin: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 18
             anchors.right: percent.left
-            anchors.rightMargin: 8
+            anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             value: vrow.volume
             muted: vrow.muted
             onMoved: v => Audio.setVolume(vrow.node, v)
         }
 
-        Text {
+        MonoText {
             id: percent
 
             anchors.right: parent.right
-            anchors.rightMargin: 14
+            anchors.rightMargin: 18
             anchors.verticalCenter: parent.verticalCenter
-            width: vrow.showPercent ? 36 : 0
-            visible: vrow.showPercent
+            width: 36
             horizontalAlignment: Text.AlignRight
             text: Math.round(vrow.volume * 100) + "%"
-            color: vrow.muted ? Qt.rgba(1, 1, 1, 0.4) : "#ffffff"
-            font.family: "JetBrainsMono Nerd Font"
+            color: vrow.muted ? Qt.rgba(1, 1, 1, 0.45) : "#ffffff"
             font.pixelSize: 11
+
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: Audio.toggleMute(vrow.node) }
         }
     }
 
-    // El dispositivo predeterminado lleva el punto relleno.
-    component DeviceRow: Rectangle {
+    // El dispositivo predeterminado lleva la barra vertical.
+    component DeviceRow: Item {
         id: drow
 
         required property var node
@@ -104,33 +68,24 @@ Rectangle {
         signal picked
 
         width: parent ? parent.width : 0
-        height: 30
-        color: Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered ? 0.05 : 0)
-
-        Behavior on color { ColorAnimation { duration: 100 } }
+        height: 34
 
         Rectangle {
-            x: 16
-            anchors.verticalCenter: parent.verticalCenter
-            width: 8
-            height: 8
-            radius: 4
-            color: drow.current ? "#7aa2f7" : "transparent"
-            border.width: 1
-            border.color: drow.current ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.3)
+            anchors.fill: parent
+            color: Qt.rgba(1, 1, 1, tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
         }
 
-        Text {
+        SelectBar { visible: drow.current }
+
+        MonoText {
             anchors.left: parent.left
-            anchors.leftMargin: 34
+            anchors.leftMargin: 24
             anchors.right: parent.right
-            anchors.rightMargin: 16
+            anchors.rightMargin: 18
             anchors.verticalCenter: parent.verticalCenter
             text: Audio.name(drow.node)
             elide: Text.ElideRight
-            color: drow.current ? "#ffffff" : Qt.rgba(1, 1, 1, 0.65)
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 12
+            color: drow.current ? "#7aa2f7" : "#ffffff"
         }
 
         HoverHandler {
@@ -144,210 +99,176 @@ Rectangle {
         }
     }
 
-    Rectangle {
-        id: frame
+    // Sonido activo o silenciado.
+    PanelHead {
+        title: "audio"
+        switchable: true
+        checked: !Audio.muted
+        onToggled: Audio.toggleMute(Audio.sink)
+    }
 
-        x: root.margin
-        y: root.margin
-        width: parent.width - root.margin * 2
-        height: column.height + 2
-        radius: 10
-        color: "transparent"
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+    Sep {}
 
-        Column {
-            id: column
+    // Pestañas en fila propia, centradas; la elegida lleva una línea bajo el texto.
+    Item {
+        width: parent.width
+        height: 38
 
-            x: 1
-            y: 1
-            width: parent.width - 2
+        Row {
+            anchors.centerIn: parent
+            spacing: 24
 
-            Item {
-                width: parent.width
-                height: 56
-
-                // Recorta el resaltado a las esquinas redondeadas del selector.
-                ClippingRectangle {
-                    x: 12
-                    y: 12
-                    width: parent.width - 24
-                    height: 32
-                    radius: 8
-                    color: "transparent"
-                    border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.12)
-
-                    Rectangle {
-                        x: root.tab * width
-                        width: parent.width / 3
-                        height: parent.height
-                        color: Qt.rgba(0.48, 0.64, 0.97, 0.15)
-
-                        Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                    }
-
-                    Row {
-                        anchors.fill: parent
-
-                        Repeater {
-                            model: ["Salida", "Entrada", "Apps"]
-
-                            Item {
-                                id: segment
-
-                                required property string modelData
-                                required property int index
-                                readonly property bool selected: root.tab === index
-
-                                width: parent.width / 3
-                                height: parent.height
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    color: Qt.rgba(1, 1, 1, segment.selected ? 0 : segmentHover.hovered ? 0.04 : 0)
-
-                                    Behavior on color { ColorAnimation { duration: 100 } }
-                                }
-
-                                Rectangle {
-                                    visible: segment.index > 0
-                                    width: 1
-                                    height: parent.height
-                                    color: Qt.rgba(1, 1, 1, 0.12)
-                                }
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: segment.modelData
-                                    color: segment.selected ? "#ffffff" : Qt.rgba(1, 1, 1, 0.5)
-                                    font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 12
-                                }
-
-                                HoverHandler {
-                                    id: segmentHover
-                                    cursorShape: Qt.PointingHandCursor
-                                }
-
-                                TapHandler {
-                                    onTapped: root.tab = segment.index
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Separator {}
-
-            Column {
-                width: parent.width
-                visible: root.tab < 2
+            Repeater {
+                model: ["salida", "entrada", "apps"]
 
                 Item {
-                    width: parent.width
-                    height: 70
+                    id: segment
 
-                    Text {
-                        x: 16
-                        y: 14
-                        width: parent.width - 100
-                        text: Audio.name(root.node)
-                        elide: Text.ElideRight
-                        color: "#ffffff"
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 12
+                    required property string modelData
+                    required property int index
+                    readonly property bool selected: root.tab === index
+
+                    width: label.width
+                    height: 38
+
+                    MonoText {
+                        id: label
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: segment.modelData
+                        color: segment.selected ? "#7aa2f7" : segmentHover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
                     }
 
-                    Text {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 16
-                        y: 8
-                        text: Math.round(root.volume * 100) + "%"
-                        color: root.muted ? Qt.rgba(1, 1, 1, 0.35) : "#7aa2f7"
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 20
-                        font.bold: true
+                    Rectangle {
+                        visible: segment.selected
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 26
+                        width: label.width
+                        height: 2
+                        color: "#7aa2f7"
                     }
 
-                    VolumeRow {
-                        y: 32
-                        node: root.node
-                        glyph: root.input ? "󰍬" : "󰕾"
-                        mutedGlyph: root.input ? "󰍭" : "󰝟"
-                        showPercent: false
+                    HoverHandler {
+                        id: segmentHover
+                        cursorShape: Qt.PointingHandCursor
                     }
+
+                    TapHandler { onTapped: root.tab = segment.index }
                 }
-
-                Separator {}
-
-                Heading { text: "DISPOSITIVOS" }
-
-                Repeater {
-                    model: root.input ? Audio.sources : Audio.sinks
-
-                    DeviceRow {
-                        required property var modelData
-
-                        width: column.width
-                        node: modelData
-                        current: modelData === root.node
-                        onPicked: {
-                            if (root.input)
-                                Pipewire.preferredDefaultAudioSource = modelData;
-                            else
-                                Pipewire.preferredDefaultAudioSink = modelData;
-                        }
-                    }
-                }
-
-                Item { width: 1; height: 6 }
-            }
-
-            Column {
-                width: parent.width
-                visible: root.tab === 2
-
-                Item { width: 1; height: 8 }
-
-                Repeater {
-                    model: Audio.streams
-
-                    Column {
-                        id: app
-
-                        required property var modelData
-
-                        width: column.width
-
-                        Text {
-                            leftPadding: 16
-                            width: parent.width
-                            text: Audio.label(app.modelData)
-                            elide: Text.ElideRight
-                            color: Qt.rgba(1, 1, 1, 0.7)
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 11
-                        }
-
-                        VolumeRow { node: app.modelData }
-                    }
-                }
-
-                Text {
-                    visible: Audio.streams.length === 0
-                    leftPadding: 16
-                    topPadding: 6
-                    bottomPadding: 10
-                    text: "Nada está sonando"
-                    color: Qt.rgba(1, 1, 1, 0.4)
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 12
-                }
-
-                Item { width: 1; height: 4 }
             }
         }
+    }
+
+    Sep {}
+
+    Column {
+        width: parent.width
+        visible: root.tab < 2
+
+        Item {
+            width: parent.width
+            height: 96
+
+            MonoText {
+                x: 18
+                y: 14
+                width: parent.width - 36
+                text: Audio.name(root.node)
+                elide: Text.ElideRight
+                color: Qt.rgba(1, 1, 1, 0.45)
+                font.pixelSize: 11
+            }
+
+            MonoText {
+                x: 18
+                y: 34
+                text: Math.round(root.volume * 100)
+                color: root.muted ? Qt.rgba(1, 1, 1, 0.45) : "#7aa2f7"
+                font.pixelSize: 28
+                font.bold: true
+            }
+
+            MonoText {
+                id: unit
+
+                x: 18 + 28 * 0.6 * String(Math.round(root.volume * 100)).length + 6
+                y: 48
+                text: "%"
+                color: Qt.rgba(1, 1, 1, 0.45)
+            }
+
+            VolumeSlider {
+                x: 18
+                y: 72
+                width: parent.width - 36
+                value: root.volume
+                muted: root.muted
+                onMoved: v => Audio.setVolume(root.node, v)
+            }
+        }
+
+        Sep {}
+
+        Heading { text: "dispositivos" }
+
+        Repeater {
+            model: root.input ? Audio.sources : Audio.sinks
+
+            DeviceRow {
+                required property var modelData
+
+                node: modelData
+                current: modelData === root.node
+                onPicked: {
+                    if (root.input)
+                        Pipewire.preferredDefaultAudioSource = modelData;
+                    else
+                        Pipewire.preferredDefaultAudioSink = modelData;
+                }
+            }
+        }
+
+        Item { width: 1; height: 8 }
+    }
+
+    Column {
+        width: parent.width
+        visible: root.tab === 2
+
+        Item { width: 1; height: 8 }
+
+        Repeater {
+            model: Audio.streams
+
+            Column {
+                id: app
+
+                required property var modelData
+
+                width: root.width - 2
+
+                MonoText {
+                    leftPadding: 18
+                    width: parent.width
+                    text: Audio.label(app.modelData)
+                    elide: Text.ElideRight
+                    color: Qt.rgba(1, 1, 1, 0.45)
+                    font.pixelSize: 11
+                }
+
+                VolumeRow { node: app.modelData }
+            }
+        }
+
+        MonoText {
+            visible: Audio.streams.length === 0
+            leftPadding: 18
+            topPadding: 6
+            bottomPadding: 14
+            text: "nada está sonando"
+            color: Qt.rgba(1, 1, 1, 0.45)
+        }
+
+        Item { width: 1; height: 4 }
     }
 }

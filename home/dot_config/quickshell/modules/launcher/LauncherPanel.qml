@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
-import qs.services
+import qs.components
 
 Rectangle {
     id: root
@@ -108,141 +108,116 @@ Rectangle {
     }
 
     implicitWidth: 520
-    implicitHeight: frame.height + 20
-    radius: HyprGaps.rounding
+    implicitHeight: 42
+    radius: 6
     color: "#1a1b26"
+    border.width: 1
+    border.color: Qt.rgba(1, 1, 1, 0.14)
 
-    ClippingRectangle {
-        id: frame
+    MonoText {
+        x: 20
+        anchors.verticalCenter: parent.verticalCenter
+        text: "›"
+        color: "#7aa2f7"
+        font.pixelSize: 18
+    }
 
-        x: 10
-        y: 10
-        width: parent.width - 20
-        height: 44
-        radius: 10
-        color: "transparent"
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+    TextInput {
+        id: input
 
-        Item {
-            anchors.fill: parent
-            anchors.margins: 1
-
-            Text {
-                // El glifo trae holgura interna a la izquierda: se compensa para centrarlo.
-                x: -2
-                width: 55
-                height: parent.height
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                text: "\uf002"
-                color: Qt.rgba(1, 1, 1, 0.55)
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 15
-            }
-
-            Rectangle {
-                x: 55
-                width: 1
-                height: parent.height
-                color: Qt.rgba(1, 1, 1, 0.07)
-            }
-
-            Rectangle {
-                x: parent.width - 56
-                width: 1
-                height: parent.height
-                color: Qt.rgba(1, 1, 1, 0.07)
-            }
-
-        TextInput {
-            id: input
-
-            anchors.left: parent.left
-            anchors.leftMargin: 71
-            anchors.right: parent.right
-            anchors.rightMargin: 72
-            anchors.verticalCenter: parent.verticalCenter
-            color: "#ffffff"
-            selectionColor: Qt.rgba(1, 1, 1, 0.25)
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 16
-            clip: true
-            onTextChanged: {
-                root.typed = text;
-                if (!root.completing) {
-                    root.query = text;
-                    root.current = 0;
-                    root.cycled = false;
-                }
-            }
-
-            Keys.onPressed: event => {
-                if (event.key === Qt.Key_Tab || event.key === Qt.Key_Down) {
-                    root.step(1);
-                } else if (event.key === Qt.Key_Backtab || event.key === Qt.Key_Up) {
-                    root.step(-1);
-                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                    root.launchMatch();
-                } else if (event.key === Qt.Key_Escape) {
-                    root.closeRequested();
-                } else {
-                    return;
-                }
-                event.accepted = true;
-            }
-
-            // El resto del nombre, tenue, justo tras lo escrito.
-            Text {
-                x: input.contentWidth
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.ghost
-                color: Qt.rgba(1, 1, 1, 0.3)
-                font: input.font
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: input.text === "" && !root.match
-                text: "Buscar aplicaciones…"
-                color: Qt.rgba(1, 1, 1, 0.4)
-                font: input.font
+        anchors.left: parent.left
+        anchors.leftMargin: 44
+        anchors.right: parent.right
+        anchors.rightMargin: 100
+        anchors.verticalCenter: parent.verticalCenter
+        color: "#ffffff"
+        selectionColor: Qt.rgba(1, 1, 1, 0.25)
+        font.family: "JetBrainsMono Nerd Font"
+        font.pixelSize: 15
+        clip: true
+        onTextChanged: {
+            root.typed = text;
+            if (!root.completing) {
+                root.query = text;
+                root.current = 0;
+                root.cycled = false;
             }
         }
 
-        Item {
-            id: slot
-
-            anchors.right: parent.right
-            anchors.rightMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-            width: 28
-            height: 28
-
-            IconImage {
-                anchors.centerIn: parent
-                implicitSize: 28
-                source: root.match && !root.match.glyph ? Quickshell.iconPath(root.match.icon, true) : ""
-                opacity: root.match && !root.match.glyph ? 1 : 0
-                scale: root.match && !root.match.glyph ? 1 : 0.6
-
-                Behavior on opacity { NumberAnimation { duration: 140 } }
-                Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Tab || event.key === Qt.Key_Down) {
+                root.step(1);
+            } else if (event.key === Qt.Key_Backtab || event.key === Qt.Key_Up) {
+                root.step(-1);
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                root.launchMatch();
+            } else if (event.key === Qt.Key_Escape) {
+                root.closeRequested();
+            } else {
+                return;
             }
-
-            Text {
-                anchors.centerIn: parent
-                text: root.match && root.match.glyph ? root.match.glyph : ""
-                color: "#ffffff"
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 24
-                opacity: root.match && root.match.glyph ? 1 : 0
-                scale: root.match && root.match.glyph ? 1 : 0.6
-
-                Behavior on opacity { NumberAnimation { duration: 140 } }
-                Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
-            }
+            event.accepted = true;
         }
+
+        // El resto del nombre, tenue, justo tras lo escrito.
+        Text {
+            x: input.contentWidth
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.ghost
+            color: Qt.rgba(1, 1, 1, 0.28)
+            font: input.font
+        }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: input.text === "" && !root.match
+            text: "buscar aplicaciones…"
+            color: Qt.rgba(1, 1, 1, 0.35)
+            font: input.font
+        }
+    }
+
+    // Pista de que Tab completa la sugerencia.
+    MonoText {
+        anchors.right: parent.right
+        anchors.rightMargin: 62
+        anchors.verticalCenter: parent.verticalCenter
+        visible: root.ghost !== ""
+        text: "tab"
+        color: Qt.rgba(1, 1, 1, 0.45)
+        font.pixelSize: 11
+    }
+
+    Item {
+        id: slot
+
+        anchors.right: parent.right
+        anchors.rightMargin: 20
+        anchors.verticalCenter: parent.verticalCenter
+        width: 24
+        height: 24
+
+        IconImage {
+            anchors.centerIn: parent
+            implicitSize: 24
+            source: root.match && !root.match.glyph ? Quickshell.iconPath(root.match.icon, true) : ""
+            opacity: root.match && !root.match.glyph ? 1 : 0
+            scale: root.match && !root.match.glyph ? 1 : 0.6
+
+            Behavior on opacity { NumberAnimation { duration: 140 } }
+            Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+        }
+
+        MonoText {
+            anchors.centerIn: parent
+            text: root.match && root.match.glyph ? root.match.glyph : ""
+            color: "#7aa2f7"
+            font.pixelSize: 20
+            opacity: root.match && root.match.glyph ? 1 : 0
+            scale: root.match && root.match.glyph ? 1 : 0.6
+
+            Behavior on opacity { NumberAnimation { duration: 140 } }
+            Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
         }
     }
 }

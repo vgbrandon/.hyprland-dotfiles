@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell.Widgets
-import qs.services
 
 // Imagen cuadrada de la notificación; si no hay o no carga, un icono genérico.
 ClippingRectangle {
@@ -12,8 +11,8 @@ ClippingRectangle {
 
     width: 48
     height: 48
-    radius: Math.max(0, HyprGaps.rounding - 2)
-    color: isColor ? source.substring(6) : Qt.rgba(1, 1, 1, 0.07)
+    radius: 8
+    color: isColor ? source.substring(6) : Qt.rgba(1, 1, 1, 0.06)
     border.width: isColor ? 1 : 0
     border.color: Qt.rgba(1, 1, 1, 0.2)
 
