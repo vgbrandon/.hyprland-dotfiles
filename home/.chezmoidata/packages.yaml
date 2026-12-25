@@ -37,6 +37,7 @@ packages:
       - qt6ct
       - awww
       - hyprsunset
+      - rbw
       - quickshell
       - ffmpeg
       - wf-recorder
