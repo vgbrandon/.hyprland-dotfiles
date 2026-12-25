@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Widgets
+import qs.components
 import qs.services
 
 // Pantalla congelada con atenuado; el modo activo decide qué se elige con el ratón.
@@ -177,10 +178,12 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 40
-        width: 362
-        height: frame.height + 20
-        radius: HyprGaps.rounding
+        width: cells.width + 2
+        height: 44
+        radius: 8
         color: "#1a1b26"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
 
         // Absorbe el ratón para que no llegue a la selección de detrás.
         MouseArea {
@@ -189,124 +192,66 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        ClippingRectangle {
-            id: frame
+        Row {
+            id: cells
 
-            x: 10
-            y: 10
-            width: parent.width - 20
-            height: column.height + 2
-            radius: 10
-            color: "transparent"
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.14)
+            x: 1
+            y: 1
+            height: parent.height - 2
 
-            Column {
-                id: column
-
-                x: 1
-                y: 1
-                width: parent.width - 2
+            Repeater {
+                model: toolbar.count
 
                 Item {
-                    width: parent.width
-                    height: 30
+                    id: item
 
-                    Text {
-                        x: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.mode === "region" ? (root.recording ? "Arrastra para grabar un área" : "Arrastra para elegir un área") : root.mode === "window" ? "Clic en una ventana" : (root.recording ? "Clic o Enter para grabar el monitor" : "Clic o Enter para capturar el monitor")
-                        color: Qt.rgba(1, 1, 1, 0.65)
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 11
-                    }
+                    required property int index
+                    readonly property bool audio: index === root.modes.length
+                    readonly property var info: audio ? null : root.modes[index]
+                    readonly property bool current: audio ? root.withAudio : root.mode === info.id
+                    readonly property color tint: audio ? "#f7768e" : "#7aa2f7"
 
-                    Text {
-                        x: parent.width - width - 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Esc"
-                        color: Qt.rgba(1, 1, 1, 0.35)
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 10
-                    }
-                }
+                    width: group.width + 32
+                    height: parent.height
 
-                Rectangle {
-                    width: parent.width
-                    height: 1
-                    color: Qt.rgba(1, 1, 1, 0.07)
-                }
+                    // Icono y texto al costado; la opción elegida lleva una línea justo bajo el grupo.
+                    Row {
+                        id: group
 
-                Row {
-                    Repeater {
-                        model: toolbar.count
+                        anchors.centerIn: parent
+                        spacing: 8
 
-                        Item {
-                            id: item
-
-                            required property int index
-                            readonly property bool audio: index === root.modes.length
-                            readonly property var info: audio ? null : root.modes[index]
-                            readonly property bool current: audio ? root.withAudio : root.mode === info.id
-                            readonly property color tint: audio ? "#f7768e" : "#7aa2f7"
-
-                            width: column.width / toolbar.count
-                            height: 48
-
-                            // El relleno se extiende bajo el borde del marco: el recorte deja 1 px sin cubrir.
-                            Rectangle {
-                                anchors.fill: parent
-                                anchors.leftMargin: item.index === 0 ? -1 : 0
-                                anchors.rightMargin: item.index === toolbar.count - 1 ? -1 : 0
-                                anchors.bottomMargin: -1
-                                color: item.current ? (item.audio ? Qt.rgba(0.97, 0.46, 0.56, 0.15) : Qt.rgba(0.48, 0.64, 0.97, 0.15)) : hover.hovered ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
-                            }
-
-                            Rectangle {
-                                visible: item.index > 0
-                                width: 1
-                                height: parent.height
-                                color: Qt.rgba(1, 1, 1, 0.07)
-                            }
-
-                            Text {
-                                x: 8
-                                y: parent.height - height - 5
-                                text: item.audio ? "A" : item.index + 1
-                                color: Qt.rgba(1, 1, 1, 0.35)
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 9
-                            }
-
-                            Column {
-                                anchors.centerIn: parent
-                                spacing: 3
-
-                                Text {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: item.audio ? (root.withAudio ? "\uf028" : "\uf026") : item.info.glyph
-                                    color: item.current ? item.tint : "#ffffff"
-                                    font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 15
-                                }
-
-                                Text {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: item.audio ? "Audio" : item.info.label
-                                    color: item.current ? "#ffffff" : Qt.rgba(1, 1, 1, 0.6)
-                                    font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 10
-                                }
-                            }
-
-                            HoverHandler {
-                                id: hover
-                            }
-
-                            TapHandler {
-                                onTapped: item.audio ? root.audioToggled() : root.setMode(item.info.id)
-                            }
+                        MonoText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: item.audio ? (root.withAudio ? "\uf028" : "\uf026") : item.info.glyph
+                            color: item.current ? item.tint : "#ffffff"
+                            font.pixelSize: 14
                         }
+
+                        MonoText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: (item.audio ? "audio" : item.info.label).toLowerCase()
+                            color: item.current ? item.tint : hover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                        }
+                    }
+
+                    Rectangle {
+                        visible: item.current
+                        anchors.horizontalCenter: group.horizontalCenter
+                        y: group.y + group.height + 4
+                        width: group.width
+                        height: 2
+                        radius: 1
+                        color: item.tint
+                    }
+
+                    HoverHandler {
+                        id: hover
+                        cursorShape: Qt.PointingHandCursor
+                    }
+
+                    TapHandler {
+                        onTapped: item.audio ? root.audioToggled() : root.setMode(item.info.id)
                     }
                 }
             }

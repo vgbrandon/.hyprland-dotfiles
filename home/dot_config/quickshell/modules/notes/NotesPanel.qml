@@ -1,11 +1,11 @@
 import QtQuick
 import Quickshell.Io
+import qs.components
 import qs.services
 
 Rectangle {
     id: root
 
-    readonly property int margin: 10
     // Estado de la nota abierta.
     property bool loading: false
     property bool saving: false
@@ -15,8 +15,10 @@ Rectangle {
 
     implicitWidth: 900
     implicitHeight: 540
-    radius: HyprGaps.rounding
+    radius: 8
     color: "#1a1b26"
+    border.width: 1
+    border.color: Qt.rgba(1, 1, 1, 0.14)
 
     function show() {
         Notes.refresh();
@@ -45,12 +47,6 @@ Rectangle {
         flush();
         confirming = false;
         Notes.selected = file;
-    }
-
-    component Separator: Rectangle {
-        width: parent ? parent.width : 0
-        height: 1
-        color: Qt.rgba(1, 1, 1, 0.07)
     }
 
     FileView {
@@ -87,15 +83,8 @@ Rectangle {
         onTriggered: root.save()
     }
 
-    Rectangle {
-        x: root.margin
-        y: root.margin
-        width: parent.width - root.margin * 2
-        height: parent.height - root.margin * 2
-        radius: 10
-        color: "transparent"
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+    Item {
+        anchors.fill: parent
         clip: true
 
         // Lista
@@ -105,28 +94,12 @@ Rectangle {
             width: 299
             height: parent.height - 2
 
-            Item {
-                width: parent.width
-                height: 56
+            PanelHead {
+                title: "notas"
 
-                Text {
-                    x: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Notas"
-                    color: "#ffffff"
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 15
-                    font.bold: true
-                }
-
-                Text {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "󰐕"
+                MonoText {
+                    text: "+ nueva"
                     color: addHover.hovered ? "#ffffff" : "#7aa2f7"
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 16
 
                     HoverHandler {
                         id: addHover
@@ -145,13 +118,13 @@ Rectangle {
 
             Rectangle {
                 x: 12
-                y: 56
+                y: 48
                 width: parent.width - 24
                 height: 32
-                radius: 8
-                color: Qt.rgba(1, 1, 1, 0.05)
+                radius: 6
+                color: "transparent"
                 border.width: 1
-                border.color: searchField.activeFocus ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.12)
+                border.color: searchField.activeFocus ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
 
                 Text {
                     x: 10
@@ -179,7 +152,7 @@ Rectangle {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
                         visible: searchField.text === ""
-                        text: "Buscar"
+                        text: "buscar"
                         color: Qt.rgba(1, 1, 1, 0.35)
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 12
@@ -187,12 +160,12 @@ Rectangle {
                 }
             }
 
-            Separator { y: 100 }
+            Sep { y: 92 }
 
             ListView {
-                y: 101
+                y: 93
                 width: parent.width
-                height: parent.height - 101
+                height: parent.height - 93
                 clip: true
                 interactive: contentHeight > height
                 model: Notes.shown
@@ -208,18 +181,18 @@ Rectangle {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: row.current ? Qt.rgba(0.48, 0.64, 0.97, 0.15) : Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered ? 0.05 : 0)
-
-                        Behavior on color { ColorAnimation { duration: 100 } }
+                        color: Qt.rgba(1, 1, 1, tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
                     }
 
+                    SelectBar { visible: row.current }
+
                     Text {
-                        x: 16
+                        x: 24
                         y: 10
-                        width: parent.width - 80
+                        width: parent.width - 100
                         text: row.modelData.title
                         elide: Text.ElideRight
-                        color: row.current ? "#ffffff" : Qt.rgba(1, 1, 1, 0.85)
+                        color: row.current ? "#7aa2f7" : "#ffffff"
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 12
                         font.bold: true
@@ -236,17 +209,15 @@ Rectangle {
                     }
 
                     Text {
-                        x: 16
+                        x: 24
                         y: 33
-                        width: parent.width - 32
+                        width: parent.width - 48
                         text: row.modelData.snippet
                         elide: Text.ElideRight
                         color: Qt.rgba(1, 1, 1, 0.45)
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 11
                     }
-
-                    Separator { anchors.bottom: parent.bottom }
 
                     HoverHandler {
                         id: hover
@@ -262,7 +233,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     visible: Notes.shown.length === 0
-                    text: Notes.query === "" ? "Sin notas" : "Nada que coincida"
+                    text: Notes.query === "" ? "sin notas" : "nada que coincida"
                     color: Qt.rgba(1, 1, 1, 0.45)
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 12
@@ -288,7 +259,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 visible: !root.open
-                text: "Pulsa 󰐕 para crear una nota"
+                text: "pulsa + nueva para crear una nota"
                 color: Qt.rgba(1, 1, 1, 0.45)
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 12
@@ -319,13 +290,13 @@ Rectangle {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
                         visible: titleField.text === ""
-                        text: "Sin título"
+                        text: "sin título"
                         color: Qt.rgba(1, 1, 1, 0.3)
                         font: titleField.font
                     }
                 }
 
-                Separator { y: 58 }
+                Sep { y: 58 }
 
                 Flickable {
                     id: flick
@@ -367,12 +338,12 @@ Rectangle {
                     width: parent.width
                     height: 34
 
-                    Separator { anchors.top: parent.top }
+                    Sep { anchors.top: parent.top }
 
                     Text {
                         x: 16
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.saving || saveTimer.running ? "Guardando…" : "Guardado"
+                        text: root.saving || saveTimer.running ? "guardando…" : "guardado"
                         color: "#7aa2f7"
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 10
@@ -388,7 +359,7 @@ Rectangle {
                             id: del
 
                             anchors.verticalCenter: parent.verticalCenter
-                            text: root.confirming ? "󰆴  ¿Seguro? Borrar" : "󰆴  Borrar"
+                            text: root.confirming ? "¿seguro? borrar" : "borrar"
                             color: root.confirming || delHover.hovered ? "#f7768e" : Qt.rgba(1, 1, 1, 0.55)
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 10

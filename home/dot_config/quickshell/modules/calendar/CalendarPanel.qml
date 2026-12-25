@@ -1,17 +1,15 @@
 import QtQuick
 import qs.components
-import qs.services
 
-Rectangle {
+PanelFrame {
     id: root
 
     property date today: new Date()
     // Mes que se muestra, como primer día de ese mes.
     property date shown: new Date(today.getFullYear(), today.getMonth(), 1)
 
-    readonly property int margin: 10
-    readonly property int cell: 40
-    readonly property int rowHeight: 36
+    readonly property real cell: (width - 2) / 7
+    readonly property int rowHeight: 34
     readonly property var locale: Qt.locale()
     // Lunes primero.
     readonly property int offset: (shown.getDay() + 6) % 7
@@ -26,223 +24,141 @@ Rectangle {
         shown = new Date(today.getFullYear(), today.getMonth(), 1);
     }
 
-    implicitWidth: cell * 7 + 2 + margin * 2
-    implicitHeight: frame.height + margin * 2
-    radius: HyprGaps.rounding
-    color: "#1a1b26"
-    clip: true
-
-    // Las líneas separadoras llegan de lado a lado del marco.
-    component Separator: Rectangle {
-        width: parent ? parent.width : 0
-        height: 1
-        color: Qt.rgba(1, 1, 1, 0.07)
-    }
-
-    component TextButton: Item {
-        id: button
-
-        property string text
+    component Arrow: MonoText {
         signal clicked
 
-        Rectangle {
-            anchors.fill: parent
-            radius: 8
-            color: Qt.rgba(1, 1, 1, tap.pressed ? 0.1 : hover.hovered ? 0.06 : 0)
-
-            Behavior on color { ColorAnimation { duration: 100 } }
-        }
-
-        Text {
-            anchors.centerIn: parent
-            text: button.text
-            color: "#ffffff"
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 12
-        }
+        width: 26
+        horizontalAlignment: Text.AlignHCenter
+        color: arrowHover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+        font.pixelSize: 15
 
         HoverHandler {
-            id: hover
+            id: arrowHover
             cursorShape: Qt.PointingHandCursor
         }
 
-        TapHandler {
-            id: tap
-            onTapped: button.clicked()
+        TapHandler { onTapped: parent.clicked() }
+    }
+
+    Item {
+        width: parent.width
+        height: 44
+
+        Row {
+            x: 18
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 8
+
+            MonoText {
+                text: root.shown.toLocaleDateString(root.locale, "MMMM").toLowerCase()
+                font.pixelSize: 15
+                font.bold: true
+            }
+
+            MonoText {
+                text: root.shown.getFullYear()
+                color: Qt.rgba(1, 1, 1, 0.45)
+                font.pixelSize: 15
+            }
+        }
+
+        Row {
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+
+            Arrow { text: "‹"; onClicked: root.shiftMonth(-1) }
+            Arrow { text: "›"; onClicked: root.shiftMonth(1) }
         }
     }
 
-    Rectangle {
-        id: frame
+    Row {
+        Repeater {
+            model: 7
 
-        x: root.margin
-        y: root.margin
-        width: parent.width - root.margin * 2
-        height: column.height + 2
-        radius: 10
-        color: "transparent"
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+            MonoText {
+                required property int index
 
-        Column {
-            id: column
+                width: root.cell
+                height: 26
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: root.locale.dayName((index + 1) % 7, Locale.ShortFormat).toLowerCase()
+                color: Qt.rgba(1, 1, 1, 0.45)
+                font.pixelSize: 10
+            }
+        }
+    }
 
-            x: 1
-            y: 1
-            width: parent.width - 2
+    Grid {
+        columns: 7
+
+        Repeater {
+            model: 42
 
             Item {
-                width: parent.width
-                height: 54
+                id: day
 
-                Text {
-                    x: 16
-                    y: 9
-                    text: root.shown.toLocaleDateString(root.locale, "MMMM")
-                    color: "#ffffff"
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 18
-                    font.bold: true
-                }
+                required property int index
+                readonly property date date: new Date(root.gridStart.getFullYear(), root.gridStart.getMonth(), root.gridStart.getDate() + index)
+                readonly property bool inMonth: date.getMonth() === root.shown.getMonth()
+                readonly property bool isToday: date.toDateString() === root.today.toDateString()
+                readonly property bool weekend: index % 7 >= 5
 
-                Text {
-                    x: 16
-                    y: 32
-                    text: root.shown.getFullYear()
-                    color: "#7aa2f7"
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 11
-                    font.letterSpacing: 1
-                }
+                width: root.cell
+                height: root.rowHeight
 
-                Row {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    TextButton { width: 30; height: 26; text: ""; onClicked: root.shiftMonth(-1) }
-                    TextButton { width: 30; height: 26; text: ""; onClicked: root.shiftMonth(1) }
-                }
-            }
-
-            Separator {}
-
-            Row {
-                Repeater {
-                    model: 7
-
-                    Text {
-                        required property int index
-
-                        width: root.cell
-                        height: 26
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: root.locale.dayName((index + 1) % 7, Locale.ShortFormat)
-                        color: Qt.rgba(1, 1, 1, 0.45)
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 10
-                    }
-                }
-            }
-
-            Separator {}
-
-            Item {
-                width: parent.width
-                height: root.rowHeight * 6
-
-                // Franja continua en la semana que contiene hoy.
-                Repeater {
-                    model: 6
-
-                    Rectangle {
-                        required property int index
-                        readonly property bool current: {
-                            for (let i = 0; i < 7; i++) {
-                                const d = new Date(root.gridStart.getFullYear(), root.gridStart.getMonth(), root.gridStart.getDate() + index * 7 + i);
-                                if (d.toDateString() === root.today.toDateString())
-                                    return true;
-                            }
-                            return false;
-                        }
-
-                        y: index * root.rowHeight
-                        width: parent.width
-                        height: root.rowHeight
-                        color: current ? Qt.rgba(0.48, 0.64, 0.97, 0.12) : "transparent"
-                    }
-                }
-
-                Grid {
-                    columns: 7
-
-                    Repeater {
-                        model: 42
-
-                        Item {
-                            id: day
-
-                            required property int index
-                            readonly property date date: new Date(root.gridStart.getFullYear(), root.gridStart.getMonth(), root.gridStart.getDate() + index)
-                            readonly property bool inMonth: date.getMonth() === root.shown.getMonth()
-                            readonly property bool isToday: date.toDateString() === root.today.toDateString()
-
-                            width: root.cell
-                            height: root.rowHeight
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 30
-                                height: 30
-                                radius: 8
-                                color: day.isToday ? "#7aa2f7" : Qt.rgba(1, 1, 1, dayHover.hovered ? 0.07 : 0)
-
-                                Behavior on color { ColorAnimation { duration: 100 } }
-                            }
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: day.date.getDate()
-                                color: day.isToday ? "#1a1b26" : Qt.rgba(1, 1, 1, day.inMonth ? 0.9 : 0.25)
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 12
-                                font.bold: day.isToday
-                            }
-
-                            HoverHandler {
-                                id: dayHover
-                            }
-                        }
-                    }
-                }
-            }
-
-            Separator {}
-
-            Item {
-                width: parent.width
-                height: 40
-
-                Text {
-                    x: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.today.toLocaleDateString(root.locale, "dddd, d MMMM")
-                    color: Qt.rgba(1, 1, 1, 0.6)
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 11
-                }
-
-                TextButton {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 50
+                // Hoy: recuadro azul tenue con borde.
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 30
                     height: 26
-                    text: "Hoy"
-                    onClicked: root.reset()
+                    radius: 6
+                    color: day.isToday ? Qt.rgba(0.48, 0.64, 0.97, 0.15) : Qt.rgba(1, 1, 1, dayHover.hovered ? 0.05 : 0)
+                    border.width: day.isToday ? 1 : 0
+                    border.color: "#7aa2f7"
                 }
+
+                MonoText {
+                    anchors.centerIn: parent
+                    text: day.date.getDate()
+                    color: day.isToday ? "#7aa2f7" : day.inMonth ? (day.weekend ? Qt.rgba(1, 1, 1, 0.45) : "#ffffff") : Qt.rgba(1, 1, 1, 0.18)
+                    font.bold: day.isToday
+                }
+
+                HoverHandler { id: dayHover }
             }
+        }
+    }
+
+    Sep {}
+
+    Item {
+        width: parent.width
+        height: 40
+
+        MonoText {
+            x: 18
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.today.toLocaleDateString(root.locale, "dddd, d MMMM").toLowerCase()
+            color: Qt.rgba(1, 1, 1, 0.45)
+            font.pixelSize: 11
+        }
+
+        MonoText {
+            anchors.right: parent.right
+            anchors.rightMargin: 18
+            anchors.verticalCenter: parent.verticalCenter
+            text: "hoy"
+            color: "#7aa2f7"
+            opacity: todayHover.hovered ? 0.7 : 1
+
+            HoverHandler {
+                id: todayHover
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            TapHandler { onTapped: root.reset() }
         }
     }
 }

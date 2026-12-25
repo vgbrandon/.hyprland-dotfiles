@@ -261,33 +261,31 @@ ShellRoot {
                 left: HyprGaps.left
                 right: HyprGaps.right
             }
-            implicitHeight: 44
+            implicitHeight: 34
             color: "transparent"
 
             Rectangle {
                 id: bar
 
-                // Alto de cada celda: el marco inscrito (32) menos su borde.
-                readonly property int cell: 30
-                readonly property int padding: 0
+                // Alto de cada celda: el de la barra menos su borde.
+                readonly property int cell: 32
+                readonly property int padding: -2
                 readonly property int innerRadius: 0
 
                 anchors.fill: parent
-                radius: HyprGaps.rounding
+                radius: 8
                 color: "#1a1b26"
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.14)
 
-                // Marco inscrito, como en los paneles: los botones son celdas pegadas dentro de él.
+                // Los botones son celdas pegadas dentro del borde de la barra.
                 ClippingRectangle {
                     id: strip
 
-                    x: 6
-                    y: 6
-                    width: bar.width - 12
-                    height: 32
+                    width: bar.width
+                    height: bar.height
                     radius: 8
                     color: "transparent"
-                    border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.14)
 
                 Item {
                     anchors.fill: parent
@@ -296,9 +294,11 @@ ShellRoot {
                 BarButton {
                     id: logoButton
 
+                    textColor: "#7aa2f7"
+
                     // Los extremos se adentran 1 px bajo el borde: el recorte deja ese píxel sin cubrir.
                     anchors.left: parent.left
-                    anchors.leftMargin: -1
+                    anchors.leftMargin: 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -316,6 +316,8 @@ ShellRoot {
 
                 BarButton {
                     id: clockButton
+
+                    textColor: "#ffffff"
 
                     anchors.centerIn: parent
                     implicitHeight: bar.cell
@@ -458,7 +460,7 @@ ShellRoot {
                     fontSize: Capture.recording ? 13 : 14
                     icon: !Capture.recording
                     active: shell.shotOpen && shell.shotAction === "record"
-                    textColor: Capture.recording ? "#f7768e" : "#ffffff"
+                    textColor: Capture.recording ? "#f7768e" : Qt.rgba(1, 1, 1, 0.55)
                     pulse: Capture.recording
                     text: Capture.recording ? "\uf111  " + clock(Capture.seconds) : ""
                     onClicked: {
@@ -542,7 +544,7 @@ ShellRoot {
                     id: audioButton
 
                     anchors.right: dateButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -676,8 +678,10 @@ ShellRoot {
                 BarButton {
                     id: powerButton
 
+                    textColor: "#f7768e"
+
                     anchors.right: parent.right
-                    anchors.rightMargin: -1
+                    anchors.rightMargin: 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -698,13 +702,15 @@ ShellRoot {
                 BarButton {
                     id: dateButton
 
+                    textColor: "#7aa2f7"
+
                     anchors.right: powerButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
                     active: calendar.visible
-                    text: Qt.formatDate(clock.date, "ddd d MMM")
+                    text: Qt.formatDate(clock.date, "ddd d MMM").toLowerCase()
                     onClicked: {
                         if (calendar.visible) {
                             calendar.visible = false;
@@ -719,60 +725,14 @@ ShellRoot {
                 }
 
                 Rectangle {
-                    anchors.left: logoButton.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: bar.cell
-                    color: Qt.rgba(1, 1, 1, 0.07)
-                }
-
-                Rectangle {
-                    anchors.right: clockButton.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: bar.cell
-                    color: Qt.rgba(1, 1, 1, 0.07)
-                }
-
-                Rectangle {
-                    anchors.left: clockButton.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: bar.cell
-                    color: Qt.rgba(1, 1, 1, 0.07)
-                }
-
-                Rectangle {
-                    anchors.right: bellButton.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: bar.cell
-                    color: Qt.rgba(1, 1, 1, 0.07)
-                }
-
-                Rectangle {
-                    anchors.right: keyboardButton.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: bar.cell
-                    color: Qt.rgba(1, 1, 1, 0.07)
-                }
-
-                Rectangle {
                     anchors.right: dateButton.left
+                    anchors.rightMargin: 7
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
-                    height: bar.cell
+                    height: 18
                     color: Qt.rgba(1, 1, 1, 0.07)
                 }
 
-                Rectangle {
-                    anchors.right: powerButton.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: bar.cell
-                    color: Qt.rgba(1, 1, 1, 0.07)
-                }
                 }
                 }
             }
@@ -964,16 +924,15 @@ ShellRoot {
                 onClicked: shell.displaysOpen = false
             }
 
+            // Absorbe el clic para que no llegue al fondo y cierre el panel; va fuera porque el contenido del panel es una columna.
+            MouseArea {
+                anchors.fill: displaysPanel
+            }
+
             DisplaysPanel {
                 id: displaysPanel
 
                 anchors.centerIn: parent
-
-                // Absorbe el clic para que no llegue al fondo y cierre el panel.
-                MouseArea {
-                    anchors.fill: parent
-                    z: -1
-                }
             }
         }
     }
@@ -1282,7 +1241,7 @@ ShellRoot {
                 top: true
             }
             margins {
-                top: HyprGaps.top + 44 + HyprGaps.top
+                top: HyprGaps.top + 34 + HyprGaps.top
             }
 
             DisplaysConfirm {
@@ -1311,7 +1270,7 @@ ShellRoot {
         }
         // Justo debajo de la barra, con el mismo margen que usa Hyprland.
         margins {
-            top: HyprGaps.top + 44 + HyprGaps.top
+            top: HyprGaps.top + 34 + HyprGaps.top
             right: HyprGaps.right
         }
 
@@ -1378,15 +1337,16 @@ ShellRoot {
                 onClicked: shell.keyboardView = ""
             }
 
+            // Un clic dentro no cierra; va fuera porque el contenido de la vista es una columna.
+            MouseArea {
+                anchors.fill: keyboardViewPanel
+            }
+
             KeyboardView {
+                id: keyboardViewPanel
+
                 anchors.centerIn: parent
                 layoutId: shell.keyboardView === "" ? "engrammer" : shell.keyboardView
-
-                // Un clic dentro no cierra.
-                MouseArea {
-                    anchors.fill: parent
-                    z: -1
-                }
             }
         }
     }
@@ -1442,7 +1402,7 @@ ShellRoot {
 
                 width: centerWindow.panelWidth
                 // Bajo la barra, con los mismos márgenes de Hyprland.
-                y: HyprGaps.top + 44 + HyprGaps.top
+                y: HyprGaps.top + 34 + HyprGaps.top
                 height: centerWindow.screen.height - y - HyprGaps.top
                 x: centerWindow.mine ? centerWindow.screen.width - width - HyprGaps.right : centerWindow.screen.width + 10
                 opacity: centerWindow.mine ? 1 : 0

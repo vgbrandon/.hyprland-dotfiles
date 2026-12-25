@@ -1,6 +1,6 @@
 import QtQuick
 
-// Barra de volumen: clic o arrastre fijan el valor (0..1).
+// Deslizador fino con marca vertical: clic o arrastre fijan el valor (0..1).
 Item {
     id: root
 
@@ -9,41 +9,31 @@ Item {
 
     signal moved(real value)
 
-    implicitHeight: 20
+    implicitHeight: 18
 
     Rectangle {
-        id: track
-
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 4
-        radius: 2
-        color: Qt.rgba(1, 1, 1, 0.1)
+        height: 2
+        color: Qt.rgba(1, 1, 1, 0.2)
+    }
 
-        Rectangle {
-            width: Math.max(track.height, track.width * root.value)
-            height: parent.height
-            radius: parent.radius
-            color: root.muted ? Qt.rgba(1, 1, 1, 0.3) : "#7aa2f7"
+    Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.width * root.value
+        height: 2
+        color: root.muted ? Qt.rgba(1, 1, 1, 0.3) : "#7aa2f7"
 
-            Behavior on width { enabled: !drag.active; NumberAnimation { duration: 90 } }
-            Behavior on color { ColorAnimation { duration: 120 } }
-        }
+        Behavior on width { enabled: !drag.active; NumberAnimation { duration: 90 } }
     }
 
     Rectangle {
         x: Math.round((root.width - width) * root.value)
         anchors.verticalCenter: parent.verticalCenter
-        width: 14
-        height: 14
-        radius: 7
-        color: "#ffffff"
-        // El círculo solo aparece con el cursor encima.
-        opacity: hover.hovered || drag.active ? 1 : 0
-        scale: drag.active ? 1.2 : hover.hovered ? 1 : 0.6
-
-        Behavior on opacity { NumberAnimation { duration: 120 } }
-        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
+        width: 6
+        height: 12
+        radius: 1
+        color: root.muted ? Qt.rgba(1, 1, 1, 0.3) : "#7aa2f7"
     }
 
     HoverHandler {
