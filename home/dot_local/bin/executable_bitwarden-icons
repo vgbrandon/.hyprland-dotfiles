@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Descarga los iconos de los dominios dados (servicio de iconos de Bitwarden) y escribe los que existen.
+dir="$HOME/.cache/quickshell/bitwarden-icons"
+mkdir -p "$dir"
+
+# Se escribe cada host en cuanto tiene icono, sin esperar a los demás.
+fetch() {
+    local file="$dir/$1.png" code
+    [ -e "$file.none" ] && return
+    if [ ! -s "$file" ]; then
+        code=$(curl -sL --max-time 6 -o "$file" -w '%{http_code}' "https://icons.bitwarden.net/$1/icon.png")
+        if [ "$code" != 200 ] || [ ! -s "$file" ]; then
+            rm -f "$file"
+            # Solo el 404 es definitivo: un fallo de red se reintenta la próxima vez.
+            [ "$code" = 404 ] && touch "$file.none"
+            return
+        fi
+    fi
+    echo "$1"
+}
+
+for host in "$@"; do
+    [ -s "$dir/$host.png" ] && echo "$host"
+done
+
+for host in "$@"; do
+    [ -s "$dir/$host.png" ] && continue
+    fetch "$host" &
+    [ "$(jobs -r | wc -l)" -ge 16 ] && wait -n
+done
+wait
+exit 0

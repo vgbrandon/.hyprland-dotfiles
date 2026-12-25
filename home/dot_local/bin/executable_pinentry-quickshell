@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """pinentry mínimo que pide el PIN con el diálogo del shell (askpass)."""
+import os
 import subprocess
 import sys
+import time
 import urllib.parse
 
 CANCELED = "ERR 83886179 Operation cancelled"
@@ -16,8 +18,49 @@ def encode(text):
     return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
+# El panel de Bitwarden deja aquí lo que el usuario acaba de escribir, una línea por petición; se gasta al leerlo.
+HANDOFF = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "rbw-panel-pass")
+
+
+# Marca que el panel acaba de dar una contraseña: si rbw reintenta, es que era incorrecta.
+USED = HANDOFF + ".used"
+
+
+def handoff():
+    try:
+        with open(HANDOFF) as f:
+            lines = f.read().split("\n")
+        pin, rest = lines[0], "\n".join(lines[1:])
+        if rest.strip("\n"):
+            with open(HANDOFF, "w") as f:
+                f.write(rest)
+        else:
+            os.remove(HANDOFF)
+        open(USED, "w").close()
+        return pin
+    except OSError:
+        return None
+
+
+def retried_after_panel():
+    try:
+        recent = time.time() - os.path.getmtime(USED) < 30
+        os.remove(USED)
+        return recent
+    except OSError:
+        return False
+
+
 def ask():
-    title = state["prompt"].rstrip(": ") or "contraseña"
+    # SETERROR = el servidor rechazó lo que dio el panel: reintentar con la misma contraseña no sirve.
+    if state["error"] and retried_after_panel():
+        return None
+    pin = handoff()
+    if pin is not None:
+        return pin
+    if retried_after_panel():
+        return None
+    title = state["prompt"].rstrip(": ").replace("__", "_") or "contraseña"
     hint = state["desc"].splitlines()[0] if state["desc"] else ""
     args = ["askpass", title, hint]
     if state["error"]:
@@ -47,7 +90,7 @@ def main():
                 continue
             print("D " + encode(pin), flush=True)
         elif command == "GETINFO":
-            replies = {"pid": str(__import__("os").getpid()), "flavor": "quickshell", "version": "1.0"}
+            replies = {"pid": str(os.getpid()), "flavor": "quickshell", "version": "1.0"}
             if argument in replies:
                 print("D " + replies[argument], flush=True)
         elif command == "CONFIRM":
