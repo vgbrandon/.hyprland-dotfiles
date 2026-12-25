@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Pide una contraseña con el estilo del shell y la imprime. Uso: askpass TÍTULO [pista] [error]
+# Sale con 1 si se cancela.
+set -uo pipefail
+
+out=$(mktemp)
+trap 'rm -f "$out"' EXIT
+rm -f "$out"
+
+ASKPASS_TITLE=${1:-contraseña} ASKPASS_HINT=${2:-} ASKPASS_ERROR=${3:-} ASKPASS_OUT=$out \
+    qs -p "$HOME/.config/quickshell-askpass" >/dev/null 2>&1
+
+[ -s "$out" ] || exit 1
+cat "$out"

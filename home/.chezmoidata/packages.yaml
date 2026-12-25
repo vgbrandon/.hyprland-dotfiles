@@ -49,11 +49,10 @@ packages:
       - thunar-volman
       - tumbler
       - ffmpegthumbnailer
-      - thunar-archive-plugin
-      - xarchiver
       - thunar-media-tags-plugin
       - thunar-vcs-plugin
       - thunar-shares-plugin
+      - 7zip
       - wl-clipboard
       - firefox
       - zed

@@ -69,4 +69,15 @@
 	<text-files/>
 	<video-files/>
 </action>
+<action>
+	<icon>package-x-generic</icon>
+	<name>Extraer aquí</name>
+	<submenu></submenu>
+	<unique-id>dotfiles-extract-here</unique-id>
+	<command>extract-here %F</command>
+	<description>Extrae los archivos comprimidos seleccionados en una carpeta junto a cada uno</description>
+	<range>*</range>
+	<patterns>*.zip;*.tar;*.tar.gz;*.tgz;*.tar.bz2;*.tbz2;*.tar.xz;*.txz;*.tar.zst;*.tzst;*.tar.lz4;*.tar.lz;*.tar.Z;*.gz;*.bz2;*.xz;*.zst;*.lz4;*.7z;*.rar;*.cab;*.iso;*.cpio;*.deb;*.rpm;*.jar;*.war;*.apk;*.appimage;*.squashfs;*.lzma;*.z;*.arj;*.lha;*.lzh;*.xar;*.pkg;*.whl;*.epub;*.cbz;*.cbr</patterns>
+	<other-files/>
+</action>
 </actions>
