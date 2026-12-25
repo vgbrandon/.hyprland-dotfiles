@@ -203,6 +203,13 @@ ShellRoot {
         }
     }
 
+    Timer {
+        id: shotLater
+
+        interval: 200
+        onTriggered: shell.startShot("screenshot")
+    }
+
     IpcHandler {
         target: "launcher"
 
@@ -887,6 +894,8 @@ ShellRoot {
             anchors.centerIn: parent
             onCloseRequested: shell.launcherOpen = false
             onWallpaperRequested: shell.wallpaperOpen = true
+            // Sin la espera, el lanzador aún sale en la captura.
+            onScreenshotRequested: shotLater.start()
         }
     }
 
