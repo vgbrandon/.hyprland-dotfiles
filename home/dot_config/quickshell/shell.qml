@@ -16,6 +16,7 @@ import qs.modules.keyboard
 import qs.modules.launcher
 import qs.modules.notes
 import qs.modules.network
+import qs.modules.nightlight
 import qs.modules.notifications
 import qs.modules.picker
 import qs.modules.screenshot
@@ -314,6 +315,7 @@ ShellRoot {
                     active: shell.launcherOpen
                     onClicked: {
                         calendar.visible = false;
+                        nightPopup.visible = false;
                         clockPopup.visible = false;
                         shell.wallpaperOpen = false;
                         shell.launcherOpen = !shell.launcherOpen;
@@ -339,7 +341,44 @@ ShellRoot {
                             shell.launcherOpen = false;
                             shell.wallpaperOpen = false;
                             calendar.visible = false;
+                            nightPopup.visible = false;
+                        nightPopup.visible = false;
                             clockPopup.visible = true;
+                        }
+                    }
+                }
+
+                BarButton {
+                    id: nightButton
+
+                    anchors.right: bellButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.cell
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: nightPopup.visible
+                    textColor: NightLight.active ? "#ffb86c" : Qt.rgba(1, 1, 1, 0.55)
+                    text: "󰖔"
+                    onClicked: {
+                        if (nightPopup.visible) {
+                            nightPopup.visible = false;
+                        } else {
+                            calendar.visible = false;
+                            nightPopup.visible = false;
+                        nightPopup.visible = false;
+                            clockPopup.visible = false;
+                            updatesPopup.visible = false;
+                            keyboardPopup.visible = false;
+                            wifiPopup.visible = false;
+                            bluetoothPopup.visible = false;
+                            audioPopup.visible = false;
+                            shell.powerOpen = false;
+                            shell.centerOpen = false;
+                            shell.launcherOpen = false;
+                            shell.wallpaperOpen = false;
+                            nightPopup.visible = true;
                         }
                     }
                 }
@@ -359,6 +398,7 @@ ShellRoot {
                     text: NotificationHistory.dnd ? "" : ""
                     onClicked: {
                         calendar.visible = false;
+                        nightPopup.visible = false;
                         clockPopup.visible = false;
                         updatesPopup.visible = false;
                         shell.powerOpen = false;
@@ -400,6 +440,8 @@ ShellRoot {
                             updatesPopup.visible = false;
                         } else {
                             calendar.visible = false;
+                            nightPopup.visible = false;
+                        nightPopup.visible = false;
                             clockPopup.visible = false;
                             shell.powerOpen = false;
                             shell.launcherOpen = false;
@@ -422,6 +464,7 @@ ShellRoot {
                     text: ""
                     onClicked: {
                         calendar.visible = false;
+                        nightPopup.visible = false;
                         clockPopup.visible = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = false;
@@ -443,6 +486,7 @@ ShellRoot {
                     text: ""
                     onClicked: {
                         calendar.visible = false;
+                        nightPopup.visible = false;
                         clockPopup.visible = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = false;
@@ -476,6 +520,7 @@ ShellRoot {
                             return;
                         }
                         calendar.visible = false;
+                        nightPopup.visible = false;
                         clockPopup.visible = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = false;
@@ -501,6 +546,8 @@ ShellRoot {
                             wifiPopup.visible = false;
                         } else {
                             calendar.visible = false;
+                            nightPopup.visible = false;
+                        nightPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             keyboardPopup.visible = false;
@@ -533,6 +580,8 @@ ShellRoot {
                             bluetoothPopup.visible = false;
                         } else {
                             calendar.visible = false;
+                            nightPopup.visible = false;
+                        nightPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             keyboardPopup.visible = false;
@@ -565,6 +614,8 @@ ShellRoot {
                             audioPopup.visible = false;
                         } else {
                             calendar.visible = false;
+                            nightPopup.visible = false;
+                        nightPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             keyboardPopup.visible = false;
@@ -602,6 +653,7 @@ ShellRoot {
                     text: "󰍹"
                     onClicked: {
                         calendar.visible = false;
+                        nightPopup.visible = false;
                         clockPopup.visible = false;
                         shell.powerOpen = false;
                         shell.launcherOpen = false;
@@ -625,6 +677,7 @@ ShellRoot {
                     text: "󰎚"
                     onClicked: {
                         calendar.visible = false;
+                        nightPopup.visible = false;
                         clockPopup.visible = false;
                         shell.powerOpen = false;
                         shell.launcherOpen = false;
@@ -651,6 +704,8 @@ ShellRoot {
                             keyboardPopup.visible = false;
                         } else {
                             calendar.visible = false;
+                            nightPopup.visible = false;
+                        nightPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             shell.powerOpen = false;
@@ -676,6 +731,7 @@ ShellRoot {
                     text: ""
                     onClicked: {
                         calendar.visible = false;
+                        nightPopup.visible = false;
                         clockPopup.visible = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = !shell.wallpaperOpen;
@@ -698,6 +754,7 @@ ShellRoot {
                     text: ""
                     onClicked: {
                         calendar.visible = false;
+                        nightPopup.visible = false;
                         clockPopup.visible = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = false;
@@ -721,6 +778,8 @@ ShellRoot {
                     onClicked: {
                         if (calendar.visible) {
                             calendar.visible = false;
+                            nightPopup.visible = false;
+                        nightPopup.visible = false;
                         } else {
                             panel.reset();
                             shell.launcherOpen = false;
@@ -790,6 +849,21 @@ ShellRoot {
 
                 WifiPanel {
                     id: wifiPanel
+                    anchors.fill: parent
+                }
+            }
+
+            BarPopup {
+                id: nightPopup
+
+                screen: modelData
+                target: nightButton
+                bar: bar
+                contentWidth: nightPanel.implicitWidth
+                contentHeight: nightPanel.implicitHeight
+
+                NightLightPanel {
+                    id: nightPanel
                     anchors.fill: parent
                 }
             }
