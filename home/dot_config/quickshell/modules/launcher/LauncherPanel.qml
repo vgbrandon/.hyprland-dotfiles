@@ -9,6 +9,7 @@ Rectangle {
 
     signal closeRequested
     signal wallpaperRequested
+    signal screenshotRequested
 
     // query es la base de la búsqueda; typed, lo que hay en el campo (que Tab puede completar sin cambiar la base).
     property string query: ""
@@ -29,6 +30,16 @@ Rectangle {
             glyph: "\uf03e",
             action: true,
             execute: () => root.wallpaperRequested()
+        },
+        {
+            id: "action:screenshot",
+            name: "Captura de pantalla",
+            genericName: "Screenshot",
+            keywords: ["captura", "pantallazo", "screenshot", "screen", "recortar", "imprimir"],
+            icon: "",
+            glyph: "\uf030",
+            action: true,
+            execute: () => root.screenshotRequested()
         }
     ]
     readonly property var apps: DesktopEntries.applications.values.filter(e => !e.noDisplay).concat(actions)
