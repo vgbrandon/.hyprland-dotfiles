@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Configura rbw y deja la sesión iniciada. Uso: bitwarden-setup [correo] [url-del-servidor]
+# Las claves se piden con el diálogo del shell; hacen falta la clave de API (client_id y client_secret)
+# de Bitwarden → Ajustes → Seguridad → Claves, y luego la contraseña maestra.
+set -euo pipefail
+
+command -v rbw >/dev/null || { echo "Falta rbw (chezmoi apply instala los paquetes)." >&2; exit 1; }
+
+email=${1:-}
+server=${2:-}
+
+[ -z "$email" ] && email=$(rbw config show 2>/dev/null | sed -n 's/.*"email": "\(.*\)",/\1/p')
+if [ -z "$email" ]; then
+    read -rp "Correo de Bitwarden: " email
+fi
+
+rbw config set email "$email"
+[ -n "$server" ] && rbw config set base_url "$server"
+rbw config set pinentry pinentry-quickshell
+
+# register guarda el dispositivo con la clave de API: evita el error 400 de login desde un cliente nuevo.
+echo "Se abrirá el diálogo: primero client_id, luego client_secret."
+rbw register
+echo "Ahora la contraseña maestra."
+rbw login
+rbw sync
+echo "Listo: $(rbw list | wc -l) entradas."
