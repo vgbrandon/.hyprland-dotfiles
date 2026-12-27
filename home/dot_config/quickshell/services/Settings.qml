@@ -24,6 +24,8 @@ Singleton {
     property string launcherFrom: "auto"
     // Borde por el que sale el menú de energía: auto es el contrario a la barra.
     property string powerFrom: "auto"
+    // Borde por el que sale el indicador de volumen: auto es el contrario a la barra.
+    property string volumeFrom: "auto"
     property string notificationsFrom: "top"
     property string notificationsAlign: "right"
     readonly property bool vertical: shownSide === "left" || shownSide === "right"
@@ -100,6 +102,11 @@ Singleton {
         save();
     }
 
+    function setVolumeFrom(from) {
+        volumeFrom = from;
+        save();
+    }
+
     function setPowerFrom(from) {
         powerFrom = from;
         save();
@@ -126,7 +133,7 @@ Singleton {
     }
 
     function save() {
-        file.setText(JSON.stringify({ barHeight, barSide, launcherFrom, powerFrom, notificationsFrom, notificationsAlign, hidden, use24h, zones }, null, 2));
+        file.setText(JSON.stringify({ barHeight, barSide, launcherFrom, powerFrom, volumeFrom, notificationsFrom, notificationsAlign, hidden, use24h, zones }, null, 2));
     }
 
     Process {
@@ -155,6 +162,8 @@ Singleton {
                     root.launcherFrom = data.launcherFrom;
                 if (["auto", "top", "bottom", "left", "right"].includes(data.powerFrom))
                     root.powerFrom = data.powerFrom;
+                if (["auto", "top", "bottom", "left", "right"].includes(data.volumeFrom))
+                    root.volumeFrom = data.volumeFrom;
                 if (["top", "bottom"].includes(data.notificationsFrom))
                     root.notificationsFrom = data.notificationsFrom;
                 if (["left", "center", "right"].includes(data.notificationsAlign))

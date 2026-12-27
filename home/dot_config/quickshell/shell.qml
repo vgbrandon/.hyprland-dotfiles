@@ -26,6 +26,7 @@ import qs.modules.updates
 import qs.modules.polkit
 import qs.modules.power
 import qs.modules.settings
+import qs.modules.volume
 import qs.modules.wallpaper
 import qs.services
 
@@ -1387,6 +1388,83 @@ ShellRoot {
                         : Math.round((parent.height - height) / 2)
                     onDone: shell.powerOpen = false
                 }
+            }
+        }
+    }
+
+    // Indicador de volumen: asoma al cambiar el volumen y se repliega solo.
+    PanelWindow {
+        id: volumeWindow
+
+        screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+        visible: slide < 1
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
+        WlrLayershell.namespace: "quickshell-edge"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        // Solo informa: los clics pasan a lo que haya debajo.
+        mask: Region {}
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        readonly property string from: Settings.volumeFrom === "auto" ? Settings.opposite(Settings.shownSide) : Settings.volumeFrom
+        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === from
+        property bool shown: false
+        // 1 fuera de pantalla, 0 en su sitio.
+        property real slide: 1
+
+        onShownChanged: {
+            volumeSlide.stop();
+            volumeSlide.to = shown ? 0 : 1;
+            volumeSlide.duration = shown ? 200 : 160;
+            volumeSlide.easing.type = shown ? Easing.OutCubic : Easing.InCubic;
+            volumeSlide.start();
+        }
+
+        NumberAnimation { id: volumeSlide; target: volumeWindow; property: "slide" }
+
+        Timer {
+            id: volumeHide
+
+            interval: 1500
+            onTriggered: volumeWindow.shown = false
+        }
+
+        Connections {
+            target: Audio
+
+            function onAdjusted() {
+                volumeWindow.shown = true;
+                volumeHide.restart();
+            }
+        }
+
+        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
+        Item {
+            anchors.fill: parent
+            anchors.topMargin: volumeWindow.onBar && volumeWindow.from === "top" ? Settings.barHeight : 0
+            anchors.bottomMargin: volumeWindow.onBar && volumeWindow.from === "bottom" ? Settings.barHeight : 0
+            anchors.leftMargin: volumeWindow.onBar && volumeWindow.from === "left" ? Settings.barHeight : 0
+            anchors.rightMargin: volumeWindow.onBar && volumeWindow.from === "right" ? Settings.barHeight : 0
+            clip: true
+
+            VolumePanel {
+                readonly property real away: volumeWindow.slide
+                from: volumeWindow.from
+                onBar: volumeWindow.onBar
+                x: volumeWindow.from === "left" ? -away * width
+                    : volumeWindow.from === "right" ? parent.width - width + away * width
+                    : Math.round((parent.width - width) / 2)
+                y: volumeWindow.from === "top" ? -away * height
+                    : volumeWindow.from === "bottom" ? parent.height - height + away * height
+                    : Math.round((parent.height - height) / 2)
             }
         }
     }
