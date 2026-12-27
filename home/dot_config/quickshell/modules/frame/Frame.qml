@@ -63,21 +63,5 @@ PanelWindow {
                 }
             }
         }
-
-        ShapePath {
-            fillColor: "transparent"
-            strokeColor: Qt.rgba(1, 1, 1, 0.14)
-            strokeWidth: 1
-
-            PathSvg {
-                path: {
-                    const x = hole.x + 0.5, y = hole.y + 0.5, r = root.radius;
-                    const x2 = hole.x + hole.width - 0.5, y2 = hole.y + hole.height - 0.5;
-                    return `M${x + r},${y} H${x2 - r} A${r},${r} 0 0 1 ${x2},${y + r} V${y2 - r} `
-                        + `A${r},${r} 0 0 1 ${x2 - r},${y2} H${x + r} A${r},${r} 0 0 1 ${x},${y2 - r} `
-                        + `V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
-                }
-            }
-        }
     }
 }
