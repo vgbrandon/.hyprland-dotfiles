@@ -19,7 +19,8 @@ Shape {
         const flip = side === "top" || side === "right";
         const along = side === "left" || side === "right" ? h : w;
         const depth = side === "left" || side === "right" ? w : h;
-        const b = depth - ring;
+        // El trazo del marco queda medio píxel dentro del hueco: el contorno arranca a esa altura para empalmar sin corte.
+        const b = depth - ring - 0.5;
         const pt = (u, v) => {
             switch (side) {
             case "top": return `${u},${depth - v}`;
