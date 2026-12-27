@@ -1184,21 +1184,28 @@ ShellRoot {
             onClicked: shell.launcherOpen = false
         }
 
-        LauncherPanel {
-            id: launcherPanel
+        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
+        Item {
+            anchors.fill: parent
+            anchors.topMargin: launcherWindow.onBar && launcherWindow.fromTop ? Settings.barHeight : 0
+            anchors.bottomMargin: launcherWindow.onBar && !launcherWindow.fromTop ? Settings.barHeight : 0
+            clip: true
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            readonly property real inset: launcherWindow.onBar ? Settings.barHeight : 0
-            y: launcherWindow.fromTop ? inset - launcherWindow.slide * (height + inset) : parent.height - height - inset + launcherWindow.slide * (height + inset)
-            fromTop: launcherWindow.fromTop
-            onBar: launcherWindow.onBar
-            onCloseRequested: shell.launcherOpen = false
-            onWallpaperRequested: shell.wallpaperOpen = true
-            // Sin la espera, el lanzador aún sale en la captura.
-            onScreenshotRequested: shotLater.start()
-            onSettingsRequested: {
-                shell.launcherOpen = false;
-                settingsWindow.visible = true;
+            LauncherPanel {
+                id: launcherPanel
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: launcherWindow.fromTop ? -launcherWindow.slide * height : parent.height - height + launcherWindow.slide * height
+                fromTop: launcherWindow.fromTop
+                onBar: launcherWindow.onBar
+                onCloseRequested: shell.launcherOpen = false
+                onWallpaperRequested: shell.wallpaperOpen = true
+                // Sin la espera, el lanzador aún sale en la captura.
+                onScreenshotRequested: shotLater.start()
+                onSettingsRequested: {
+                    shell.launcherOpen = false;
+                    settingsWindow.visible = true;
+                }
             }
         }
     }
@@ -1353,20 +1360,29 @@ ShellRoot {
                 onClicked: shell.powerOpen = false
             }
 
-            PowerPanel {
-                id: powerPanel
+            // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
+            Item {
+                anchors.fill: parent
+                anchors.topMargin: powerWindow.onBar && powerWindow.from === "top" ? Settings.barHeight : 0
+                anchors.bottomMargin: powerWindow.onBar && powerWindow.from === "bottom" ? Settings.barHeight : 0
+                anchors.leftMargin: powerWindow.onBar && powerWindow.from === "left" ? Settings.barHeight : 0
+                anchors.rightMargin: powerWindow.onBar && powerWindow.from === "right" ? Settings.barHeight : 0
+                clip: true
 
-                readonly property real inset: powerWindow.onBar ? Settings.barHeight : 0
-                readonly property real away: powerWindow.slide
-                from: powerWindow.from
-                onBar: powerWindow.onBar
-                x: powerWindow.from === "left" ? inset - away * (width + inset)
-                    : powerWindow.from === "right" ? parent.width - width - inset + away * (width + inset)
-                    : Math.round((parent.width - width) / 2)
-                y: powerWindow.from === "top" ? inset - away * (height + inset)
-                    : powerWindow.from === "bottom" ? parent.height - height - inset + away * (height + inset)
-                    : Math.round((parent.height - height) / 2)
-                onDone: shell.powerOpen = false
+                PowerPanel {
+                    id: powerPanel
+
+                    readonly property real away: powerWindow.slide
+                    from: powerWindow.from
+                    onBar: powerWindow.onBar
+                    x: powerWindow.from === "left" ? -away * width
+                        : powerWindow.from === "right" ? parent.width - width + away * width
+                        : Math.round((parent.width - width) / 2)
+                    y: powerWindow.from === "top" ? -away * height
+                        : powerWindow.from === "bottom" ? parent.height - height + away * height
+                        : Math.round((parent.height - height) / 2)
+                    onDone: shell.powerOpen = false
+                }
             }
         }
     }
