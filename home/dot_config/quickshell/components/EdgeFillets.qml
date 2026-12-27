@@ -10,6 +10,27 @@ Shape {
     property real ring: 0
     property real radius: 10
     property color color: "#1a1b26"
+    // Línea fina que sigue el contorno del panel y continúa la del marco.
+    property color outline: Qt.rgba(1, 1, 1, 0.14)
+
+    // El contorno se calcula con el panel pegado abajo y se lleva al borde que toque.
+    function outlinePath() {
+        const r = radius, w = width, h = height;
+        const flip = side === "top" || side === "right";
+        const along = side === "left" || side === "right" ? h : w;
+        const depth = side === "left" || side === "right" ? w : h;
+        const b = depth - ring;
+        const pt = (u, v) => {
+            switch (side) {
+            case "top": return `${u},${depth - v}`;
+            case "left": return `${depth - v},${u}`;
+            case "right": return `${v},${u}`;
+            default: return `${u},${v}`;
+            }
+        };
+        const arc = (rad, sweep, u, v) => `A${rad},${rad} 0 0 ${flip ? 1 - sweep : sweep} ${pt(u, v)}`;
+        return `M${pt(-r, b)} ${arc(r, 0, 0, b - r)} L${pt(0, r)} ${arc(r, 1, r, 0)} L${pt(along - r, 0)} ${arc(r, 1, along, r)} L${pt(along, b - r)} ${arc(r, 1, along + r, b)}`;
+    }
 
     // Tamaño del panel; sin él, el de la forma depende de su propio trazado.
     width: parent.width
@@ -35,5 +56,13 @@ Shape {
                 }
             }
         }
+    }
+
+    ShapePath {
+        fillColor: "transparent"
+        strokeColor: root.outline
+        strokeWidth: 1
+
+        PathSvg { path: root.outlinePath() }
     }
 }
