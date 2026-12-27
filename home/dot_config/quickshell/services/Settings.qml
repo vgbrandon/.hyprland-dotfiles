@@ -20,6 +20,8 @@ Singleton {
     property bool ready: false
     // 0 con la barra a la vista, 1 escondida en su borde (animación de cambio de lado).
     property real barHidden: 0
+    // La barra deja de reservar espacio (las ventanas ocupan su sitio); barHidden solo anima cómo se va.
+    property bool barAway: false
     // Borde por el que sale el lanzador: auto es el opuesto a la barra si está abajo, y abajo en los demás casos.
     property string launcherFrom: "auto"
     // Borde por el que sale el menú de energía: auto es el contrario a la barra.

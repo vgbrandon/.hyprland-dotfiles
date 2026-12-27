@@ -15,6 +15,7 @@ import qs.modules.displays
 import qs.modules.frame
 import qs.modules.keyboard
 import qs.modules.launcher
+import qs.modules.lock
 import qs.modules.notes
 import qs.modules.network
 import qs.modules.nightlight
@@ -244,6 +245,18 @@ ShellRoot {
         }
     }
 
+    Lock {
+        onLocking: {
+            shell.launcherOpen = false;
+            shell.powerOpen = false;
+            shell.wallpaperOpen = false;
+            shell.centerOpen = false;
+            shell.notesOpen = false;
+            shell.displaysOpen = false;
+            shell.keyboardView = "";
+        }
+    }
+
     NotificationServer {
         id: notifications
 
@@ -303,7 +316,7 @@ ShellRoot {
                     implicitWidth: 1
                     implicitHeight: 1
                     color: "transparent"
-                    exclusiveZone: Settings.shownSide === modelData ? Settings.barHeight - Settings.frame : 0
+                    exclusiveZone: Settings.shownSide === modelData && !Settings.barAway ? Settings.barHeight - Settings.frame : 0
                     WlrLayershell.layer: WlrLayer.Bottom
                     mask: Region {}
                 }
