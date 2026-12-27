@@ -29,7 +29,7 @@ Shape {
             }
         };
         const arc = (rad, sweep, u, v) => `A${rad},${rad} 0 0 ${flip ? 1 - sweep : sweep} ${pt(u, v)}`;
-        return `M${pt(-r, b)} ${arc(r, 0, 0, b - r)} L${pt(0, r)} ${arc(r, 1, r, 0)} L${pt(along - r, 0)} ${arc(r, 1, along, r)} L${pt(along, b - r)} ${arc(r, 1, along + r, b)}`;
+        return `M${pt(-r, b)} ${arc(r, 0, 0, b - r)} L${pt(0, r)} ${arc(r, 1, r, 0)} L${pt(along - r, 0)} ${arc(r, 1, along, r)} L${pt(along, b - r)} ${arc(r, 0, along + r, b)}`;
     }
 
     // Tamaño del panel; sin él, el de la forma depende de su propio trazado.
