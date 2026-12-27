@@ -9,6 +9,7 @@ FloatingWindow {
     property string page: "bar"
     readonly property var pages: [
         { id: "bar", glyph: "󰍜", name: "barra" },
+        { id: "launcher", glyph: "󰀻", name: "lanzador" },
         { id: "clock", glyph: "󰥔", name: "reloj" }
     ]
 
@@ -110,12 +111,13 @@ FloatingWindow {
 
                 Loader {
                     width: parent.width
-                    sourceComponent: root.page === "bar" ? barPage : clockPage
+                    sourceComponent: root.page === "bar" ? barPage : root.page === "launcher" ? launcherPage : clockPage
                 }
             }
         }
     }
 
     Component { id: barPage; BarPage {} }
+    Component { id: launcherPage; LauncherPage {} }
     Component { id: clockPage; ClockPage {} }
 }

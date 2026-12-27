@@ -41,10 +41,23 @@ PanelWindow {
         Item {
             id: holder
 
-            // Centrado bajo la caja; si no cabe se corre hasta el borde de la barra. La barra empieza en los márgenes de Hyprland.
-            x: Math.round(HyprGaps.left + Math.max(0, Math.min(root.bar.width - width, (root.target.x, root.target.mapToItem(root.bar, 0, 0).x) + root.target.width / 2 - width / 2)))
-            // Bajo el borde de la barra, a medio camino entre el gap interior y el exterior de Hyprland.
-            y: Math.round(HyprGaps.top + root.bar.height + (HyprGaps.inner + HyprGaps.top) / 2)
+            // Centro del botón en coordenadas de pantalla (la ventana de la barra la ocupa entera); vale con la barra girada.
+            readonly property point center: {
+                // Se recalcula cada vez que se abre: mapToItem no avisa de cambios.
+                void root.visible;
+                const c = root.target.mapToItem(null, root.target.width / 2, root.target.height / 2);
+                return Qt.point(c.x, c.y);
+            }
+            // Pegado a la barra y centrado en el botón; si no cabe se corre hasta el margen de Hyprland.
+            readonly property real along: Settings.vertical
+                ? Math.max(HyprGaps.top, Math.min(root.screen.height - height - HyprGaps.bottom, center.y - height / 2))
+                : Math.max(HyprGaps.left, Math.min(root.screen.width - width - HyprGaps.right, center.x - width / 2))
+            readonly property real across: Settings.shownSide === "left" ? root.bar.height + Settings.frame
+                : Settings.shownSide === "right" ? root.screen.width - root.bar.height - Settings.frame - width
+                : Settings.shownSide === "bottom" ? root.screen.height - root.bar.height - Settings.frame - height
+                : root.bar.height + Settings.frame
+            x: Math.round(Settings.vertical ? across : along)
+            y: Math.round(Settings.vertical ? along : across)
             width: root.contentWidth
             height: root.contentHeight
 

@@ -12,6 +12,7 @@ import qs.modules.bluetooth
 import qs.modules.calendar
 import qs.modules.clock
 import qs.modules.displays
+import qs.modules.frame
 import qs.modules.keyboard
 import qs.modules.launcher
 import qs.modules.notes
@@ -267,23 +268,106 @@ ShellRoot {
     }
 
     Variants {
+        model: Quickshell.screens
+
+        Frame {
+            required property var modelData
+
+            screen: modelData
+            side: modelData.name === Monitors.main ? Settings.shownSide : ""
+            size: Settings.barHeight
+        }
+    }
+
+    // Reservan el sitio de la barra en el lado donde está; así la barra no tiene que cambiar de ventana al moverse.
+    Variants {
+        model: Quickshell.screens.filter(s => s.name === Monitors.main)
+
+        Scope {
+            id: reserve
+
+            required property var modelData
+
+            Variants {
+                model: ["top", "bottom", "left", "right"]
+
+                PanelWindow {
+                    required property string modelData
+
+                    screen: reserve.modelData
+                    anchors.top: modelData === "top"
+                    anchors.bottom: modelData === "bottom"
+                    anchors.left: modelData === "left"
+                    anchors.right: modelData === "right"
+                    implicitWidth: 1
+                    implicitHeight: 1
+                    color: "transparent"
+                    exclusiveZone: Settings.shownSide === modelData ? Settings.barHeight - Settings.frame : 0
+                    WlrLayershell.layer: WlrLayer.Bottom
+                    mask: Region {}
+                }
+            }
+        }
+    }
+
+    Variants {
         model: Quickshell.screens.filter(s => s.name === Monitors.main)
 
         PanelWindow {
             required property var modelData
             screen: modelData
 
+            id: barWindow
+
+            // A pantalla completa para que cambiar de lado no reconfigure la ventana (parpadeaba); el espacio lo reservan las ventanas de abajo.
             anchors {
                 top: true
+                bottom: true
                 left: true
                 right: true
             }
-            margins {
-                top: HyprGaps.top
-                left: HyprGaps.left
-                right: HyprGaps.right
+            exclusionMode: ExclusionMode.Ignore
+            mask: Region { item: slot }
+
+            // Al cambiar de lado la barra se esconde en su borde y reaparece desde el nuevo.
+            property int settle: 0
+
+            SequentialAnimation {
+                id: moveBar
+
+                NumberAnimation { target: Settings; property: "barHidden"; to: 1; duration: 200; easing.type: Easing.InCubic }
+                ScriptAction {
+                    script: {
+                        const axis = Settings.vertical;
+                        Settings.shownSide = Settings.barSide;
+                        barWindow.settle = axis !== Settings.vertical ? 380 : 0;
+                    }
+                }
+                // Cambiar de eje redimensiona las ventanas y el compositor se atasca: la barra espera a que termine para entrar fluida.
+                PauseAnimation { duration: barWindow.settle }
+                NumberAnimation { target: Settings; property: "barHidden"; to: 0; duration: 260; easing.type: Easing.OutCubic }
             }
-            implicitHeight: Settings.barHeight
+
+            Connections {
+                target: Settings
+
+                function onBarSideChanged() {
+                    if (Settings.ready && Settings.barSide !== Settings.shownSide)
+                        moveBar.restart();
+                }
+            }
+
+            // Hueco que ocupa la barra, ya desplazado por la animación.
+            Item {
+                id: slot
+
+                readonly property real shift: Settings.barHidden * Settings.barHeight
+                width: Settings.vertical ? Settings.barHeight : barWindow.width
+                height: Settings.vertical ? barWindow.height : Settings.barHeight
+                x: Settings.shownSide === "right" ? barWindow.width - width + shift : Settings.shownSide === "left" ? -shift : 0
+                y: Settings.shownSide === "bottom" ? barWindow.height - height + shift : Settings.shownSide === "top" ? -shift : 0
+            }
+
             color: "transparent"
 
             Rectangle {
@@ -294,11 +378,15 @@ ShellRoot {
                 readonly property int padding: -2
                 readonly property int innerRadius: 0
 
-                anchors.fill: parent
-                radius: 8
+                // En vertical se dibuja horizontal y se gira 90° sobre su esquina: arriba queda el lanzador.
+                width: Settings.vertical ? slot.height : slot.width
+                height: Settings.barHeight
+                x: slot.x + (Settings.vertical ? slot.width : 0)
+                y: slot.y
+                rotation: Settings.vertical ? 90 : 0
+                transformOrigin: Item.TopLeft
+                radius: 0
                 color: "#1a1b26"
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.14)
 
                 // Los botones son celdas pegadas dentro del borde de la barra.
                 ClippingRectangle {
@@ -306,7 +394,7 @@ ShellRoot {
 
                     width: bar.width
                     height: bar.height
-                    radius: 8
+                    radius: 0
                     color: "transparent"
 
                 Item {
@@ -343,7 +431,9 @@ ShellRoot {
 
                     textColor: "#ffffff"
 
-                    anchors.centerIn: parent
+                    // En vertical no hay sitio al centro: los botones de la derecha llegan hasta ahí.
+                    x: Settings.vertical ? logoButton.width + bar.padding : Math.round((parent.width - width) / 2)
+                    anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
                     active: clockPopup.visible
@@ -1052,11 +1142,12 @@ ShellRoot {
 
         // En el monitor con el foco al abrir.
         screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-        visible: shell.launcherOpen
+        // Sigue visible mientras se repliega hacia el borde.
+        visible: shell.launcherOpen || slide < 1
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        WlrLayershell.keyboardFocus: shell.launcherOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         anchors {
             top: true
@@ -1065,7 +1156,27 @@ ShellRoot {
             right: true
         }
 
-        onVisibleChanged: if (visible) launcherPanel.reset()
+        // Pegado al borde elegido en ajustes; en automático, el inferior salvo que la barra esté abajo.
+        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === (fromTop ? "top" : "bottom")
+        readonly property bool fromTop: Settings.launcherFrom === "auto" ? Settings.shownSide === "bottom" : Settings.launcherFrom === "top"
+        // 1 fuera de pantalla, 0 en su sitio.
+        property real slide: 1
+
+        NumberAnimation { id: slideAnim; target: launcherWindow; property: "slide" }
+
+        Connections {
+            target: shell
+
+            function onLauncherOpenChanged() {
+                if (shell.launcherOpen)
+                    launcherPanel.reset();
+                slideAnim.stop();
+                slideAnim.to = shell.launcherOpen ? 0 : 1;
+                slideAnim.duration = shell.launcherOpen ? 200 : 160;
+                slideAnim.easing.type = shell.launcherOpen ? Easing.OutCubic : Easing.InCubic;
+                slideAnim.start();
+            }
+        }
 
         // Un clic fuera del campo cierra.
         MouseArea {
@@ -1076,7 +1187,11 @@ ShellRoot {
         LauncherPanel {
             id: launcherPanel
 
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            readonly property real inset: launcherWindow.onBar ? Settings.barHeight : 0
+            y: launcherWindow.fromTop ? inset - launcherWindow.slide * (height + inset) : parent.height - height - inset + launcherWindow.slide * (height + inset)
+            fromTop: launcherWindow.fromTop
+            onBar: launcherWindow.onBar
             onCloseRequested: shell.launcherOpen = false
             onWallpaperRequested: shell.wallpaperOpen = true
             // Sin la espera, el lanzador aún sale en la captura.
@@ -1439,7 +1554,7 @@ ShellRoot {
                 top: true
             }
             margins {
-                top: HyprGaps.top + 34 + HyprGaps.top
+                top: Settings.inset("top")
             }
 
             DisplaysConfirm {
@@ -1466,10 +1581,10 @@ ShellRoot {
             top: true
             right: true
         }
-        // Justo debajo de la barra, con el mismo margen que usa Hyprland.
+        // Donde empiezan las ventanas, con la barra incluida si está arriba.
         margins {
-            top: HyprGaps.top + 34 + HyprGaps.top
-            right: HyprGaps.right
+            top: Settings.inset("top")
+            right: Settings.inset("right")
         }
 
         ListView {
@@ -1600,9 +1715,9 @@ ShellRoot {
 
                 width: centerWindow.panelWidth
                 // Bajo la barra, con los mismos márgenes de Hyprland.
-                y: HyprGaps.top + 34 + HyprGaps.top
-                height: centerWindow.screen.height - y - HyprGaps.top
-                x: centerWindow.mine ? centerWindow.screen.width - width - HyprGaps.right : centerWindow.screen.width + 10
+                y: Settings.inset("top")
+                height: centerWindow.screen.height - y - Settings.inset("bottom")
+                x: centerWindow.mine ? centerWindow.screen.width - width - Settings.inset("right") : centerWindow.screen.width + 10
                 opacity: centerWindow.mine ? 1 : 0
 
                 Behavior on x {

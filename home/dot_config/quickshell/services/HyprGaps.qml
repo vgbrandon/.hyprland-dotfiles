@@ -11,6 +11,7 @@ Singleton {
     property int top: 0
     property int right: 0
     property int left: 0
+    property int bottom: 0
     property int inner: 0
     property int rounding: 0
 
@@ -31,6 +32,7 @@ Singleton {
                 const css = JSON.parse(text).css.split(" ").map(Number);
                 root.top = css[0];
                 root.right = css[1];
+                root.bottom = css[2];
                 root.left = css[3];
             }
         }

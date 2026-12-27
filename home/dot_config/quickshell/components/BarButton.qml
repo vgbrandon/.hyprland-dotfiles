@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 Item {
     id: root
@@ -23,8 +24,12 @@ Item {
     // En texto, tightBoundingRect.width sobrestima el borde derecho; el margen izquierdo (x) se repite a la derecha.
     readonly property real inkWidth: icon ? metrics.tightBoundingRect.width : metrics.advanceWidth - metrics.tightBoundingRect.x * 2
 
+    // En una barra vertical el texto se apila en líneas derechas (21:18 → 21 / 18) en vez de girarlo.
+    readonly property bool stacked: Settings.vertical && !icon
+    readonly property string stackedText: text.split(/[ :]+/).filter(part => part !== "").join("\n")
+
     visible: shown
-    implicitWidth: !shown ? 0 : icon ? implicitHeight : Math.max(implicitHeight, Math.round(inkWidth + padding * 2))
+    implicitWidth: !shown ? 0 : icon ? implicitHeight : stacked ? Math.max(implicitHeight, Math.round(stackLabel.implicitHeight + 14)) : Math.max(implicitHeight, Math.round(inkWidth + padding * 2))
 
     TextMetrics {
         id: metrics
@@ -48,6 +53,7 @@ Item {
         id: label
 
         // Centrado por la tinta del texto: centrar por su caja deja el margen lateral de cada carácter.
+        visible: !root.stacked
         x: Math.round((root.width - root.inkWidth) / 2 - metrics.tightBoundingRect.x)
         y: Math.round((root.height - metrics.tightBoundingRect.height) / 2 - label.baselineOffset - metrics.tightBoundingRect.y)
         text: root.text
@@ -56,6 +62,25 @@ Item {
         font.family: "JetBrainsMono Nerd Font"
         font.pixelSize: root.fontSize
         font.hintingPreference: Font.PreferNoHinting
+
+        transform: Rotation {
+            origin.x: root.width / 2 - label.x
+            origin.y: root.height / 2 - label.y
+            angle: root.icon ? Settings.iconRotation : 0
+        }
+    }
+
+    Text {
+        id: stackLabel
+
+        visible: root.stacked
+        anchors.centerIn: parent
+        rotation: Settings.iconRotation
+        horizontalAlignment: Text.AlignHCenter
+        text: root.stackedText
+        color: root.textColor
+        opacity: label.opacity
+        font: label.font
     }
 
     SequentialAnimation {
