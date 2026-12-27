@@ -85,14 +85,6 @@ Rectangle {
                 width: root.horizontal ? 96 : 86
                 height: root.horizontal ? 90 : 104
 
-                Rectangle {
-                    anchors.fill: parent
-                    color: Qt.rgba(1, 1, 1, 0.05)
-                    opacity: row.lit ? 1 : 0
-
-                    Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                }
-
                 MonoText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: root.horizontal ? 18 : 24
@@ -107,7 +99,7 @@ Rectangle {
                     // La letra del atajo va resaltada dentro del nombre.
                     textFormat: Text.StyledText
                     text: row.isArmed ? "pulsa otra vez" : "<font color='#7aa2f7'>" + row.modelData.key + "</font>" + row.modelData.label.toLowerCase().slice(1)
-                    color: row.isArmed ? "#f7768e" : row.lit ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+                    color: row.isArmed ? "#f7768e" : Qt.rgba(1, 1, 1, 0.45)
                     font.pixelSize: 10
                 }
 
