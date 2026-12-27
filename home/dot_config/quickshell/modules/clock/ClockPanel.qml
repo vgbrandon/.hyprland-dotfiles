@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Io
 import qs.components
+import qs.services
 
 PanelFrame {
     id: root
@@ -8,11 +9,16 @@ PanelFrame {
     property date now: new Date()
     property var times: ({})
 
-    readonly property var zones: [
-        { name: "méxico", tz: "America/Mexico_City" },
-        { name: "argentina", tz: "America/Argentina/Buenos_Aires" },
-        { name: "india", tz: "Asia/Kolkata" }
-    ]
+    readonly property var zones: Settings.cities.filter(c => Settings.zones.includes(c.id))
+    onZonesChanged: refresh()
+
+    function zoneTime(tz) {
+        const value = times[tz] ?? "";
+        if (Settings.use24h || value === "")
+            return value;
+        const hour = parseInt(value.slice(0, 2));
+        return ((hour + 11) % 12 + 1) + value.slice(2) + (hour < 12 ? " am" : " pm");
+    }
 
     function refresh() {
         now = new Date();
@@ -42,7 +48,7 @@ PanelFrame {
         MonoText {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 16
-            text: Qt.formatTime(root.now, "HH:mm:ss")
+            text: Qt.formatTime(root.now, Settings.use24h ? "HH:mm:ss" : "h:mm:ss AP")
             font.pixelSize: 36
             font.bold: true
         }
@@ -77,7 +83,7 @@ PanelFrame {
                 anchors.right: parent.right
                 anchors.rightMargin: 18
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.times[parent.modelData.tz] ?? ""
+                text: root.zoneTime(parent.modelData.tz)
             }
         }
     }
