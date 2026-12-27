@@ -9,7 +9,7 @@ FloatingWindow {
     property string page: "bar"
     readonly property var pages: [
         { id: "bar", glyph: "󰍜", name: "barra" },
-        { id: "launcher", glyph: "󰀻", name: "lanzador" },
+        { id: "launcher", glyph: "󰀻", name: "menús" },
         { id: "clock", glyph: "󰥔", name: "reloj" }
     ]
 

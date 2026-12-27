@@ -46,3 +46,9 @@ hl.window_rule({
     size   = "760 520",
     center = true,
 })
+
+hl.layer_rule({
+    name = "quickshell-edge",
+    match = { namespace = "^quickshell-edge$" },
+    no_anim = true,
+})

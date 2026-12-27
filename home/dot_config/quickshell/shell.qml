@@ -1147,6 +1147,8 @@ ShellRoot {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
+        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
+        WlrLayershell.namespace: "quickshell-edge"
         WlrLayershell.keyboardFocus: shell.launcherOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         anchors {
@@ -1184,21 +1186,28 @@ ShellRoot {
             onClicked: shell.launcherOpen = false
         }
 
-        LauncherPanel {
-            id: launcherPanel
+        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
+        Item {
+            anchors.fill: parent
+            anchors.topMargin: launcherWindow.onBar && launcherWindow.fromTop ? Settings.barHeight : 0
+            anchors.bottomMargin: launcherWindow.onBar && !launcherWindow.fromTop ? Settings.barHeight : 0
+            clip: true
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            readonly property real inset: launcherWindow.onBar ? Settings.barHeight : 0
-            y: launcherWindow.fromTop ? inset - launcherWindow.slide * (height + inset) : parent.height - height - inset + launcherWindow.slide * (height + inset)
-            fromTop: launcherWindow.fromTop
-            onBar: launcherWindow.onBar
-            onCloseRequested: shell.launcherOpen = false
-            onWallpaperRequested: shell.wallpaperOpen = true
-            // Sin la espera, el lanzador aún sale en la captura.
-            onScreenshotRequested: shotLater.start()
-            onSettingsRequested: {
-                shell.launcherOpen = false;
-                settingsWindow.visible = true;
+            LauncherPanel {
+                id: launcherPanel
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: launcherWindow.fromTop ? -launcherWindow.slide * height : parent.height - height + launcherWindow.slide * height
+                fromTop: launcherWindow.fromTop
+                onBar: launcherWindow.onBar
+                onCloseRequested: shell.launcherOpen = false
+                onWallpaperRequested: shell.wallpaperOpen = true
+                // Sin la espera, el lanzador aún sale en la captura.
+                onScreenshotRequested: shotLater.start()
+                onSettingsRequested: {
+                    shell.launcherOpen = false;
+                    settingsWindow.visible = true;
+                }
             }
         }
     }
@@ -1308,11 +1317,14 @@ ShellRoot {
 
         // En el monitor de la barra donde se pulsó.
         screen: Quickshell.screens.find(s => s.name === shell.powerScreen) ?? Quickshell.screens[0]
-        visible: shell.powerOpen
+        // Sigue visible mientras se repliega hacia el borde.
+        visible: shell.powerOpen || slide < 1
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
+        WlrLayershell.namespace: "quickshell-edge"
+        WlrLayershell.keyboardFocus: shell.powerOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         anchors {
             top: true
@@ -1321,27 +1333,60 @@ ShellRoot {
             right: true
         }
 
+        // Sale por el lado contrario a la barra, salvo que se elija otro en ajustes.
+        readonly property string from: Settings.powerFrom === "auto" ? Settings.opposite(Settings.shownSide) : Settings.powerFrom
+        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === from
+        // 1 fuera de pantalla, 0 en su sitio.
+        property real slide: 1
+
+        NumberAnimation { id: powerSlide; target: powerWindow; property: "slide" }
+
+        Connections {
+            target: shell
+
+            function onPowerOpenChanged() {
+                powerSlide.stop();
+                powerSlide.to = shell.powerOpen ? 0 : 1;
+                powerSlide.duration = shell.powerOpen ? 200 : 160;
+                powerSlide.easing.type = shell.powerOpen ? Easing.OutCubic : Easing.InCubic;
+                powerSlide.start();
+            }
+        }
+
         Item {
             anchors.fill: parent
             focus: true
             Keys.onEscapePressed: shell.powerOpen = false
             Keys.forwardTo: [powerPanel]
 
-            Rectangle {
-                anchors.fill: parent
-                color: Qt.rgba(0, 0, 0, 0.4)
-            }
-
             MouseArea {
                 anchors.fill: parent
                 onClicked: shell.powerOpen = false
             }
 
-            PowerPanel {
-                id: powerPanel
+            // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
+            Item {
+                anchors.fill: parent
+                anchors.topMargin: powerWindow.onBar && powerWindow.from === "top" ? Settings.barHeight : 0
+                anchors.bottomMargin: powerWindow.onBar && powerWindow.from === "bottom" ? Settings.barHeight : 0
+                anchors.leftMargin: powerWindow.onBar && powerWindow.from === "left" ? Settings.barHeight : 0
+                anchors.rightMargin: powerWindow.onBar && powerWindow.from === "right" ? Settings.barHeight : 0
+                clip: true
 
-                anchors.centerIn: parent
-                onDone: shell.powerOpen = false
+                PowerPanel {
+                    id: powerPanel
+
+                    readonly property real away: powerWindow.slide
+                    from: powerWindow.from
+                    onBar: powerWindow.onBar
+                    x: powerWindow.from === "left" ? -away * width
+                        : powerWindow.from === "right" ? parent.width - width + away * width
+                        : Math.round((parent.width - width) / 2)
+                    y: powerWindow.from === "top" ? -away * height
+                        : powerWindow.from === "bottom" ? parent.height - height + away * height
+                        : Math.round((parent.height - height) / 2)
+                    onDone: shell.powerOpen = false
+                }
             }
         }
     }
