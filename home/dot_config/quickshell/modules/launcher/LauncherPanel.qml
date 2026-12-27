@@ -2,7 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
+import QtQuick.Shapes
 import qs.components
+import qs.services
 
 Rectangle {
     id: root
@@ -11,6 +13,13 @@ Rectangle {
     signal wallpaperRequested
     signal screenshotRequested
     signal settingsRequested
+
+    // Pegado al borde de la pantalla, fusionado con el marco: por arriba si es true, por abajo si no.
+    property bool fromTop: false
+    readonly property real fillet: 10
+    // Grosor del borde del que cuelga (marco o barra); si es la barra, el lanzador empieza justo donde ella acaba.
+    property real ring: Settings.frame
+    property bool onBar: false
 
     // query es la base de la búsqueda; typed, lo que hay en el campo (que Tab puede completar sin cambiar la base).
     property string query: ""
@@ -131,10 +140,31 @@ Rectangle {
 
     implicitWidth: 520
     implicitHeight: 42
-    radius: 6
+    topLeftRadius: fromTop ? 0 : fillet
+    topRightRadius: fromTop ? 0 : fillet
+    bottomLeftRadius: fromTop ? fillet : 0
+    bottomRightRadius: fromTop ? fillet : 0
     color: "#1a1b26"
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.14)
+
+    // Curvas cóncavas donde el lanzador se une al aro del marco.
+    Shape {
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: "#1a1b26"
+            strokeWidth: -1
+
+            PathSvg {
+                path: {
+                    const r = root.fillet, w = root.width;
+                    const b = root.onBar ? (root.fromTop ? 0 : root.height) : (root.fromTop ? root.ring : root.height - root.ring);
+                    const d = root.fromTop ? 1 : -1;
+                    return `M0,${b} L${-r},${b} A${r},${r} 0 0 ${root.fromTop ? 1 : 0} 0,${b + d * r} Z `
+                        + `M${w},${b} L${w + r},${b} A${r},${r} 0 0 ${root.fromTop ? 0 : 1} ${w},${b + d * r} Z`;
+                }
+            }
+        }
+    }
 
     MonoText {
         x: 20

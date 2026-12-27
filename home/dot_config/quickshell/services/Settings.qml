@@ -20,6 +20,8 @@ Singleton {
     property bool ready: false
     // 0 con la barra a la vista, 1 escondida en su borde (animación de cambio de lado).
     property real barHidden: 0
+    // Borde por el que sale el lanzador: auto es el opuesto a la barra si está abajo, y abajo en los demás casos.
+    property string launcherFrom: "auto"
     readonly property bool vertical: shownSide === "left" || shownSide === "right"
     // En vertical la barra se dibuja girada 90°; los iconos se contragiran para seguir derechos.
     readonly property real iconRotation: vertical ? -90 : 0
@@ -75,6 +77,11 @@ Singleton {
         save();
     }
 
+    function setLauncherFrom(from) {
+        launcherFrom = from;
+        save();
+    }
+
     function setBarSide(side) {
         barSide = side;
         save();
@@ -96,7 +103,7 @@ Singleton {
     }
 
     function save() {
-        file.setText(JSON.stringify({ barHeight, barSide, hidden, use24h, zones }, null, 2));
+        file.setText(JSON.stringify({ barHeight, barSide, launcherFrom, hidden, use24h, zones }, null, 2));
     }
 
     Process {
@@ -121,6 +128,8 @@ Singleton {
                     root.shownSide = root.barSide;
                     root.ready = true;
                 }
+                if (["auto", "top", "bottom"].includes(data.launcherFrom))
+                    root.launcherFrom = data.launcherFrom;
                 if (Array.isArray(data.hidden))
                     root.hidden = data.hidden;
                 if (typeof data.use24h === "boolean")

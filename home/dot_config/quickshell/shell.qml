@@ -1142,11 +1142,12 @@ ShellRoot {
 
         // En el monitor con el foco al abrir.
         screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-        visible: shell.launcherOpen
+        // Sigue visible mientras se repliega hacia el borde.
+        visible: shell.launcherOpen || slide < 1
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        WlrLayershell.keyboardFocus: shell.launcherOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         anchors {
             top: true
@@ -1155,7 +1156,27 @@ ShellRoot {
             right: true
         }
 
-        onVisibleChanged: if (visible) launcherPanel.reset()
+        // Pegado al borde elegido en ajustes; en automático, el inferior salvo que la barra esté abajo.
+        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === (fromTop ? "top" : "bottom")
+        readonly property bool fromTop: Settings.launcherFrom === "auto" ? Settings.shownSide === "bottom" : Settings.launcherFrom === "top"
+        // 1 fuera de pantalla, 0 en su sitio.
+        property real slide: 1
+
+        NumberAnimation { id: slideAnim; target: launcherWindow; property: "slide" }
+
+        Connections {
+            target: shell
+
+            function onLauncherOpenChanged() {
+                if (shell.launcherOpen)
+                    launcherPanel.reset();
+                slideAnim.stop();
+                slideAnim.to = shell.launcherOpen ? 0 : 1;
+                slideAnim.duration = shell.launcherOpen ? 200 : 160;
+                slideAnim.easing.type = shell.launcherOpen ? Easing.OutCubic : Easing.InCubic;
+                slideAnim.start();
+            }
+        }
 
         // Un clic fuera del campo cierra.
         MouseArea {
@@ -1166,7 +1187,11 @@ ShellRoot {
         LauncherPanel {
             id: launcherPanel
 
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            readonly property real inset: launcherWindow.onBar ? Settings.barHeight : 0
+            y: launcherWindow.fromTop ? inset - launcherWindow.slide * (height + inset) : parent.height - height - inset + launcherWindow.slide * (height + inset)
+            fromTop: launcherWindow.fromTop
+            onBar: launcherWindow.onBar
             onCloseRequested: shell.launcherOpen = false
             onWallpaperRequested: shell.wallpaperOpen = true
             // Sin la espera, el lanzador aún sale en la captura.
