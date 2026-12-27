@@ -8,11 +8,11 @@ import qs.services
 PanelWindow {
     id: root
 
-    // Alto que ya ocupa la barra por arriba.
-    property int top: 0
+    // Lado donde está la barra (vacío si esta pantalla no la tiene) y lo que ocupa.
+    property string side: ""
+    property int size: 0
     readonly property int edge: Settings.frame
     readonly property int radius: HyprGaps.rounding + HyprGaps.top - edge
-    readonly property int innerTop: top > 0 ? 0 : edge
 
     anchors {
         top: true
@@ -20,25 +20,26 @@ PanelWindow {
         left: true
         right: true
     }
-    margins.top: top
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Top
+    // Bajo las ventanas y a pantalla completa: no hace falta máscara ni reservar espacio, y la barra queda por encima.
+    WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.namespace: "quickshell-frame"
 
-    // Solo el aro recibe el puntero; el hueco deja pasar los clics a las ventanas.
-    mask: Region {
-        item: hole
-        intersection: Intersection.Xor
-    }
+    // El borde del lado de la barra crece y mengua con ella cuando se esconde, para que se vayan a la vez.
+    readonly property real bar: edge + (size - edge) * (1 - Settings.barHidden)
+    readonly property real insetL: side === "left" ? bar : edge
+    readonly property real insetT: side === "top" ? bar : edge
+    readonly property real insetR: side === "right" ? bar : edge
+    readonly property real insetB: side === "bottom" ? bar : edge
 
     Item {
         id: hole
 
-        x: root.edge
-        y: root.innerTop
-        width: root.width - 2 * root.edge
-        height: root.height - root.innerTop - root.edge
+        x: root.insetL
+        y: root.insetT
+        width: root.width - root.insetL - root.insetR
+        height: root.height - root.insetT - root.insetB
     }
 
     Shape {

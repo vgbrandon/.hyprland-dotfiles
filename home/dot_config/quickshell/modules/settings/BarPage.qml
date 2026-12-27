@@ -20,6 +20,34 @@ Column {
     }
 
     SettingRow {
+        glyph: "󰍜"
+        label: "posición de la barra"
+        hint: "lado de la pantalla principal"
+
+        Row {
+            spacing: 14
+
+            Repeater {
+                model: [
+                    { side: "top", name: "arriba" },
+                    { side: "bottom", name: "abajo" },
+                    { side: "left", name: "izquierda" },
+                    { side: "right", name: "derecha" }
+                ]
+
+                Step {
+                    required property var modelData
+
+                    text: modelData.name
+                    font.pixelSize: 12
+                    color: Settings.barSide === modelData.side ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+                    onClicked: Settings.setBarSide(modelData.side)
+                }
+            }
+        }
+    }
+
+    SettingRow {
         glyph: "󰘖"
         label: "alto de la barra"
         hint: "en píxeles"

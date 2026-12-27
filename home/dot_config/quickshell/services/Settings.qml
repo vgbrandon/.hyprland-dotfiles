@@ -13,6 +13,16 @@ Singleton {
     property int barHeight: 34
     // Grosor del marco que rodea las ventanas; menor que gaps_out de Hyprland: la diferencia es el espacio entre el marco y las ventanas.
     property int frame: 5
+    // Lado de la pantalla principal donde va la barra: top, bottom, left o right.
+    property string barSide: "top"
+    // Lado que está dibujando la barra: va por detrás de barSide mientras dura la animación de cambio.
+    property string shownSide: "top"
+    property bool ready: false
+    // 0 con la barra a la vista, 1 escondida en su borde (animación de cambio de lado).
+    property real barHidden: 0
+    readonly property bool vertical: shownSide === "left" || shownSide === "right"
+    // En vertical la barra se dibuja girada 90°; los iconos se contragiran para seguir derechos.
+    readonly property real iconRotation: vertical ? -90 : 0
     // Botones de la barra ocultos, por id.
     property var hidden: []
     property bool use24h: true
@@ -65,6 +75,16 @@ Singleton {
         save();
     }
 
+    function setBarSide(side) {
+        barSide = side;
+        save();
+    }
+
+    // Distancia del borde de la pantalla donde empiezan las ventanas, contando la barra si está en ese lado.
+    function inset(side) {
+        return HyprGaps[side] + (shownSide === side ? barHeight - frame : 0);
+    }
+
     function setUse24h(on) {
         use24h = on;
         save();
@@ -76,7 +96,7 @@ Singleton {
     }
 
     function save() {
-        file.setText(JSON.stringify({ barHeight, hidden, use24h, zones }, null, 2));
+        file.setText(JSON.stringify({ barHeight, barSide, hidden, use24h, zones }, null, 2));
     }
 
     Process {
@@ -95,6 +115,12 @@ Singleton {
                 const data = JSON.parse(text());
                 if (typeof data.barHeight === "number")
                     root.barHeight = data.barHeight;
+                if (["top", "bottom", "left", "right"].includes(data.barSide))
+                    root.barSide = data.barSide;
+                if (!root.ready) {
+                    root.shownSide = root.barSide;
+                    root.ready = true;
+                }
                 if (Array.isArray(data.hidden))
                     root.hidden = data.hidden;
                 if (typeof data.use24h === "boolean")
