@@ -784,7 +784,7 @@ ShellRoot {
                     // Rueda: sube o baja el volumen; clic central: silencia.
                     WheelHandler {
                         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                        onWheel: event => Audio.nudge(event.angleDelta.y > 0 ? 0.05 : -0.05)
+                        onWheel: event => Audio.nudge(event.angleDelta.y > 0 ? 0.01 : -0.01)
                     }
 
                     TapHandler {
