@@ -44,6 +44,26 @@ Column {
     Sep {}
 
     SettingRow {
+        glyph: "\udb81\udd7e"
+        label: "el indicador de volumen sale desde"
+        hint: "automático: el lado contrario a la barra"
+
+        Choices {
+            current: Settings.volumeFrom
+            options: [
+                { value: "auto", name: "automático" },
+                { value: "top", name: "arriba" },
+                { value: "bottom", name: "abajo" },
+                { value: "left", name: "izquierda" },
+                { value: "right", name: "derecha" }
+            ]
+            onPicked: value => Settings.setVolumeFrom(value)
+        }
+    }
+
+    Sep {}
+
+    SettingRow {
         glyph: "\uf0f3"
         label: "las notificaciones salen desde"
         hint: "siempre por un borde horizontal"
