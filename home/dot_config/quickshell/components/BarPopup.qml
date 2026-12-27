@@ -41,10 +41,9 @@ PanelWindow {
         Item {
             id: holder
 
-            // Centrado bajo la caja; si no cabe se corre hasta el borde de la barra. La barra empieza en los márgenes de Hyprland.
-            x: Math.round(HyprGaps.left + Math.max(0, Math.min(root.bar.width - width, (root.target.x, root.target.mapToItem(root.bar, 0, 0).x) + root.target.width / 2 - width / 2)))
-            // Bajo el borde de la barra, a medio camino entre el gap interior y el exterior de Hyprland.
-            y: Math.round(HyprGaps.top + root.bar.height + (HyprGaps.inner + HyprGaps.top) / 2)
+            // Centrado bajo la caja; si no cabe se corre hasta el borde de la barra. La barra ocupa todo el ancho.
+            x: Math.round(Math.max(0, Math.min(root.bar.width - width, (root.target.x, root.target.mapToItem(root.bar, 0, 0).x) + root.target.width / 2 - width / 2)))
+                        y: Math.round(root.bar.height + Settings.frame)
             width: root.contentWidth
             height: root.contentHeight
 

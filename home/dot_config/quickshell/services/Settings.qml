@@ -11,6 +11,8 @@ Singleton {
     readonly property string dir: Quickshell.env("HOME") + "/.local/state/quickshell"
 
     property int barHeight: 34
+    // Grosor del marco que rodea las ventanas; menor que gaps_out de Hyprland: la diferencia es el espacio entre el marco y las ventanas.
+    property int frame: 5
     // Botones de la barra ocultos, por id.
     property var hidden: []
     property bool use24h: true

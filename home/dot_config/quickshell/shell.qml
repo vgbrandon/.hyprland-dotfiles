@@ -12,6 +12,7 @@ import qs.modules.bluetooth
 import qs.modules.calendar
 import qs.modules.clock
 import qs.modules.displays
+import qs.modules.frame
 import qs.modules.keyboard
 import qs.modules.launcher
 import qs.modules.notes
@@ -267,6 +268,17 @@ ShellRoot {
     }
 
     Variants {
+        model: Quickshell.screens
+
+        Frame {
+            required property var modelData
+
+            screen: modelData
+            top: modelData.name === Monitors.main ? Settings.barHeight : 0
+        }
+    }
+
+    Variants {
         model: Quickshell.screens.filter(s => s.name === Monitors.main)
 
         PanelWindow {
@@ -278,11 +290,8 @@ ShellRoot {
                 left: true
                 right: true
             }
-            margins {
-                top: HyprGaps.top
-                left: HyprGaps.left
-                right: HyprGaps.right
-            }
+            // Pegada al borde: el marco ocupa parte del hueco de Hyprland, así que cede ese trozo a las ventanas.
+            exclusiveZone: Settings.barHeight - Settings.frame
             implicitHeight: Settings.barHeight
             color: "transparent"
 
@@ -295,10 +304,8 @@ ShellRoot {
                 readonly property int innerRadius: 0
 
                 anchors.fill: parent
-                radius: 8
+                radius: 0
                 color: "#1a1b26"
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.14)
 
                 // Los botones son celdas pegadas dentro del borde de la barra.
                 ClippingRectangle {
@@ -306,7 +313,7 @@ ShellRoot {
 
                     width: bar.width
                     height: bar.height
-                    radius: 8
+                    radius: 0
                     color: "transparent"
 
                 Item {
@@ -1439,7 +1446,7 @@ ShellRoot {
                 top: true
             }
             margins {
-                top: HyprGaps.top + 34 + HyprGaps.top
+                top: Settings.barHeight + HyprGaps.top - Settings.frame
             }
 
             DisplaysConfirm {
@@ -1468,7 +1475,7 @@ ShellRoot {
         }
         // Justo debajo de la barra, con el mismo margen que usa Hyprland.
         margins {
-            top: HyprGaps.top + 34 + HyprGaps.top
+            top: Settings.barHeight + HyprGaps.top - Settings.frame
             right: HyprGaps.right
         }
 
@@ -1600,7 +1607,7 @@ ShellRoot {
 
                 width: centerWindow.panelWidth
                 // Bajo la barra, con los mismos márgenes de Hyprland.
-                y: HyprGaps.top + 34 + HyprGaps.top
+                y: Settings.barHeight + HyprGaps.top - Settings.frame
                 height: centerWindow.screen.height - y - HyprGaps.top
                 x: centerWindow.mine ? centerWindow.screen.width - width - HyprGaps.right : centerWindow.screen.width + 10
                 opacity: centerWindow.mine ? 1 : 0
