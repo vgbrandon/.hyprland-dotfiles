@@ -133,7 +133,7 @@ Item {
         }
     }
 
-    LockPanel {
+    EdgePanel {
         visible: !root.capture
         side: "top"
         flushEnd: true
@@ -149,7 +149,7 @@ Item {
         }
     }
 
-    LockPanel {
+    EdgePanel {
         id: passwordPanel
 
         contentWidth: login.implicitWidth
@@ -172,7 +172,7 @@ Item {
         }
     }
 
-    LockPanel {
+    EdgePanel {
         flushStart: true
         contentWidth: strip.implicitWidth
         contentHeight: strip.implicitHeight

@@ -1599,6 +1599,7 @@ ShellRoot {
                     withAudio: Capture.withAudio
                     onAudioToggled: Capture.withAudio = !Capture.withAudio
                     showToolbar: shell.shotScreen === shotWindow.modelData.name
+                    hasBar: shotWindow.modelData.name === Monitors.main
                     dragActive: shell.shotDragging
                     dragRect: shell.shotRect
                     dragCursor: shell.shotCursor
