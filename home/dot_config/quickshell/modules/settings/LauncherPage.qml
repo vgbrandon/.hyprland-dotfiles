@@ -10,31 +10,34 @@ Column {
         label: "el lanzador sale desde"
         hint: "automático: abajo, o arriba si la barra está abajo"
 
-        Row {
-            spacing: 14
+        Choices {
+            current: Settings.launcherFrom
+            options: [
+                { value: "auto", name: "automático" },
+                { value: "top", name: "arriba" },
+                { value: "bottom", name: "abajo" }
+            ]
+            onPicked: value => Settings.setLauncherFrom(value)
+        }
+    }
 
-            Repeater {
-                model: [
-                    { from: "auto", name: "automático" },
-                    { from: "top", name: "arriba" },
-                    { from: "bottom", name: "abajo" }
-                ]
+    Sep {}
 
-                MonoText {
-                    required property var modelData
+    SettingRow {
+        glyph: "󰐥"
+        label: "el menú de energía sale desde"
+        hint: "automático: el lado contrario a la barra"
 
-                    text: modelData.name
-                    font.pixelSize: 12
-                    color: Settings.launcherFrom === modelData.from ? "#7aa2f7" : hover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
-
-                    HoverHandler {
-                        id: hover
-                        cursorShape: Qt.PointingHandCursor
-                    }
-
-                    TapHandler { onTapped: Settings.setLauncherFrom(parent.modelData.from) }
-                }
-            }
+        Choices {
+            current: Settings.powerFrom
+            options: [
+                { value: "auto", name: "automático" },
+                { value: "top", name: "arriba" },
+                { value: "bottom", name: "abajo" },
+                { value: "left", name: "izquierda" },
+                { value: "right", name: "derecha" }
+            ]
+            onPicked: value => Settings.setPowerFrom(value)
         }
     }
 }

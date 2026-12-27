@@ -1,22 +1,27 @@
 import QtQuick
 import Quickshell
 import qs.components
+import qs.services
 
-PanelFrame {
+// Lista vertical pegada a un borde de la pantalla, fusionada con el marco.
+Rectangle {
     id: root
 
     signal done
 
+    // Borde de la pantalla al que está pegada y si ese borde lo ocupa la barra.
+    property string from: "right"
+    property bool onBar: false
+    readonly property real fillet: 10
+
     // Las acciones destructivas piden una segunda pulsación para confirmar.
     property string armed: ""
     readonly property var actions: [
-        { id: "suspend", key: "s", label: "Suspender", short: "Pausa el equipo", glyph: "", confirm: false, command: ["systemctl", "suspend"] },
-        { id: "logout", key: "c", label: "Cerrar sesión", short: "Cierra Hyprland", glyph: "", confirm: true, command: ["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"] },
-        { id: "reboot", key: "r", label: "Reiniciar", short: "Vuelve a encender", glyph: "", confirm: true, command: ["systemctl", "reboot"] },
-        { id: "poweroff", key: "a", label: "Apagar", short: "Apaga el equipo", glyph: "", confirm: true, command: ["systemctl", "poweroff"] }
+        { id: "suspend", key: "s", label: "Suspender", short: "Pausa el equipo", glyph: "\uf186", confirm: false, command: ["systemctl", "suspend"] },
+        { id: "logout", key: "c", label: "Cerrar sesión", short: "Cierra Hyprland", glyph: "\uf08b", confirm: true, command: ["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"] },
+        { id: "reboot", key: "r", label: "Reiniciar", short: "Vuelve a encender", glyph: "\uf021", confirm: true, command: ["systemctl", "reboot"] },
+        { id: "poweroff", key: "a", label: "Apagar", short: "Apaga el equipo", glyph: "\uf011", confirm: true, command: ["systemctl", "poweroff"] }
     ]
-
-    panelWidth: 580
 
     function run(action) {
         if (action.confirm && armed !== action.id) {
@@ -36,6 +41,20 @@ PanelFrame {
             run(action);
     }
 
+    implicitWidth: 88
+    implicitHeight: list.height + 2
+    color: "#1a1b26"
+    topLeftRadius: from === "top" || from === "left" ? 0 : fillet
+    topRightRadius: from === "top" || from === "right" ? 0 : fillet
+    bottomLeftRadius: from === "bottom" || from === "left" ? 0 : fillet
+    bottomRightRadius: from === "bottom" || from === "right" ? 0 : fillet
+
+    EdgeFillets {
+        side: root.from
+        ring: root.onBar ? 0 : Settings.frame
+        radius: root.fillet
+    }
+
     Timer {
         id: disarm
 
@@ -43,46 +62,50 @@ PanelFrame {
         onTriggered: root.armed = ""
     }
 
-    Row {
+    Column {
+        id: list
+
+        x: 1
+        y: 1
+        width: parent.width - 2
+
         Repeater {
             model: root.actions
 
             Item {
-                id: cell
+                id: row
 
                 required property var modelData
                 readonly property bool isArmed: root.armed === modelData.id
-                readonly property bool lit: cell.isArmed || hover.hovered
+                readonly property bool lit: isArmed || hover.hovered
 
-                width: (root.width - 2) / root.actions.length
-                height: 96
+                width: list.width
+                height: 104
 
-                MonoText {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: 20
-                    text: cell.modelData.glyph
-                    color: cell.isArmed ? "#f7768e" : cell.lit ? "#7aa2f7" : "#ffffff"
-                    font.pixelSize: 26
+                Rectangle {
+                    anchors.fill: parent
+                    color: Qt.rgba(1, 1, 1, 0.05)
+                    opacity: row.lit ? 1 : 0
+
+                    Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                 }
 
-                // La acción señalada o a medio confirmar lleva una línea bajo el texto.
                 MonoText {
-                    id: label
-
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 64
-                    text: cell.isArmed ? "pulsa otra vez" : cell.modelData.label.toLowerCase()
-                    color: cell.isArmed ? "#f7768e" : cell.lit ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
-                    font.pixelSize: 11
+                    y: 24
+                    text: row.modelData.glyph
+                    color: row.isArmed ? "#f7768e" : row.lit ? "#7aa2f7" : "#ffffff"
+                    font.pixelSize: 24
+                }
 
-                    Rectangle {
-                        visible: cell.lit
-                        y: parent.height + 3
-                        width: parent.width
-                        height: 2
-                        radius: 1
-                        color: cell.isArmed ? "#f7768e" : "#7aa2f7"
-                    }
+                MonoText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 68
+                    // La letra del atajo va resaltada dentro del nombre.
+                    textFormat: Text.StyledText
+                    text: row.isArmed ? "pulsa otra vez" : "<font color='#7aa2f7'>" + row.modelData.key + "</font>" + row.modelData.label.toLowerCase().slice(1)
+                    color: row.isArmed ? "#f7768e" : row.lit ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+                    font.pixelSize: 10
                 }
 
                 HoverHandler {
@@ -90,23 +113,8 @@ PanelFrame {
                     cursorShape: Qt.PointingHandCursor
                 }
 
-                TapHandler { onTapped: root.run(cell.modelData) }
+                TapHandler { onTapped: root.run(row.modelData) }
             }
-        }
-    }
-
-    Sep {}
-
-    Item {
-        width: parent.width
-        height: 32
-
-        MonoText {
-            x: 18
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.armed !== "" ? "pulsa otra vez para confirmar" : "elige una acción · esc cancela"
-            color: root.armed !== "" ? "#f7768e" : Qt.rgba(1, 1, 1, 0.45)
-            font.pixelSize: 10
         }
     }
 }

@@ -1308,17 +1308,38 @@ ShellRoot {
 
         // En el monitor de la barra donde se pulsó.
         screen: Quickshell.screens.find(s => s.name === shell.powerScreen) ?? Quickshell.screens[0]
-        visible: shell.powerOpen
+        // Sigue visible mientras se repliega hacia el borde.
+        visible: shell.powerOpen || slide < 1
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        WlrLayershell.keyboardFocus: shell.powerOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         anchors {
             top: true
             bottom: true
             left: true
             right: true
+        }
+
+        // Sale por el lado contrario a la barra, salvo que se elija otro en ajustes.
+        readonly property string from: Settings.powerFrom === "auto" ? Settings.opposite(Settings.shownSide) : Settings.powerFrom
+        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === from
+        // 1 fuera de pantalla, 0 en su sitio.
+        property real slide: 1
+
+        NumberAnimation { id: powerSlide; target: powerWindow; property: "slide" }
+
+        Connections {
+            target: shell
+
+            function onPowerOpenChanged() {
+                powerSlide.stop();
+                powerSlide.to = shell.powerOpen ? 0 : 1;
+                powerSlide.duration = shell.powerOpen ? 200 : 160;
+                powerSlide.easing.type = shell.powerOpen ? Easing.OutCubic : Easing.InCubic;
+                powerSlide.start();
+            }
         }
 
         Item {
@@ -1330,6 +1351,7 @@ ShellRoot {
             Rectangle {
                 anchors.fill: parent
                 color: Qt.rgba(0, 0, 0, 0.4)
+                opacity: 1 - powerWindow.slide
             }
 
             MouseArea {
@@ -1340,7 +1362,16 @@ ShellRoot {
             PowerPanel {
                 id: powerPanel
 
-                anchors.centerIn: parent
+                readonly property real inset: powerWindow.onBar ? Settings.barHeight : 0
+                readonly property real away: powerWindow.slide
+                from: powerWindow.from
+                onBar: powerWindow.onBar
+                x: powerWindow.from === "left" ? inset - away * (width + inset)
+                    : powerWindow.from === "right" ? parent.width - width - inset + away * (width + inset)
+                    : Math.round((parent.width - width) / 2)
+                y: powerWindow.from === "top" ? inset - away * (height + inset)
+                    : powerWindow.from === "bottom" ? parent.height - height - inset + away * (height + inset)
+                    : Math.round((parent.height - height) / 2)
                 onDone: shell.powerOpen = false
             }
         }
