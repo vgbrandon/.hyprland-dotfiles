@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell.Widgets
 import qs.components
 import qs.services
@@ -28,11 +29,17 @@ Item {
     property rect dragRect: Qt.rect(0, 0, 0, 0)
     property point dragCursor: Qt.point(-1, -1)
     property bool showToolbar: true
+    // El monitor con la barra: su lado no cuenta como marco.
+    property bool hasBar: false
+    readonly property real holeL: hasBar && Settings.shownSide === "left" ? Settings.barHeight : Settings.frame
+    readonly property real holeT: hasBar && Settings.shownSide === "top" ? Settings.barHeight : Settings.frame
+    readonly property real holeR: hasBar && Settings.shownSide === "right" ? Settings.barHeight : Settings.frame
+    readonly property real holeB: hasBar && Settings.shownSide === "bottom" ? Settings.barHeight : Settings.frame
 
     readonly property var modes: [
-        { id: "region", label: "Región", glyph: "" },
-        { id: "window", label: "Ventana", glyph: "" },
-        { id: "screen", label: "Pantalla", glyph: "" }
+        { id: "region", key: "r", label: "Región", glyph: "" },
+        { id: "window", key: "v", label: "Ventana", glyph: "" },
+        { id: "screen", key: "p", label: "Pantalla", glyph: "" }
     ]
     readonly property color dim: Qt.rgba(0, 0, 0, 0.45)
     required property string mode
@@ -81,11 +88,13 @@ Item {
     Keys.onEscapePressed: closeRequested()
     Keys.onTabPressed: setMode(modes[(modes.findIndex(m => m.id === mode) + 1) % modes.length].id)
     Keys.onPressed: event => {
-        if (recording && event.key === Qt.Key_A)
-            return audioToggled();
-        const i = parseInt(event.text) - 1;
-        if (i >= 0 && i < modes.length)
-            setMode(modes[i].id);
+        // La inicial de cada opción es su atajo (por letra, no por tecla física).
+        const key = event.text.toLowerCase();
+        const picked = modes.find(m => m.key === key);
+        if (picked)
+            setMode(picked.id);
+        else if (recording && key === "a")
+            audioToggled();
         else if (mode === "screen" && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter))
             finish(Qt.rect(0, 0, width, height));
     }
@@ -96,11 +105,37 @@ Item {
         cache: false
     }
 
-    // Cuatro paneles oscuros alrededor de la selección, que queda a brillo normal.
-    Rectangle { x: 0; y: 0; width: root.width; height: root.selection.y; color: root.dim }
-    Rectangle { x: 0; y: root.selection.y + root.selection.height; width: root.width; height: root.height - y; color: root.dim }
-    Rectangle { x: 0; y: root.selection.y; width: root.selection.x; height: root.selection.height; color: root.dim }
-    Rectangle { x: root.selection.x + root.selection.width; y: root.selection.y; width: root.width - x; height: root.selection.height; color: root.dim }
+    // Cuatro paneles oscuros alrededor de la selección, que queda a brillo normal. Solo dentro del hueco:
+    // el marco y la barra no se atenúan para que el panel de modos se funda con ellos.
+    Item {
+        id: holeMask
+
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+
+        Rectangle {
+            x: root.holeL
+            y: root.holeT
+            width: root.width - root.holeL - root.holeR
+            height: root.height - root.holeT - root.holeB
+            radius: HyprGaps.rounding + HyprGaps.top - Settings.frame
+        }
+    }
+
+    Item {
+        anchors.fill: parent
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: holeMask
+        }
+
+        Rectangle { x: 0; y: 0; width: root.width; height: root.selection.y; color: root.dim }
+        Rectangle { x: 0; y: root.selection.y + root.selection.height; width: root.width; height: root.height - y; color: root.dim }
+        Rectangle { x: 0; y: root.selection.y; width: root.selection.x; height: root.selection.height; color: root.dim }
+        Rectangle { x: root.selection.x + root.selection.width; y: root.selection.y; width: root.width - x; height: root.selection.height; color: root.dim }
+    }
 
     Rectangle {
         visible: root.selection.width > 0
@@ -168,22 +203,19 @@ Item {
         }
     }
 
-    Rectangle {
+    EdgePanel {
         id: toolbar
 
         // Un segmento más (Audio) cuando se graba.
         readonly property int count: root.modes.length + (root.recording ? 1 : 0)
 
+        // Pegado abajo, o arriba si la barra ocupa el borde de abajo.
+        side: root.hasBar && Settings.shownSide === "bottom" ? "top" : "bottom"
         visible: root.showToolbar && !root.dragActive
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 40
-        width: cells.width + 2
-        height: 44
-        radius: 8
-        color: "#1a1b26"
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+        contentWidth: cells.width
+        contentHeight: 36
+        x: Math.round((parent.width - width) / 2)
+        y: side === "top" ? 0 : parent.height - height
 
         // Absorbe el ratón para que no llegue a la selección de detrás.
         MouseArea {
@@ -195,9 +227,7 @@ Item {
         Row {
             id: cells
 
-            x: 1
-            y: 1
-            height: parent.height - 2
+            height: parent.height
 
             Repeater {
                 model: toolbar.count
@@ -214,7 +244,7 @@ Item {
                     width: group.width + 32
                     height: parent.height
 
-                    // Icono y texto al costado; la opción elegida lleva una línea justo bajo el grupo.
+                    // Icono y texto al costado; la opción elegida colorea su icono y la inicial es el atajo.
                     Row {
                         id: group
 
@@ -230,19 +260,13 @@ Item {
 
                         MonoText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: (item.audio ? "audio" : item.info.label).toLowerCase()
-                            color: item.current ? item.tint : hover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                            textFormat: Text.StyledText
+                            text: {
+                                const label = (item.audio ? "audio" : item.info.label).toLowerCase();
+                                return "<font color='#7aa2f7'>" + label.charAt(0) + "</font>" + label.slice(1);
+                            }
+                            color: item.current || hover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
                         }
-                    }
-
-                    Rectangle {
-                        visible: item.current
-                        anchors.horizontalCenter: group.horizontalCenter
-                        y: group.y + group.height + 4
-                        width: group.width
-                        height: 2
-                        radius: 1
-                        color: item.tint
                     }
 
                     HoverHandler {

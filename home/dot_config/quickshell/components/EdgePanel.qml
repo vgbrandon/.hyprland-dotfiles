@@ -2,7 +2,7 @@ import QtQuick
 import qs.components
 import qs.services
 
-// Panel de la pantalla de bloqueo, pegado al borde inferior o superior y fusionado con el marco.
+// Panel pegado al borde inferior o superior y fusionado con el marco.
 Rectangle {
     id: root
 
