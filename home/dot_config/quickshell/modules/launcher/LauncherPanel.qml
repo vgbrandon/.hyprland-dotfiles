@@ -10,6 +10,7 @@ Rectangle {
     signal closeRequested
     signal wallpaperRequested
     signal screenshotRequested
+    signal settingsRequested
 
     // query es la base de la búsqueda; typed, lo que hay en el campo (que Tab puede completar sin cambiar la base).
     property string query: ""
@@ -40,6 +41,16 @@ Rectangle {
             glyph: "\uf030",
             action: true,
             execute: () => root.screenshotRequested()
+        },
+        {
+            id: "action:settings",
+            name: "Ajustes",
+            genericName: "Settings",
+            keywords: ["ajustes", "configuración", "configuracion", "settings", "preferencias", "barra"],
+            icon: "",
+            glyph: "\uf013",
+            action: true,
+            execute: () => root.settingsRequested()
         }
     ]
     readonly property var apps: DesktopEntries.applications.values.filter(e => !e.noDisplay).concat(actions)

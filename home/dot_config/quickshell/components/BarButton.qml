@@ -11,6 +11,8 @@ Item {
     property bool active: false
     property color textColor: Qt.rgba(1, 1, 1, 0.55)
     property bool pulse: false
+    // Oculto no ocupa sitio en la barra.
+    property bool shown: true
 
     signal clicked
 
@@ -21,7 +23,8 @@ Item {
     // En texto, tightBoundingRect.width sobrestima el borde derecho; el margen izquierdo (x) se repite a la derecha.
     readonly property real inkWidth: icon ? metrics.tightBoundingRect.width : metrics.advanceWidth - metrics.tightBoundingRect.x * 2
 
-    implicitWidth: icon ? implicitHeight : Math.max(implicitHeight, Math.round(inkWidth + padding * 2))
+    visible: shown
+    implicitWidth: !shown ? 0 : icon ? implicitHeight : Math.max(implicitHeight, Math.round(inkWidth + padding * 2))
 
     TextMetrics {
         id: metrics

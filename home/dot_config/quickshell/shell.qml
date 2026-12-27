@@ -24,6 +24,7 @@ import qs.modules.screenshot
 import qs.modules.updates
 import qs.modules.polkit
 import qs.modules.power
+import qs.modules.settings
 import qs.modules.wallpaper
 import qs.services
 
@@ -213,6 +214,18 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "settings"
+
+        function toggle(): void {
+            settingsWindow.visible = !settingsWindow.visible;
+        }
+    }
+
+    SettingsWindow {
+        id: settingsWindow
+    }
+
+    IpcHandler {
         target: "launcher"
 
         function toggle(): void {
@@ -270,14 +283,14 @@ ShellRoot {
                 left: HyprGaps.left
                 right: HyprGaps.right
             }
-            implicitHeight: 34
+            implicitHeight: Settings.barHeight
             color: "transparent"
 
             Rectangle {
                 id: bar
 
                 // Alto de cada celda: el de la barra menos su borde.
-                readonly property int cell: 32
+                readonly property int cell: Settings.barHeight - 2
                 readonly property int padding: -2
                 readonly property int innerRadius: 0
 
@@ -334,7 +347,7 @@ ShellRoot {
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
                     active: clockPopup.visible
-                    text: Qt.formatTime(clock.date, "HH:mm")
+                    text: Qt.formatTime(clock.date, Settings.use24h ? "HH:mm" : "h:mm AP")
                     onClicked: {
                         if (clockPopup.visible) {
                             clockPopup.visible = false;
@@ -353,8 +366,9 @@ ShellRoot {
                 BarButton {
                     id: bitwardenButton
 
+                    shown: Settings.shows("bitwarden")
                     anchors.right: nightButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -386,8 +400,9 @@ ShellRoot {
                 BarButton {
                     id: nightButton
 
+                    shown: Settings.shows("night")
                     anchors.right: bellButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -422,8 +437,9 @@ ShellRoot {
                 BarButton {
                     id: bellButton
 
+                    shown: Settings.shows("bell")
                     anchors.right: updatesButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -461,8 +477,9 @@ ShellRoot {
                 BarButton {
                     id: updatesButton
 
+                    shown: Settings.shows("updates")
                     anchors.right: colorButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -491,8 +508,9 @@ ShellRoot {
                 BarButton {
                     id: colorButton
 
+                    shown: Settings.shows("color")
                     anchors.right: captureButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -513,8 +531,9 @@ ShellRoot {
                 BarButton {
                     id: captureButton
 
+                    shown: Settings.shows("capture")
                     anchors.right: recordButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -536,6 +555,7 @@ ShellRoot {
                 BarButton {
                     id: recordButton
 
+                    shown: Settings.shows("record")
                     function clock(total) {
                         const m = Math.floor(total / 60);
                         const s = total % 60;
@@ -543,7 +563,7 @@ ShellRoot {
                     }
 
                     anchors.right: wallpaperButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -571,8 +591,9 @@ ShellRoot {
                 BarButton {
                     id: wifiButton
 
+                    shown: Settings.shows("wifi")
                     anchors.right: bluetoothButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -605,8 +626,9 @@ ShellRoot {
                 BarButton {
                     id: bluetoothButton
 
+                    shown: Settings.shows("bluetooth")
                     anchors.right: audioButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -639,8 +661,9 @@ ShellRoot {
                 BarButton {
                     id: audioButton
 
+                    shown: Settings.shows("audio")
                     anchors.right: dateButton.left
-                    anchors.rightMargin: 14
+                    anchors.rightMargin: shown ? 14 : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -682,8 +705,9 @@ ShellRoot {
                 BarButton {
                     id: displaysButton
 
+                    shown: Settings.shows("displays")
                     anchors.right: notesButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -707,8 +731,9 @@ ShellRoot {
                 BarButton {
                     id: notesButton
 
+                    shown: Settings.shows("notes")
                     anchors.right: keyboardButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -732,8 +757,9 @@ ShellRoot {
                 BarButton {
                     id: keyboardButton
 
+                    shown: Settings.shows("keyboard")
                     anchors.right: wifiButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -762,8 +788,9 @@ ShellRoot {
                 BarButton {
                     id: wallpaperButton
 
+                    shown: Settings.shows("wallpaper")
                     anchors.right: displaysButton.left
-                    anchors.rightMargin: bar.padding
+                    anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
                     radius: bar.innerRadius
@@ -808,11 +835,34 @@ ShellRoot {
                 }
 
                 BarButton {
+                    id: settingsButton
+
+                    anchors.right: powerButton.left
+                    anchors.rightMargin: bar.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.cell
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: settingsWindow.visible
+                    text: "\uf013"
+                    onClicked: {
+                        calendar.visible = false;
+                        nightPopup.visible = false;
+                        bitwardenPopup.visible = false;
+                        clockPopup.visible = false;
+                        shell.launcherOpen = false;
+                        shell.wallpaperOpen = false;
+                        settingsWindow.visible = !settingsWindow.visible;
+                    }
+                }
+
+                BarButton {
                     id: dateButton
 
                     textColor: "#7aa2f7"
 
-                    anchors.right: powerButton.left
+                    anchors.right: settingsButton.left
                     anchors.rightMargin: bar.padding
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
@@ -1031,6 +1081,10 @@ ShellRoot {
             onWallpaperRequested: shell.wallpaperOpen = true
             // Sin la espera, el lanzador aún sale en la captura.
             onScreenshotRequested: shotLater.start()
+            onSettingsRequested: {
+                shell.launcherOpen = false;
+                settingsWindow.visible = true;
+            }
         }
     }
 

@@ -37,3 +37,12 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+hl.window_rule({
+    name  = "quickshell-ajustes",
+    match = { class = "^org\\.quickshell$", title = "^ajustes$" },
+
+    float  = true,
+    size   = "760 520",
+    center = true,
+})

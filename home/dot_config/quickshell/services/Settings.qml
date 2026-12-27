@@ -1,0 +1,105 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Ajustes del usuario en ~/.local/state/quickshell/settings.json (fuera de chezmoi: los escribe la ventana de ajustes).
+Singleton {
+    id: root
+
+    readonly property string dir: Quickshell.env("HOME") + "/.local/state/quickshell"
+
+    property int barHeight: 34
+    // Botones de la barra ocultos, por id.
+    property var hidden: []
+    property bool use24h: true
+    property var zones: ["mexico", "argentina", "india"]
+
+    readonly property var buttons: [
+        { id: "wallpaper", glyph: "󰸉", name: "fondos" },
+        { id: "displays", glyph: "󰍹", name: "pantallas" },
+        { id: "notes", glyph: "󰎞", name: "notas" },
+        { id: "keyboard", glyph: "󰌌", name: "teclado" },
+        { id: "wifi", glyph: "󰖩", name: "wifi" },
+        { id: "bluetooth", glyph: "󰂯", name: "bluetooth" },
+        { id: "audio", glyph: "󰕾", name: "volumen" },
+        { id: "record", glyph: "󰑊", name: "grabar" },
+        { id: "capture", glyph: "󰄀", name: "captura" },
+        { id: "color", glyph: "󰈊", name: "selector de color" },
+        { id: "updates", glyph: "󰚰", name: "actualizaciones" },
+        { id: "bell", glyph: "󰂚", name: "notificaciones" },
+        { id: "night", glyph: "󰖔", name: "luz nocturna" },
+        { id: "bitwarden", glyph: "󰌋", name: "bitwarden" }
+    ]
+
+    readonly property var cities: [
+        { id: "lima", name: "lima", tz: "America/Lima" },
+        { id: "bogota", name: "bogotá", tz: "America/Bogota" },
+        { id: "mexico", name: "méxico", tz: "America/Mexico_City" },
+        { id: "argentina", name: "argentina", tz: "America/Argentina/Buenos_Aires" },
+        { id: "saopaulo", name: "são paulo", tz: "America/Sao_Paulo" },
+        { id: "newyork", name: "nueva york", tz: "America/New_York" },
+        { id: "losangeles", name: "los ángeles", tz: "America/Los_Angeles" },
+        { id: "madrid", name: "madrid", tz: "Europe/Madrid" },
+        { id: "london", name: "londres", tz: "Europe/London" },
+        { id: "berlin", name: "berlín", tz: "Europe/Berlin" },
+        { id: "india", name: "india", tz: "Asia/Kolkata" },
+        { id: "tokyo", name: "tokio", tz: "Asia/Tokyo" },
+        { id: "sydney", name: "sídney", tz: "Australia/Sydney" }
+    ]
+
+    function shows(id) {
+        return !hidden.includes(id);
+    }
+
+    function setShown(id, on) {
+        hidden = on ? hidden.filter(h => h !== id) : hidden.concat([id]);
+        save();
+    }
+
+    function setBarHeight(value) {
+        barHeight = Math.max(26, Math.min(48, value));
+        save();
+    }
+
+    function setUse24h(on) {
+        use24h = on;
+        save();
+    }
+
+    function setZone(id, on) {
+        zones = on ? zones.concat([id]) : zones.filter(z => z !== id);
+        save();
+    }
+
+    function save() {
+        file.setText(JSON.stringify({ barHeight, hidden, use24h, zones }, null, 2));
+    }
+
+    Process {
+        running: true
+        command: ["mkdir", "-p", root.dir]
+    }
+
+    FileView {
+        id: file
+
+        path: root.dir + "/settings.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const data = JSON.parse(text());
+                if (typeof data.barHeight === "number")
+                    root.barHeight = data.barHeight;
+                if (Array.isArray(data.hidden))
+                    root.hidden = data.hidden;
+                if (typeof data.use24h === "boolean")
+                    root.use24h = data.use24h;
+                if (Array.isArray(data.zones))
+                    root.zones = data.zones;
+            } catch (e) {}
+        }
+    }
+}
