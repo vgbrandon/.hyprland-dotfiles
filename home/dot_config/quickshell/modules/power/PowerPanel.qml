@@ -17,6 +17,7 @@ Rectangle {
     // Las acciones destructivas piden una segunda pulsación para confirmar.
     property string armed: ""
     readonly property var actions: [
+        { id: "lock", key: "b", label: "Bloquear", short: "Bloquea la sesión", glyph: "\udb80\udf41", confirm: false, command: ["qs", "ipc", "call", "lock", "lock"] },
         { id: "suspend", key: "s", label: "Suspender", short: "Pausa el equipo", glyph: "\uf186", confirm: false, command: ["systemctl", "suspend"] },
         { id: "logout", key: "c", label: "Cerrar sesión", short: "Cierra Hyprland", glyph: "\uf08b", confirm: true, command: ["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"] },
         { id: "reboot", key: "r", label: "Reiniciar", short: "Vuelve a encender", glyph: "\uf021", confirm: true, command: ["systemctl", "reboot"] },
