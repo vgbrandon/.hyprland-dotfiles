@@ -1147,6 +1147,8 @@ ShellRoot {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
+        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
+        WlrLayershell.namespace: "quickshell-edge"
         WlrLayershell.keyboardFocus: shell.launcherOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         anchors {
@@ -1320,6 +1322,8 @@ ShellRoot {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
+        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
+        WlrLayershell.namespace: "quickshell-edge"
         WlrLayershell.keyboardFocus: shell.powerOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         anchors {
