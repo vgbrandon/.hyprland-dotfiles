@@ -1614,51 +1614,71 @@ ShellRoot {
         id: notificationWindow
 
         screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-        visible: notifications.trackedNotifications.values.length > 0 && !shell.centerOpen
+        // Sigue visible mientras se repliega hacia el borde.
+        visible: slide < 1
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
+        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
+        WlrLayershell.namespace: "quickshell-edge"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-        implicitWidth: 380
-        implicitHeight: notificationList.contentHeight
+        // Pantalla completa, pero solo la pila recibe clics.
+        mask: Region { item: notificationStack }
 
         anchors {
             top: true
+            bottom: true
+            left: true
             right: true
         }
-        // Donde empiezan las ventanas, con la barra incluida si está arriba.
-        margins {
-            top: Settings.inset("top")
-            right: Settings.inset("right")
+
+        readonly property bool has: notifications.trackedNotifications.values.length > 0 && !shell.centerOpen
+        readonly property bool fromTop: Settings.notificationsFrom === "top"
+        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === Settings.notificationsFrom
+        // Borde de cada costado del hueco: el aro, o la barra si está ahí.
+        readonly property real leftEdge: screen.name === Monitors.main && Settings.shownSide === "left" ? Settings.barHeight : Settings.frame
+        readonly property real rightEdge: screen.name === Monitors.main && Settings.shownSide === "right" ? Settings.barHeight : Settings.frame
+        readonly property string align: Settings.notificationsAlign
+        // Aro del costado al que se pega: cero si ahí está la barra.
+        readonly property real startRing: screen.name === Monitors.main && Settings.shownSide === "left" ? 0 : Settings.frame
+        readonly property real endRing: screen.name === Monitors.main && Settings.shownSide === "right" ? 0 : Settings.frame
+        // 1 fuera de pantalla, 0 en su sitio.
+        property real slide: 1
+
+        onHasChanged: {
+            notificationSlide.stop();
+            notificationSlide.to = has ? 0 : 1;
+            notificationSlide.duration = has ? 200 : 160;
+            notificationSlide.easing.type = has ? Easing.OutCubic : Easing.InCubic;
+            notificationSlide.start();
         }
 
-        ListView {
-            id: notificationList
+        NumberAnimation { id: notificationSlide; target: notificationWindow; property: "slide" }
 
+        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
+        Item {
             anchors.fill: parent
-            interactive: false
-            spacing: 8
-            model: notifications.trackedNotifications
+            anchors.topMargin: notificationWindow.onBar && notificationWindow.fromTop ? Settings.barHeight : 0
+            anchors.bottomMargin: notificationWindow.onBar && !notificationWindow.fromTop ? Settings.barHeight : 0
+            clip: true
 
-            delegate: NotificationCard {
-                required property var modelData
+            NotificationStack {
+                id: notificationStack
 
-                width: notificationList.width
-                notification: modelData
-            }
-
-            add: Transition {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 }
-                NumberAnimation { property: "x"; from: 40; duration: 200; easing.type: Easing.OutCubic }
-            }
-            remove: Transition {
-                ParallelAnimation {
-                    NumberAnimation { property: "x"; to: 420; duration: 200; easing.type: Easing.InCubic }
-                    NumberAnimation { property: "opacity"; to: 0; duration: 200 }
+                model: notifications.trackedNotifications
+                from: Settings.notificationsFrom
+                onBar: notificationWindow.onBar
+                flushStart: notificationWindow.align === "left"
+                flushEnd: notificationWindow.align === "right"
+                sideRing: flushStart ? notificationWindow.startRing : notificationWindow.endRing
+                x: {
+                    // Contra el marco: el panel incluye su aro.
+                    const left = notificationWindow.leftEdge - notificationWindow.startRing;
+                    const right = parent.width - notificationWindow.rightEdge + notificationWindow.endRing - width;
+                    return flushStart ? left : flushEnd ? right
+                        : Math.round((notificationWindow.leftEdge + parent.width - notificationWindow.rightEdge - width) / 2);
                 }
-            }
-            displaced: Transition {
-                NumberAnimation { properties: "y"; duration: 180; easing.type: Easing.OutCubic }
+                y: notificationWindow.fromTop ? -notificationWindow.slide * height : parent.height - height + notificationWindow.slide * height
             }
         }
     }

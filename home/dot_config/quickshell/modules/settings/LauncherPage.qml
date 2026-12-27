@@ -40,4 +40,39 @@ Column {
             onPicked: value => Settings.setPowerFrom(value)
         }
     }
+
+    Sep {}
+
+    SettingRow {
+        glyph: "\uf0f3"
+        label: "las notificaciones salen desde"
+        hint: "siempre por un borde horizontal"
+
+        Choices {
+            current: Settings.notificationsFrom
+            options: [
+                { value: "top", name: "arriba" },
+                { value: "bottom", name: "abajo" }
+            ]
+            onPicked: value => Settings.setNotificationsFrom(value)
+        }
+    }
+
+    Sep {}
+
+    SettingRow {
+        glyph: "\uf0f3"
+        label: "posición de las notificaciones"
+        hint: "dónde se pegan a lo largo de ese borde"
+
+        Choices {
+            current: Settings.notificationsAlign
+            options: [
+                { value: "left", name: "izquierda" },
+                { value: "center", name: "centro" },
+                { value: "right", name: "derecha" }
+            ]
+            onPicked: value => Settings.setNotificationsAlign(value)
+        }
+    }
 }

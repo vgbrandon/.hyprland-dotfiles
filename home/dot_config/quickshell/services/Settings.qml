@@ -24,6 +24,8 @@ Singleton {
     property string launcherFrom: "auto"
     // Borde por el que sale el menú de energía: auto es el contrario a la barra.
     property string powerFrom: "auto"
+    property string notificationsFrom: "top"
+    property string notificationsAlign: "right"
     readonly property bool vertical: shownSide === "left" || shownSide === "right"
     // En vertical la barra se dibuja girada 90°; los iconos se contragiran para seguir derechos.
     readonly property real iconRotation: vertical ? -90 : 0
@@ -88,6 +90,16 @@ Singleton {
         return { top: "bottom", bottom: "top", left: "right", right: "left" }[side];
     }
 
+    function setNotificationsFrom(from) {
+        notificationsFrom = from;
+        save();
+    }
+
+    function setNotificationsAlign(align) {
+        notificationsAlign = align;
+        save();
+    }
+
     function setPowerFrom(from) {
         powerFrom = from;
         save();
@@ -114,7 +126,7 @@ Singleton {
     }
 
     function save() {
-        file.setText(JSON.stringify({ barHeight, barSide, launcherFrom, powerFrom, hidden, use24h, zones }, null, 2));
+        file.setText(JSON.stringify({ barHeight, barSide, launcherFrom, powerFrom, notificationsFrom, notificationsAlign, hidden, use24h, zones }, null, 2));
     }
 
     Process {
@@ -143,6 +155,10 @@ Singleton {
                     root.launcherFrom = data.launcherFrom;
                 if (["auto", "top", "bottom", "left", "right"].includes(data.powerFrom))
                     root.powerFrom = data.powerFrom;
+                if (["top", "bottom"].includes(data.notificationsFrom))
+                    root.notificationsFrom = data.notificationsFrom;
+                if (["left", "center", "right"].includes(data.notificationsAlign))
+                    root.notificationsAlign = data.notificationsAlign;
                 if (Array.isArray(data.hidden))
                     root.hidden = data.hidden;
                 if (typeof data.use24h === "boolean")
