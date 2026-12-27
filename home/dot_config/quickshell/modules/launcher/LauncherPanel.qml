@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
-import QtQuick.Shapes
 import qs.components
 import qs.services
 
@@ -17,8 +16,7 @@ Rectangle {
     // Pegado al borde de la pantalla, fusionado con el marco: por arriba si es true, por abajo si no.
     property bool fromTop: false
     readonly property real fillet: 10
-    // Grosor del borde del que cuelga (marco o barra); si es la barra, el lanzador empieza justo donde ella acaba.
-    property real ring: Settings.frame
+    // Si cuelga de la barra, empieza justo donde ella acaba.
     property bool onBar: false
 
     // query es la base de la búsqueda; typed, lo que hay en el campo (que Tab puede completar sin cambiar la base).
@@ -146,24 +144,10 @@ Rectangle {
     bottomRightRadius: fromTop ? fillet : 0
     color: "#1a1b26"
 
-    // Curvas cóncavas donde el lanzador se une al aro del marco.
-    Shape {
-        preferredRendererType: Shape.CurveRenderer
-
-        ShapePath {
-            fillColor: "#1a1b26"
-            strokeWidth: -1
-
-            PathSvg {
-                path: {
-                    const r = root.fillet, w = root.width;
-                    const b = root.onBar ? (root.fromTop ? 0 : root.height) : (root.fromTop ? root.ring : root.height - root.ring);
-                    const d = root.fromTop ? 1 : -1;
-                    return `M0,${b} L${-r},${b} A${r},${r} 0 0 ${root.fromTop ? 1 : 0} 0,${b + d * r} Z `
-                        + `M${w},${b} L${w + r},${b} A${r},${r} 0 0 ${root.fromTop ? 0 : 1} ${w},${b + d * r} Z`;
-                }
-            }
-        }
+    EdgeFillets {
+        side: root.fromTop ? "top" : "bottom"
+        ring: root.onBar ? 0 : Settings.frame
+        radius: root.fillet
     }
 
     MonoText {
