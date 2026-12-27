@@ -41,7 +41,10 @@ Rectangle {
             run(action);
     }
 
-    implicitWidth: 88
+    // En los bordes de arriba y abajo la lista se tiende en fila.
+    readonly property bool horizontal: from === "top" || from === "bottom"
+
+    implicitWidth: list.width + 2
     implicitHeight: list.height + 2
     color: "#1a1b26"
     topLeftRadius: from === "top" || from === "left" ? 0 : fillet
@@ -62,12 +65,12 @@ Rectangle {
         onTriggered: root.armed = ""
     }
 
-    Column {
+    Grid {
         id: list
 
         x: 1
         y: 1
-        width: parent.width - 2
+        columns: root.horizontal ? root.actions.length : 1
 
         Repeater {
             model: root.actions
@@ -79,8 +82,8 @@ Rectangle {
                 readonly property bool isArmed: root.armed === modelData.id
                 readonly property bool lit: isArmed || hover.hovered
 
-                width: list.width
-                height: 104
+                width: root.horizontal ? 96 : 86
+                height: root.horizontal ? 90 : 104
 
                 Rectangle {
                     anchors.fill: parent
@@ -92,7 +95,7 @@ Rectangle {
 
                 MonoText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 24
+                    y: root.horizontal ? 18 : 24
                     text: row.modelData.glyph
                     color: row.isArmed ? "#f7768e" : row.lit ? "#7aa2f7" : "#ffffff"
                     font.pixelSize: 24
@@ -100,7 +103,7 @@ Rectangle {
 
                 MonoText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 68
+                    y: root.horizontal ? 58 : 68
                     // La letra del atajo va resaltada dentro del nombre.
                     textFormat: Text.StyledText
                     text: row.isArmed ? "pulsa otra vez" : "<font color='#7aa2f7'>" + row.modelData.key + "</font>" + row.modelData.label.toLowerCase().slice(1)
