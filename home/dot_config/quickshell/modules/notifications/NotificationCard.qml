@@ -26,7 +26,7 @@ Rectangle {
     }
     implicitHeight: 66
     radius: 8
-    color: hover.hovered ? "#1e1f2c" : "#1a1b26"
+    color: hover.hovered ? "#2a2b3a" : "#212230"
     border.width: 1
     border.color: root.critical ? Qt.rgba(0.97, 0.46, 0.56, 0.7) : Qt.rgba(1, 1, 1, 0.14)
 
