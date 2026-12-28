@@ -23,6 +23,7 @@ import qs.modules.bitwarden
 import qs.modules.notifications
 import qs.modules.picker
 import qs.modules.screenshot
+import qs.modules.stats
 import qs.modules.updates
 import qs.modules.polkit
 import qs.modules.power
@@ -487,6 +488,7 @@ ShellRoot {
                             calendar.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
+                            statsPopup.visible = false;
                             keyboardPopup.visible = false;
                             wifiPopup.visible = false;
                             bluetoothPopup.visible = false;
@@ -525,6 +527,7 @@ ShellRoot {
                             bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
+                            statsPopup.visible = false;
                             keyboardPopup.visible = false;
                             wifiPopup.visible = false;
                             bluetoothPopup.visible = false;
@@ -542,7 +545,7 @@ ShellRoot {
                     id: bellButton
 
                     shown: Settings.shows("bell")
-                    anchors.right: updatesButton.left
+                    anchors.right: statsButton.left
                     anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
@@ -558,6 +561,7 @@ ShellRoot {
                         bitwardenPopup.visible = false;
                         clockPopup.visible = false;
                         updatesPopup.visible = false;
+                        statsPopup.visible = false;
                         shell.powerOpen = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = false;
@@ -579,6 +583,41 @@ ShellRoot {
                 }
 
                 BarButton {
+                    id: statsButton
+
+                    shown: Settings.shows("stats")
+                    anchors.right: updatesButton.left
+                    anchors.rightMargin: shown ? bar.padding : 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.cell
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: statsPopup.visible
+                    text: "󰍛"
+                    onClicked: {
+                        if (statsPopup.visible) {
+                            statsPopup.visible = false;
+                        } else {
+                            calendar.visible = false;
+                            nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
+                            clockPopup.visible = false;
+                            updatesPopup.visible = false;
+                            keyboardPopup.visible = false;
+                            wifiPopup.visible = false;
+                            bluetoothPopup.visible = false;
+                            audioPopup.visible = false;
+                            shell.powerOpen = false;
+                            shell.centerOpen = false;
+                            shell.launcherOpen = false;
+                            shell.wallpaperOpen = false;
+                            statsPopup.visible = true;
+                        }
+                    }
+                }
+
+                BarButton {
                     id: updatesButton
 
                     shown: Settings.shows("updates")
@@ -596,6 +635,7 @@ ShellRoot {
                     onClicked: {
                         if (updatesPopup.visible) {
                             updatesPopup.visible = false;
+                            statsPopup.visible = false;
                         } else {
                             calendar.visible = false;
                             nightPopup.visible = false;
@@ -715,6 +755,7 @@ ShellRoot {
                             bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
+                            statsPopup.visible = false;
                             keyboardPopup.visible = false;
                             audioPopup.visible = false;
                             bluetoothPopup.visible = false;
@@ -750,6 +791,7 @@ ShellRoot {
                             bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
+                            statsPopup.visible = false;
                             keyboardPopup.visible = false;
                             wifiPopup.visible = false;
                             audioPopup.visible = false;
@@ -785,6 +827,7 @@ ShellRoot {
                             bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
+                            statsPopup.visible = false;
                             keyboardPopup.visible = false;
                             shell.powerOpen = false;
                             shell.centerOpen = false;
@@ -880,6 +923,7 @@ ShellRoot {
                             bitwardenPopup.visible = false;
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
+                            statsPopup.visible = false;
                             shell.powerOpen = false;
                             shell.centerOpen = false;
                             shell.launcherOpen = false;
@@ -998,6 +1042,24 @@ ShellRoot {
                 }
 
                 }
+                }
+            }
+
+            BarPopup {
+                id: statsPopup
+
+                screen: modelData
+                target: statsButton
+                bar: bar
+                contentWidth: statsPanel.implicitWidth
+                contentHeight: statsPanel.implicitHeight
+
+                // Una ventana por pantalla: se cuentan los paneles abiertos.
+                onVisibleChanged: Stats.viewers += visible ? 1 : -1
+
+                StatsPanel {
+                    id: statsPanel
+                    anchors.fill: parent
                 }
             }
 
