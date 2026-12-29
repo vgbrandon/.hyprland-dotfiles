@@ -317,7 +317,7 @@ ShellRoot {
                     implicitWidth: 1
                     implicitHeight: 1
                     color: "transparent"
-                    exclusiveZone: Settings.shownSide === modelData && !Settings.barAway ? Settings.barHeight - Settings.frame : 0
+                    exclusiveZone: Settings.ready && Settings.shownSide === modelData && !Settings.barAway ? Settings.barHeight - Settings.frame : 0
                     WlrLayershell.layer: WlrLayer.Bottom
                     mask: Region {}
                 }

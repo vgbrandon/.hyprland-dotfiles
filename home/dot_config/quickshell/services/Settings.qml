@@ -150,6 +150,8 @@ Singleton {
         path: root.dir + "/settings.json"
         watchChanges: true
         onFileChanged: reload()
+        // Primer arranque, sin archivo: valen los valores por defecto.
+        onLoadFailed: root.ready = true
         onLoaded: {
             try {
                 const data = JSON.parse(text());
