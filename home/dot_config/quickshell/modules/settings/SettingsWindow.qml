@@ -13,6 +13,9 @@ FloatingWindow {
         { id: "clock", glyph: "󰥔", name: "reloj" }
     ]
 
+    // Una FloatingWindow nace visible: sin esto los ajustes se abren en cada arranque.
+    visible: false
+
     // Si Hyprland la cierra (cerrar ventana), visible seguiría en true y el siguiente toggle no la abriría.
     onClosed: visible = false
 
