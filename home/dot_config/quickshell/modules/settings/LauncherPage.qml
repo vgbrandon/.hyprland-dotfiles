@@ -42,6 +42,43 @@ Column {
     Sep {}
 
     SettingRow {
+        glyph: "\udb81\udf5a"
+        label: "el visualizador de audio sale desde"
+        hint: "automático: abajo, o arriba si la barra está abajo"
+
+        Choices {
+            current: Settings.visualizerFrom
+            options: [
+                { value: "auto", name: "automático" },
+                { value: "top", name: "arriba" },
+                { value: "bottom", name: "abajo" },
+                { value: "off", name: "apagado" }
+            ]
+            onPicked: value => Settings.setVisualizerFrom(value)
+        }
+    }
+
+    Sep {}
+
+    SettingRow {
+        glyph: "\udb81\udf5a"
+        label: "diseño del visualizador"
+        hint: "cómo se dibuja el espectro en el borde"
+
+        Choices {
+            current: Settings.visualizerStyle
+            options: [
+                { value: "wave", name: "onda" },
+                { value: "peaks", name: "picos" },
+                { value: "steps", name: "escalones" }
+            ]
+            onPicked: value => Settings.setVisualizerStyle(value)
+        }
+    }
+
+    Sep {}
+
+    SettingRow {
         glyph: "󰐥"
         label: "el menú de energía sale desde"
         hint: "automático: el lado contrario a la barra"
