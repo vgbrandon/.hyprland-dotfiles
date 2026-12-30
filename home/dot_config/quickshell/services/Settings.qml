@@ -49,6 +49,7 @@ Singleton {
         { id: "record", glyph: "󰑊", name: "grabar" },
         { id: "capture", glyph: "󰄀", name: "captura" },
         { id: "color", glyph: "󰈊", name: "selector de color" },
+        { id: "media", glyph: "\udb81\udf5a", name: "reproductor" },
         { id: "stats", glyph: "\udb80\udf5b", name: "sistema" },
         { id: "updates", glyph: "󰚰", name: "actualizaciones" },
         { id: "bell", glyph: "󰂚", name: "notificaciones" },

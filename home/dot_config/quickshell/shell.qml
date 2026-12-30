@@ -23,6 +23,7 @@ import qs.modules.bitwarden
 import qs.modules.notifications
 import qs.modules.picker
 import qs.modules.screenshot
+import qs.modules.media
 import qs.modules.stats
 import qs.modules.updates
 import qs.modules.polkit
@@ -489,6 +490,7 @@ ShellRoot {
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             statsPopup.visible = false;
+                            mediaPopup.visible = false;
                             keyboardPopup.visible = false;
                             wifiPopup.visible = false;
                             bluetoothPopup.visible = false;
@@ -528,6 +530,7 @@ ShellRoot {
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             statsPopup.visible = false;
+                            mediaPopup.visible = false;
                             keyboardPopup.visible = false;
                             wifiPopup.visible = false;
                             bluetoothPopup.visible = false;
@@ -545,7 +548,7 @@ ShellRoot {
                     id: bellButton
 
                     shown: Settings.shows("bell")
-                    anchors.right: statsButton.left
+                    anchors.right: mediaButton.left
                     anchors.rightMargin: shown ? bar.padding : 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitHeight: bar.cell
@@ -562,6 +565,7 @@ ShellRoot {
                         clockPopup.visible = false;
                         updatesPopup.visible = false;
                         statsPopup.visible = false;
+                        mediaPopup.visible = false;
                         shell.powerOpen = false;
                         shell.launcherOpen = false;
                         shell.wallpaperOpen = false;
@@ -583,6 +587,43 @@ ShellRoot {
                 }
 
                 BarButton {
+                    id: mediaButton
+
+                    shown: Settings.shows("media")
+                    anchors.right: statsButton.left
+                    anchors.rightMargin: shown ? bar.padding : 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: bar.cell
+                    radius: bar.innerRadius
+                    fontSize: 14
+                    icon: true
+                    active: mediaPopup.visible
+                    textColor: Media.player ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                    text: Media.playing ? "\udb81\udc0a" : "\udb81\udf5a"
+                    onClicked: {
+                        if (mediaPopup.visible) {
+                            mediaPopup.visible = false;
+                        } else {
+                            calendar.visible = false;
+                            nightPopup.visible = false;
+                            bitwardenPopup.visible = false;
+                            clockPopup.visible = false;
+                            updatesPopup.visible = false;
+                            statsPopup.visible = false;
+                            keyboardPopup.visible = false;
+                            wifiPopup.visible = false;
+                            bluetoothPopup.visible = false;
+                            audioPopup.visible = false;
+                            shell.powerOpen = false;
+                            shell.centerOpen = false;
+                            shell.launcherOpen = false;
+                            shell.wallpaperOpen = false;
+                            mediaPopup.visible = true;
+                        }
+                    }
+                }
+
+                BarButton {
                     id: statsButton
 
                     shown: Settings.shows("stats")
@@ -598,6 +639,7 @@ ShellRoot {
                     onClicked: {
                         if (statsPopup.visible) {
                             statsPopup.visible = false;
+                            mediaPopup.visible = false;
                         } else {
                             calendar.visible = false;
                             nightPopup.visible = false;
@@ -636,6 +678,7 @@ ShellRoot {
                         if (updatesPopup.visible) {
                             updatesPopup.visible = false;
                             statsPopup.visible = false;
+                            mediaPopup.visible = false;
                         } else {
                             calendar.visible = false;
                             nightPopup.visible = false;
@@ -756,6 +799,7 @@ ShellRoot {
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             statsPopup.visible = false;
+                            mediaPopup.visible = false;
                             keyboardPopup.visible = false;
                             audioPopup.visible = false;
                             bluetoothPopup.visible = false;
@@ -792,6 +836,7 @@ ShellRoot {
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             statsPopup.visible = false;
+                            mediaPopup.visible = false;
                             keyboardPopup.visible = false;
                             wifiPopup.visible = false;
                             audioPopup.visible = false;
@@ -828,6 +873,7 @@ ShellRoot {
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             statsPopup.visible = false;
+                            mediaPopup.visible = false;
                             keyboardPopup.visible = false;
                             shell.powerOpen = false;
                             shell.centerOpen = false;
@@ -924,6 +970,7 @@ ShellRoot {
                             clockPopup.visible = false;
                             updatesPopup.visible = false;
                             statsPopup.visible = false;
+                            mediaPopup.visible = false;
                             shell.powerOpen = false;
                             shell.centerOpen = false;
                             shell.launcherOpen = false;
@@ -1042,6 +1089,23 @@ ShellRoot {
                 }
 
                 }
+                }
+            }
+
+            BarPopup {
+                id: mediaPopup
+
+                screen: modelData
+                target: mediaButton
+                bar: bar
+                contentWidth: mediaPanel.implicitWidth
+                contentHeight: mediaPanel.implicitHeight
+
+                onVisibleChanged: Media.viewers += visible ? 1 : -1
+
+                MediaPanel {
+                    id: mediaPanel
+                    anchors.fill: parent
                 }
             }
 
