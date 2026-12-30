@@ -65,6 +65,7 @@ packages:
       - pipewire-pulse
       - wireplumber
       - gst-plugin-pipewire
+      - cava
       - libpulse
       - bluez
       - bluez-utils

@@ -29,6 +29,7 @@ import qs.modules.updates
 import qs.modules.polkit
 import qs.modules.power
 import qs.modules.settings
+import qs.modules.visualizer
 import qs.modules.volume
 import qs.modules.wallpaper
 import qs.services
@@ -1527,6 +1528,69 @@ ShellRoot {
                         : Math.round((parent.height - height) / 2)
                     onDone: shell.powerOpen = false
                 }
+            }
+        }
+    }
+
+    // Visualizador de audio: asoma solo mientras suena algo y se repliega en el silencio.
+    PanelWindow {
+        id: visualizerWindow
+
+        screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+        visible: slide < 1
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
+        WlrLayershell.namespace: "quickshell-edge"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        // Solo informa: los clics pasan a lo que haya debajo.
+        mask: Region {}
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        // En automático, el borde inferior salvo que la barra esté abajo.
+        readonly property bool fromTop: Settings.visualizerFrom === "auto" ? Settings.shownSide === "bottom" : Settings.visualizerFrom === "top"
+        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === (fromTop ? "top" : "bottom")
+        readonly property bool shown: Cava.sound && Settings.visualizerFrom !== "off"
+        // Borde de cada costado del hueco: el aro, o la barra si está ahí.
+        readonly property bool barLeft: screen.name === Monitors.main && Settings.shownSide === "left"
+        readonly property bool barRight: screen.name === Monitors.main && Settings.shownSide === "right"
+        readonly property real leftEdge: barLeft ? Settings.barHeight : Settings.frame
+        readonly property real rightEdge: barRight ? Settings.barHeight : Settings.frame
+        // 1 fuera de pantalla, 0 en su sitio.
+        property real slide: 1
+
+        onShownChanged: {
+            visualizerSlide.stop();
+            visualizerSlide.to = shown ? 0 : 1;
+            visualizerSlide.duration = shown ? 200 : 160;
+            visualizerSlide.easing.type = shown ? Easing.OutCubic : Easing.InCubic;
+            visualizerSlide.start();
+        }
+
+        NumberAnimation { id: visualizerSlide; target: visualizerWindow; property: "slide" }
+
+        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
+        Item {
+            anchors.fill: parent
+            anchors.topMargin: visualizerWindow.onBar && visualizerWindow.fromTop ? Settings.barHeight : 0
+            anchors.bottomMargin: visualizerWindow.onBar && !visualizerWindow.fromTop ? Settings.barHeight : 0
+            clip: true
+
+            VisualizerPanel {
+                // De esquina a esquina de la pantalla, por encima del aro; solo la barra, si está en un costado, la limita.
+                startRing: visualizerWindow.barLeft ? 0 : Settings.frame
+                endRing: visualizerWindow.barRight ? 0 : Settings.frame
+                x: visualizerWindow.barLeft ? Settings.barHeight : 0
+                width: parent.width - (visualizerWindow.barLeft ? Settings.barHeight : 0) - (visualizerWindow.barRight ? Settings.barHeight : 0)
+                atTop: visualizerWindow.fromTop
+                y: visualizerWindow.fromTop ? -visualizerWindow.slide * height : parent.height - height + visualizerWindow.slide * height
             }
         }
     }
