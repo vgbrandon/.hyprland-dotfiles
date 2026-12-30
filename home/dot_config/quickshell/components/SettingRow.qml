@@ -9,8 +9,12 @@ Item {
     property string glyph
     default property alias control: right.data
 
+    // Si el control no cabe junto al texto, baja a su propia línea.
+    readonly property real textX: glyph !== "" ? 56 : 24
+    readonly property bool stacked: text.implicitWidth + right.implicitWidth + textX + 48 > width
+
     width: parent ? parent.width : 0
-    height: hint !== "" ? 52 : 40
+    height: stacked ? 8 + text.implicitHeight + 8 + right.implicitHeight + 12 : hint !== "" ? 52 : 40
 
     MonoText {
         visible: root.glyph !== ""
@@ -23,8 +27,10 @@ Item {
     }
 
     Column {
-        x: root.glyph !== "" ? 56 : 24
-        anchors.verticalCenter: parent.verticalCenter
+        id: text
+
+        x: root.textX
+        y: root.stacked ? 8 : Math.round((root.height - height) / 2)
         spacing: 2
 
         MonoText { text: root.label }
@@ -40,9 +46,8 @@ Item {
     Row {
         id: right
 
-        anchors.right: parent.right
-        anchors.rightMargin: 24
-        anchors.verticalCenter: parent.verticalCenter
+        x: root.stacked ? root.textX : root.width - 24 - implicitWidth
+        y: root.stacked ? 8 + text.implicitHeight + 8 : Math.round((root.height - height) / 2)
         spacing: 10
     }
 }
