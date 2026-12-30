@@ -24,6 +24,24 @@ Column {
     Sep {}
 
     SettingRow {
+        glyph: "\udb83\ude09"
+        label: "los fondos salen desde"
+        hint: "automático: abajo, o arriba si la barra está abajo"
+
+        Choices {
+            current: Settings.wallpaperFrom
+            options: [
+                { value: "auto", name: "automático" },
+                { value: "top", name: "arriba" },
+                { value: "bottom", name: "abajo" }
+            ]
+            onPicked: value => Settings.setWallpaperFrom(value)
+        }
+    }
+
+    Sep {}
+
+    SettingRow {
         glyph: "󰐥"
         label: "el menú de energía sale desde"
         hint: "automático: el lado contrario a la barra"

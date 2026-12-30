@@ -13,6 +13,8 @@ Shape {
     property bool flushStart: false
     property bool flushEnd: false
     property real sideRing: 0
+    // Aro del extremo final si difiere del inicial (p. ej. la barra de un lado y el marco del otro).
+    property real endSideRing: sideRing
     property color color: "#1a1b26"
 
     readonly property bool flip: side === "top" || side === "right"
@@ -34,10 +36,10 @@ Shape {
     }
 
     function fillPath() {
-        const r = radius, k = depth - ring, s = sideRing;
+        const r = radius, k = depth - ring, s = sideRing, e = endSideRing;
         const start = flushStart ? `M${pt(s, 0)} L${pt(s + r, 0)} ${arc(r, 1, s, -r)} Z`
             : `M${pt(0, k)} L${pt(-r, k)} ${arc(r, 0, 0, k - r)} Z`;
-        const end = flushEnd ? `M${pt(along - s, 0)} L${pt(along - s - r, 0)} ${arc(r, 0, along - s, -r)} Z`
+        const end = flushEnd ? `M${pt(along - e, 0)} L${pt(along - e - r, 0)} ${arc(r, 0, along - e, -r)} Z`
             : `M${pt(along, k)} L${pt(along + r, k)} ${arc(r, 1, along, k - r)} Z`;
         return start + " " + end;
     }

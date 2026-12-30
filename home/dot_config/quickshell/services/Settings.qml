@@ -24,6 +24,7 @@ Singleton {
     property bool barAway: false
     // Borde por el que sale el lanzador: auto es el opuesto a la barra si está abajo, y abajo en los demás casos.
     property string launcherFrom: "auto"
+    property string wallpaperFrom: "auto"
     // Borde por el que sale el menú de energía: auto es el contrario a la barra.
     property string powerFrom: "auto"
     // Borde por el que sale el indicador de volumen: auto es el contrario a la barra.
@@ -91,6 +92,11 @@ Singleton {
         save();
     }
 
+    function setWallpaperFrom(from) {
+        wallpaperFrom = from;
+        save();
+    }
+
     function opposite(side) {
         return { top: "bottom", bottom: "top", left: "right", right: "left" }[side];
     }
@@ -136,7 +142,7 @@ Singleton {
     }
 
     function save() {
-        file.setText(JSON.stringify({ barHeight, barSide, launcherFrom, powerFrom, volumeFrom, notificationsFrom, notificationsAlign, hidden, use24h, zones }, null, 2));
+        file.setText(JSON.stringify({ barHeight, barSide, launcherFrom, wallpaperFrom, powerFrom, volumeFrom, notificationsFrom, notificationsAlign, hidden, use24h, zones }, null, 2));
     }
 
     Process {
@@ -165,6 +171,8 @@ Singleton {
                 }
                 if (["auto", "top", "bottom"].includes(data.launcherFrom))
                     root.launcherFrom = data.launcherFrom;
+                if (["auto", "top", "bottom"].includes(data.wallpaperFrom))
+                    root.wallpaperFrom = data.wallpaperFrom;
                 if (["auto", "top", "bottom", "left", "right"].includes(data.powerFrom))
                     root.powerFrom = data.powerFrom;
                 if (["auto", "top", "bottom", "left", "right"].includes(data.volumeFrom))
