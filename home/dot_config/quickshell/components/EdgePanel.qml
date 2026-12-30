@@ -19,12 +19,15 @@ Rectangle {
     readonly property real fillet: 10
     readonly property real pad: 8
     readonly property real ring: Settings.frame
+    // Grosor de lo que hay en cada costado: el aro, o cero si ahí está la barra.
+    property real startRing: ring
+    property real endRing: ring
     // El aro cuenta como parte del relleno para que el borde no se vea más grueso.
     readonly property real sidePad: Math.max(0, pad - ring)
-    readonly property real startExtra: flushStart ? ring : 0
-    readonly property real endExtra: flushEnd ? ring : 0
-    readonly property real startPad: flushStart ? sidePad : pad
-    readonly property real endPad: flushEnd ? sidePad : pad
+    readonly property real startExtra: flushStart ? startRing : 0
+    readonly property real endExtra: flushEnd ? endRing : 0
+    readonly property real startPad: flushStart ? (startRing === 0 ? 0 : Math.max(0, pad - startRing)) : pad
+    readonly property real endPad: flushEnd ? (endRing === 0 ? 0 : Math.max(0, pad - endRing)) : pad
 
     implicitWidth: contentWidth + startPad + startExtra + endPad + endExtra
     implicitHeight: pad + contentHeight + sidePad + ring
@@ -40,7 +43,8 @@ Rectangle {
         radius: root.fillet
         flushStart: root.flushStart
         flushEnd: root.flushEnd
-        sideRing: root.ring
+        sideRing: root.startRing
+        endSideRing: root.endRing
     }
 
     Item {

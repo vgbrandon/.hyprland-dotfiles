@@ -7,7 +7,8 @@ import Quickshell.Widgets
 import qs.components
 import qs.services
 
-Rectangle {
+// Contenido del panel fusionado con el borde (ver EdgePanel): ocupa todo el hueco que le da.
+Item {
     id: root
 
     signal closeRequested
@@ -16,9 +17,10 @@ Rectangle {
     readonly property string thumbDir: Quickshell.cachePath("wallpapers-1280")
     // Sube al terminar de generar las miniaturas; hasta entonces se usan los originales.
     property int thumbsVersion: 0
-    // Miniaturas proporcionales a la pantalla.
-    readonly property int cellWidth: Math.min(width * 0.32, 560)
+    // Miniaturas proporcionales al panel.
+    readonly property int cellWidth: Math.min(width * 0.25, 300)
     readonly property int cellHeight: cellWidth * 9 / 16
+    readonly property real wantedHeight: cellHeight
 
     function reset() {
         keys.forceActiveFocus();
@@ -71,12 +73,9 @@ xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt
         list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + delta));
     }
 
-    color: Qt.rgba(0.06, 0.06, 0.1, 0.88)
-
-    // Un clic en el fondo cierra.
+    // Absorbe el clic en los huecos para que no cierre el selector.
     MouseArea {
         anchors.fill: parent
-        onClicked: root.closeRequested()
     }
 
     FolderListModel {
@@ -114,11 +113,10 @@ xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt
     ListView {
         id: list
 
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -20
+        anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: root.cellHeight * 1.4
+        height: root.cellHeight
         orientation: ListView.Horizontal
         clip: true
         spacing: 0
@@ -193,90 +191,11 @@ xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt
         }
     }
 
-    Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: list.bottom
-        anchors.topMargin: 8
-        spacing: 14
-
-        Text {
-            text: list.count > 0 ? (files.get(list.currentIndex, "fileBaseName") ?? "") : "no hay imágenes en ~/Pictures/wallpapers"
-            color: Qt.rgba(1, 1, 1, list.count > 0 ? 0.65 : 0.4)
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 13
-        }
-
-        Text {
-            visible: list.count > 0
-            text: (list.currentIndex + 1) + " / " + list.count
-            color: "#7aa2f7"
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 13
-        }
-    }
-
-    Rectangle {
-        id: bar
-
-        readonly property var segments: [
-            { label: "←  →  navegar", width: 130 },
-            { label: "enter  aplicar", width: 124 },
-            { label: "esc  cerrar", width: 116 }
-        ]
-
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 48
-        width: 130 + 124 + 116 + 2
-        height: 44
-        radius: 8
-        color: "#1a1b26"
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.14)
-
-        // Absorbe el clic en los huecos para que no cierre el selector.
-        MouseArea {
-            anchors.fill: parent
-        }
-
-        Row {
-            x: 1
-            y: 1
-
-            Repeater {
-                model: bar.segments
-
-                Item {
-                    id: segment
-
-                    required property var modelData
-                    required property int index
-
-                    width: segment.modelData.width
-                    height: 42
-
-                    MonoText {
-                        anchors.centerIn: parent
-                        text: segment.modelData.label
-                        color: hover.hovered && segment.index > 0 ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
-                        font.pixelSize: 11
-                    }
-
-                    HoverHandler {
-                        id: hover
-                        cursorShape: segment.index > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    }
-
-                    TapHandler {
-                        onTapped: {
-                            if (segment.index === 1 && list.count > 0)
-                                root.apply(files.get(list.currentIndex, "filePath"));
-                            else if (segment.index === 2)
-                                root.closeRequested();
-                        }
-                    }
-                }
-            }
-        }
+    MonoText {
+        visible: list.count === 0
+        anchors.centerIn: parent
+        text: "no hay imágenes en ~/Pictures/wallpapers"
+        color: Qt.rgba(1, 1, 1, 0.4)
+        font.pixelSize: 13
     }
 }

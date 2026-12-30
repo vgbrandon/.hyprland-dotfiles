@@ -1612,11 +1612,14 @@ ShellRoot {
         id: wallpaperWindow
 
         screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-        visible: shell.wallpaperOpen
+        // Sigue visible mientras se repliega hacia el borde.
+        visible: shell.wallpaperOpen || slide < 1
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
+        WlrLayershell.namespace: "quickshell-edge"
+        WlrLayershell.keyboardFocus: shell.wallpaperOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         anchors {
             top: true
@@ -1625,13 +1628,67 @@ ShellRoot {
             right: true
         }
 
-        onVisibleChanged: if (visible) carousel.reset()
+        // Pegado al borde elegido en ajustes; en automático, el inferior salvo que la barra esté abajo.
+        readonly property bool fromTop: Settings.wallpaperFrom === "auto" ? Settings.shownSide === "bottom" : Settings.wallpaperFrom === "top"
+        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === (fromTop ? "top" : "bottom")
+        // Borde de cada costado del hueco: el aro, o la barra si está ahí.
+        readonly property bool barLeft: screen.name === Monitors.main && Settings.shownSide === "left"
+        readonly property bool barRight: screen.name === Monitors.main && Settings.shownSide === "right"
+        readonly property real leftEdge: barLeft ? Settings.barHeight : Settings.frame
+        readonly property real rightEdge: barRight ? Settings.barHeight : Settings.frame
+        // 1 fuera de pantalla, 0 en su sitio.
+        property real slide: 1
 
-        WallpaperCarousel {
-            id: carousel
+        NumberAnimation { id: wallpaperSlide; target: wallpaperWindow; property: "slide" }
 
+        Connections {
+            target: shell
+
+            function onWallpaperOpenChanged() {
+                if (shell.wallpaperOpen)
+                    carousel.reset();
+                wallpaperSlide.stop();
+                wallpaperSlide.to = shell.wallpaperOpen ? 0 : 1;
+                wallpaperSlide.duration = shell.wallpaperOpen ? 200 : 160;
+                wallpaperSlide.easing.type = shell.wallpaperOpen ? Easing.OutCubic : Easing.InCubic;
+                wallpaperSlide.start();
+            }
+        }
+
+        // Un clic fuera del panel cierra.
+        MouseArea {
             anchors.fill: parent
-            onCloseRequested: shell.wallpaperOpen = false
+            onClicked: shell.wallpaperOpen = false
+        }
+
+        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
+        Item {
+            anchors.fill: parent
+            anchors.topMargin: wallpaperWindow.onBar && wallpaperWindow.fromTop ? Settings.barHeight : 0
+            anchors.bottomMargin: wallpaperWindow.onBar && !wallpaperWindow.fromTop ? Settings.barHeight : 0
+            clip: true
+
+            EdgePanel {
+                id: wallpaperPanel
+
+                // Ocupa todo el largo, de un costado al otro (el panel incluye su aro).
+                flushStart: true
+                flushEnd: true
+                startRing: wallpaperWindow.barLeft ? 0 : Settings.frame
+                endRing: wallpaperWindow.barRight ? 0 : Settings.frame
+                x: wallpaperWindow.leftEdge - startRing
+                y: wallpaperWindow.fromTop ? -wallpaperWindow.slide * height : parent.height - height + wallpaperWindow.slide * height
+                side: wallpaperWindow.fromTop ? "top" : "bottom"
+                contentWidth: parent.width - wallpaperWindow.leftEdge - wallpaperWindow.rightEdge + startRing + endRing - startPad - startExtra - endPad - endExtra
+                contentHeight: carousel.wantedHeight
+
+                WallpaperCarousel {
+                    id: carousel
+
+                    anchors.fill: parent
+                    onCloseRequested: shell.wallpaperOpen = false
+                }
+            }
         }
     }
 
