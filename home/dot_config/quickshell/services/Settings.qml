@@ -12,7 +12,7 @@ Singleton {
 
     property int barHeight: 34
     // Grosor del marco que rodea las ventanas; menor que gaps_out de Hyprland: la diferencia es el espacio entre el marco y las ventanas.
-    property int frame: 5
+    property int frame: 8
     // Lado de la pantalla principal donde va la barra: top, bottom, left o right.
     property string barSide: "top"
     // Lado que está dibujando la barra: va por detrás de barSide mientras dura la animación de cambio.
