@@ -38,6 +38,9 @@ ShellRoot {
     id: shell
 
     property bool launcherOpen: false
+    // Monitor con el foco al abrir; fijo mientras está abierto.
+    property string launcherScreen: ""
+    onLauncherOpenChanged: launcherScreen = launcherOpen ? Hyprland.focusedMonitor?.name ?? Quickshell.screens[0].name : ""
     property bool wallpaperOpen: false
     property bool pickerOpen: false
     property bool powerOpen: false
@@ -215,7 +218,7 @@ ShellRoot {
     Timer {
         id: shotLater
 
-        interval: 200
+        interval: 450
         onTriggered: shell.startShot("screenshot")
     }
 
@@ -229,6 +232,15 @@ ShellRoot {
 
     SettingsWindow {
         id: settingsWindow
+    }
+
+    // qs ipc call motion speed 0.1 → cámara lenta para revisar los paneles del marco.
+    IpcHandler {
+        target: "motion"
+
+        function speed(value: real): void {
+            Settings.motion = Math.max(0.02, value);
+        }
     }
 
     IpcHandler {
@@ -288,11 +300,29 @@ ShellRoot {
         model: Quickshell.screens
 
         Frame {
+            id: frame
+
             required property var modelData
 
             screen: modelData
             side: modelData.name === Monitors.main ? Settings.shownSide : ""
             size: Settings.barHeight
+            onDismissed: shell.launcherOpen = false
+
+            launcherOpen: shell.launcherOpen && shell.launcherScreen === modelData.name
+            // En automático, abajo salvo que la barra esté ahí.
+            launcherSide: Settings.launcherFrom !== "auto" ? Settings.launcherFrom : Settings.shownSide === "bottom" ? "top" : "bottom"
+            launcher: LauncherPanel {
+                open: frame.launcherOpen
+                onCloseRequested: shell.launcherOpen = false
+                onWallpaperRequested: shell.wallpaperOpen = true
+                // Sin la espera, el lanzador aún sale en la captura.
+                onScreenshotRequested: shotLater.start()
+                onSettingsRequested: {
+                    shell.launcherOpen = false;
+                    settingsWindow.visible = true;
+                }
+            }
         }
     }
 
@@ -1273,81 +1303,6 @@ ShellRoot {
                 ClockPanel {
                     id: clockPanel
                     anchors.fill: parent
-                }
-            }
-        }
-    }
-
-    PanelWindow {
-        id: launcherWindow
-
-        // En el monitor con el foco al abrir.
-        screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-        // Sigue visible mientras se repliega hacia el borde.
-        visible: shell.launcherOpen || slide < 1
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
-        WlrLayershell.namespace: "quickshell-edge"
-        WlrLayershell.keyboardFocus: shell.launcherOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
-        // Pegado al borde elegido en ajustes; en automático, el inferior salvo que la barra esté abajo.
-        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === (fromTop ? "top" : "bottom")
-        readonly property bool fromTop: Settings.launcherFrom === "auto" ? Settings.shownSide === "bottom" : Settings.launcherFrom === "top"
-        // 1 fuera de pantalla, 0 en su sitio.
-        property real slide: 1
-
-        NumberAnimation { id: slideAnim; target: launcherWindow; property: "slide" }
-
-        Connections {
-            target: shell
-
-            function onLauncherOpenChanged() {
-                if (shell.launcherOpen)
-                    launcherPanel.reset();
-                slideAnim.stop();
-                slideAnim.to = shell.launcherOpen ? 0 : 1;
-                slideAnim.duration = shell.launcherOpen ? 200 : 160;
-                slideAnim.easing.type = shell.launcherOpen ? Easing.OutCubic : Easing.InCubic;
-                slideAnim.start();
-            }
-        }
-
-        // Un clic fuera del campo cierra.
-        MouseArea {
-            anchors.fill: parent
-            onClicked: shell.launcherOpen = false
-        }
-
-        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
-        Item {
-            anchors.fill: parent
-            anchors.topMargin: launcherWindow.onBar && launcherWindow.fromTop ? Settings.barHeight : 0
-            anchors.bottomMargin: launcherWindow.onBar && !launcherWindow.fromTop ? Settings.barHeight : 0
-            clip: true
-
-            LauncherPanel {
-                id: launcherPanel
-
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: launcherWindow.fromTop ? -launcherWindow.slide * height : parent.height - height + launcherWindow.slide * height
-                fromTop: launcherWindow.fromTop
-                onBar: launcherWindow.onBar
-                onCloseRequested: shell.launcherOpen = false
-                onWallpaperRequested: shell.wallpaperOpen = true
-                // Sin la espera, el lanzador aún sale en la captura.
-                onScreenshotRequested: shotLater.start()
-                onSettingsRequested: {
-                    shell.launcherOpen = false;
-                    settingsWindow.visible = true;
                 }
             }
         }
