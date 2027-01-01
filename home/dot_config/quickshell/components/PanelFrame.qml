@@ -59,6 +59,7 @@ Rectangle {
         visible: root.fused
         side: root.from
         ring: 0
+        away: root.parent?.away ?? 0
         radius: root.fillet
         flushStart: root.flushStart
         flushEnd: root.flushEnd

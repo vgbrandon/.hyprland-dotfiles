@@ -3,7 +3,7 @@ import QtQuick.Shapes
 
 // Curvas cóncavas donde un panel pegado al borde se une al marco (o a la barra), para que parezcan una sola pieza.
 // Va dentro del panel; side es el borde de la pantalla al que está pegado y ring lo que mide el aro en ese borde.
-Shape {
+Item {
     id: root
 
     property string side: "bottom"
@@ -16,6 +16,14 @@ Shape {
     // Aro del extremo final si difiere del inicial (p. ej. la barra de un lado y el marco del otro).
     property real endSideRing: sideRing
     property color color: "#1a1b26"
+    // Lo que el panel se ha desplazado hacia fuera del borde; por defecto, lo que sobresale de su contenedor.
+    property real away: {
+        const p = parent;
+        if (!p || !p.parent)
+            return 0;
+        const out = side === "top" ? -p.y : side === "left" ? -p.x : side === "right" ? p.x + p.width - p.parent.width : p.y + p.height - p.parent.height;
+        return Math.max(0, out);
+    }
 
     readonly property bool flip: side === "top" || side === "right"
     readonly property real along: side === "left" || side === "right" ? height : width
@@ -36,7 +44,9 @@ Shape {
     }
 
     function fillPath() {
-        const r = radius, k = depth - ring, s = sideRing, e = endSideRing;
+        // Las curvas con el marco se quedan en su sitio mientras el panel aún las toca; al llegar su punta salen con ella, recortadas por la línea del aro.
+        const room = Math.max(0, depth - ring - 2 * radius), held = Math.min(away, room);
+        const r = radius, k = depth - ring - held, s = sideRing, e = endSideRing;
         const start = flushStart ? `M${pt(s, 0)} L${pt(s + r, 0)} ${arc(r, 1, s, -r)} Z`
             : `M${pt(0, k)} L${pt(-r, k)} ${arc(r, 0, 0, k - r)} Z`;
         const end = flushEnd ? `M${pt(along - e, 0)} L${pt(along - e - r, 0)} ${arc(r, 0, along - e, -r)} Z`
@@ -47,12 +57,35 @@ Shape {
     // Tamaño del panel; sin él, el de la forma depende de su propio trazado.
     width: parent.width
     height: parent.height
-    preferredRendererType: Shape.CurveRenderer
 
-    ShapePath {
-        fillColor: root.color
-        strokeWidth: -1
+    // Solo se ve lo que queda por dentro de la línea del aro, que no se mueve con el panel.
+    Item {
+        id: view
 
-        PathSvg { path: root.fillPath() }
+        readonly property real cut: root.depth - root.ring - root.away
+        readonly property bool invert: root.side === "top" || root.side === "left"
+        readonly property bool alongY: root.side === "left" || root.side === "right"
+        readonly property real lo: invert ? root.depth - cut : -20
+        readonly property real hi: invert ? root.depth + 20 : cut
+        x: alongY ? lo : -20
+        y: alongY ? -20 : lo
+        width: alongY ? Math.max(0, hi - lo) : root.along + 40
+        height: alongY ? root.along + 40 : Math.max(0, hi - lo)
+        clip: true
+
+        Shape {
+            x: -view.x
+            y: -view.y
+            width: root.width
+            height: root.height
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                fillColor: root.color
+                strokeWidth: -1
+
+                PathSvg { path: root.fillPath() }
+            }
+        }
     }
 }
