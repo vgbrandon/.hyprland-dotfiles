@@ -22,6 +22,8 @@ Singleton {
     property real barHidden: 0
     // La barra deja de reservar espacio (las ventanas ocupan su sitio); barHidden solo anima cómo se va.
     property bool barAway: false
+    // Velocidad de los resortes del marco (1 = normal); no se guarda.
+    property real motion: 1
     // Borde por el que sale el lanzador: auto es el opuesto a la barra si está abajo, y abajo en los demás casos.
     property string launcherFrom: "auto"
     property string wallpaperFrom: "auto"

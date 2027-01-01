@@ -3,9 +3,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import qs.components
-import qs.services
 
-Rectangle {
+// Contenido del lanzador; el fondo es el propio marco (ver Frame).
+Item {
     id: root
 
     signal closeRequested
@@ -13,11 +13,11 @@ Rectangle {
     signal screenshotRequested
     signal settingsRequested
 
-    // Pegado al borde de la pantalla, fusionado con el marco: por arriba si es true, por abajo si no.
-    property bool fromTop: false
-    readonly property real fillet: 10
-    // Si cuelga de la barra, empieza justo donde ella acaba.
-    property bool onBar: false
+    property bool open: false
+    onOpenChanged: {
+        if (open)
+            reset();
+    }
 
     // query es la base de la búsqueda; typed, lo que hay en el campo (que Tab puede completar sin cambiar la base).
     property string query: ""
@@ -112,6 +112,8 @@ Rectangle {
     }
 
     function reset() {
+        // Hay un lanzador por monitor: la última app pudo abrirse desde otro.
+        lastFile.reload();
         query = "";
         typed = "";
         cycled = false;
@@ -138,17 +140,6 @@ Rectangle {
 
     implicitWidth: 520
     implicitHeight: 42
-    topLeftRadius: fromTop ? 0 : fillet
-    topRightRadius: fromTop ? 0 : fillet
-    bottomLeftRadius: fromTop ? fillet : 0
-    bottomRightRadius: fromTop ? fillet : 0
-    color: "#1a1b26"
-
-    EdgeFillets {
-        side: root.fromTop ? "top" : "bottom"
-        ring: root.onBar ? 0 : Settings.frame
-        radius: root.fillet
-    }
 
     MonoText {
         x: 20
