@@ -38,9 +38,13 @@ ShellRoot {
     id: shell
 
     property bool launcherOpen: false
+    readonly property string focusedScreen: Hyprland.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? ""
     // Monitor con el foco al abrir; fijo mientras está abierto.
     property string launcherScreen: ""
-    onLauncherOpenChanged: launcherScreen = launcherOpen ? Hyprland.focusedMonitor?.name ?? Quickshell.screens[0].name : ""
+    onLauncherOpenChanged: launcherScreen = launcherOpen ? focusedScreen : ""
+    property string wallpaperScreen: ""
+    onWallpaperOpenChanged: wallpaperScreen = wallpaperOpen ? focusedScreen : ""
+    property string volumeScreen: ""
     property bool wallpaperOpen: false
     property bool pickerOpen: false
     property bool powerOpen: false
@@ -296,31 +300,207 @@ ShellRoot {
         precision: SystemClock.Minutes
     }
 
+    // Indicador de volumen: asoma al cambiar el volumen y se repliega solo.
+    Timer {
+        id: volumeHide
+
+        interval: 1500
+        onTriggered: shell.volumeScreen = ""
+    }
+
+    Connections {
+        target: Audio
+
+        function onAdjusted() {
+            shell.volumeScreen = shell.focusedScreen;
+            volumeHide.restart();
+        }
+    }
+
+    // Una ventana por pantalla con el marco y todos los paneles que salen de él; los últimos quedan encima.
     Variants {
+        id: frames
+
         model: Quickshell.screens
 
         Frame {
             id: frame
 
             required property var modelData
+            readonly property bool focused: shell.focusedScreen === modelData.name
+
+            // En automático, abajo salvo que la barra esté ahí.
+            function topOrBottom(from) {
+                return from !== "auto" ? from : Settings.shownSide === "bottom" ? "top" : "bottom";
+            }
+
+            // En automático, el lado contrario a la barra.
+            function awayFromBar(from) {
+                return from !== "auto" ? from : Settings.opposite(Settings.shownSide);
+            }
 
             screen: modelData
             side: modelData.name === Monitors.main ? Settings.shownSide : ""
             size: Settings.barHeight
-            onDismissed: shell.launcherOpen = false
+            busy: visualizer.visible
 
-            launcherOpen: shell.launcherOpen && shell.launcherScreen === modelData.name
-            // En automático, abajo salvo que la barra esté ahí.
-            launcherSide: Settings.launcherFrom !== "auto" ? Settings.launcherFrom : Settings.shownSide === "bottom" ? "top" : "bottom"
-            launcher: LauncherPanel {
-                open: frame.launcherOpen
-                onCloseRequested: shell.launcherOpen = false
-                onWallpaperRequested: shell.wallpaperOpen = true
-                // Sin la espera, el lanzador aún sale en la captura.
-                onScreenshotRequested: shotLater.start()
-                onSettingsRequested: {
-                    shell.launcherOpen = false;
-                    settingsWindow.visible = true;
+            // Visualizador de audio: se levanta solo mientras suena algo y se aplana en el silencio.
+            VisualizerPanel {
+                id: visualizer
+
+                Spring {
+                    id: swell
+
+                    target: Cava.sound && Settings.visualizerFrom !== "off" && frame.focused ? 1 : 0
+                    stiffness: 170
+                    damping: 26
+                }
+
+                readonly property bool barLeft: frame.info.side === "left"
+                readonly property bool barRight: frame.info.side === "right"
+                progress: Math.max(0, swell.value)
+                atTop: frame.topOrBottom(Settings.visualizerFrom) === "top"
+                ring: frame.info.edge
+                // De esquina a esquina de la pantalla, por encima del aro; solo la barra, si está en un costado, la limita.
+                startRing: barLeft ? 0 : ring
+                endRing: barRight ? 0 : ring
+                x: barLeft ? frame.info.band : 0
+                width: parent.width - x - (barRight ? frame.info.band : 0)
+                // Si sale de la barra, su línea base es el canto de ella.
+                y: atTop ? frame.info.inset("top") - ring : parent.height - height - frame.info.inset("bottom") + ring
+            }
+
+            // Notificaciones sueltas.
+            FrameSlot {
+                id: notificationSlot
+
+                info: frame.info
+                modal: false
+                clickable: true
+                open: frame.focused && !shell.centerOpen && notifications.trackedNotifications.values.length > 0
+                side: Settings.notificationsFrom
+                flushStart: Settings.notificationsAlign === "left"
+                flushEnd: Settings.notificationsAlign === "right"
+                center: (startWall + endWall) / 2
+                contentWidth: stack.implicitWidth
+                contentHeight: stack.implicitHeight
+
+                NotificationStack {
+                    id: stack
+
+                    anchors.fill: parent
+                    // Solo en la pantalla que las enseña: cada tarjeta lleva su propio temporizador de caducidad.
+                    model: notificationSlot.open ? notifications.trackedNotifications : null
+                    fromTop: notificationSlot.side === "top"
+                    ring: frame.info.edge
+                    onBar: notificationSlot.onBar
+                    flushStart: notificationSlot.flushStart
+                    flushEnd: notificationSlot.flushEnd
+                    sideOnBar: frame.info.side === (flushStart ? "left" : "right")
+                }
+            }
+
+            // Indicador de volumen: solo informa, los clics pasan a lo que haya debajo.
+            FrameSlot {
+                id: volumeSlot
+
+                info: frame.info
+                modal: false
+                open: shell.volumeScreen === frame.modelData.name
+                side: frame.awayFromBar(Settings.volumeFrom)
+                contentWidth: volumePanel.implicitWidth
+                contentHeight: volumePanel.implicitHeight
+
+                VolumePanel {
+                    id: volumePanel
+
+                    anchors.fill: parent
+                    from: volumeSlot.side
+                }
+            }
+
+            // Centro de notificaciones: todo el lado derecho.
+            FrameSlot {
+                info: frame.info
+                open: shell.centerOpen && shell.centerScreen === frame.modelData.name
+                onDismissed: shell.centerOpen = false
+                side: "right"
+                flushStart: true
+                flushEnd: true
+                overlap: 0
+                contentWidth: 380
+
+                NotificationCenter {
+                    anchors.fill: parent
+                }
+            }
+
+            FrameSlot {
+                id: wallpaperSlot
+
+                info: frame.info
+                open: shell.wallpaperOpen && shell.wallpaperScreen === frame.modelData.name
+                onDismissed: shell.wallpaperOpen = false
+                side: frame.topOrBottom(Settings.wallpaperFrom)
+                // Ocupa todo el largo, de un costado al otro.
+                flushStart: true
+                flushEnd: true
+                contentHeight: carousel.wantedHeight + 16
+
+                WallpaperCarousel {
+                    id: carousel
+
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    anchors.leftMargin: Math.max(0, 8 - frame.info.edge)
+                    anchors.rightMargin: anchors.leftMargin
+                    open: wallpaperSlot.open
+                    onCloseRequested: shell.wallpaperOpen = false
+                }
+            }
+
+            FrameSlot {
+                id: powerSlot
+
+                info: frame.info
+                open: shell.powerOpen && shell.powerScreen === frame.modelData.name
+                onDismissed: shell.powerOpen = false
+                side: frame.awayFromBar(Settings.powerFrom)
+                contentWidth: powerPanel.implicitWidth
+                contentHeight: powerPanel.implicitHeight
+
+                PowerPanel {
+                    id: powerPanel
+
+                    anchors.fill: parent
+                    from: powerSlot.side
+                    onDone: shell.powerOpen = false
+                }
+            }
+
+            FrameSlot {
+                id: launcherSlot
+
+                info: frame.info
+                open: shell.launcherOpen && shell.launcherScreen === frame.modelData.name
+                onDismissed: shell.launcherOpen = false
+                side: frame.topOrBottom(Settings.launcherFrom)
+                contentWidth: launcherPanel.implicitWidth
+                contentHeight: launcherPanel.implicitHeight
+
+                LauncherPanel {
+                    id: launcherPanel
+
+                    anchors.fill: parent
+                    open: launcherSlot.open
+                    onCloseRequested: shell.launcherOpen = false
+                    onWallpaperRequested: shell.wallpaperOpen = true
+                    // Sin la espera, el lanzador aún sale en la captura.
+                    onScreenshotRequested: shotLater.start()
+                    onSettingsRequested: {
+                        shell.launcherOpen = false;
+                        settingsWindow.visible = true;
+                    }
                 }
             }
         }
@@ -365,6 +545,9 @@ ShellRoot {
             screen: modelData
 
             id: barWindow
+
+            // Marco de esta pantalla, donde se dibujan los popups.
+            readonly property var info: frames.instances.find(f => f.modelData === modelData)?.info ?? null
 
             // A pantalla completa para que cambiar de lado no reconfigure la ventana (parpadeaba); el espacio lo reservan las ventanas de abajo.
             anchors {
@@ -1126,9 +1309,8 @@ ShellRoot {
             BarPopup {
                 id: mediaPopup
 
-                screen: modelData
                 target: mediaButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: mediaPanel.implicitWidth
                 contentHeight: mediaPanel.implicitHeight
 
@@ -1143,9 +1325,8 @@ ShellRoot {
             BarPopup {
                 id: statsPopup
 
-                screen: modelData
                 target: statsButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: statsPanel.implicitWidth
                 contentHeight: statsPanel.implicitHeight
 
@@ -1160,10 +1341,8 @@ ShellRoot {
 
             BarPopup {
                 id: updatesPopup
-                screen: modelData
-
                 target: updatesButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: updatesPanel.implicitWidth
                 contentHeight: updatesPanel.implicitHeight
 
@@ -1176,9 +1355,8 @@ ShellRoot {
             BarPopup {
                 id: keyboardPopup
 
-                screen: modelData
                 target: keyboardButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: keyboardPanel.implicitWidth
                 contentHeight: keyboardPanel.implicitHeight
 
@@ -1196,9 +1374,8 @@ ShellRoot {
             BarPopup {
                 id: wifiPopup
 
-                screen: modelData
                 target: wifiButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: wifiPanel.implicitWidth
                 contentHeight: wifiPanel.implicitHeight
 
@@ -1211,9 +1388,8 @@ ShellRoot {
             BarPopup {
                 id: bitwardenPopup
 
-                screen: modelData
                 target: bitwardenButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: bitwardenPanel.implicitWidth
                 contentHeight: bitwardenPanel.implicitHeight
                 onVisibleChanged: if (visible) bitwardenPanel.show()
@@ -1228,9 +1404,8 @@ ShellRoot {
             BarPopup {
                 id: nightPopup
 
-                screen: modelData
                 target: nightButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: nightPanel.implicitWidth
                 contentHeight: nightPanel.implicitHeight
 
@@ -1243,9 +1418,8 @@ ShellRoot {
             BarPopup {
                 id: bluetoothPopup
 
-                screen: modelData
                 target: bluetoothButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: bluetoothPanel.implicitWidth
                 contentHeight: bluetoothPanel.implicitHeight
 
@@ -1258,9 +1432,8 @@ ShellRoot {
             BarPopup {
                 id: audioPopup
 
-                screen: modelData
                 target: audioButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: audioPanel.implicitWidth
                 contentHeight: audioPanel.implicitHeight
 
@@ -1272,10 +1445,8 @@ ShellRoot {
 
             BarPopup {
                 id: calendar
-                screen: modelData
-
                 target: dateButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: panel.implicitWidth
                 contentHeight: panel.implicitHeight
 
@@ -1287,10 +1458,8 @@ ShellRoot {
 
             BarPopup {
                 id: clockPopup
-                screen: modelData
-
                 target: clockButton
-                bar: bar
+                info: barWindow.info
                 contentWidth: clockPanel.implicitWidth
                 contentHeight: clockPanel.implicitHeight
 
@@ -1403,309 +1572,6 @@ ShellRoot {
                 MouseArea {
                     anchors.fill: parent
                     z: -1
-                }
-            }
-        }
-    }
-
-    PanelWindow {
-        id: powerWindow
-
-        // En el monitor de la barra donde se pulsó.
-        screen: Quickshell.screens.find(s => s.name === shell.powerScreen) ?? Quickshell.screens[0]
-        // Sigue visible mientras se repliega hacia el borde.
-        visible: shell.powerOpen || slide < 1
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
-        WlrLayershell.namespace: "quickshell-edge"
-        WlrLayershell.keyboardFocus: shell.powerOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
-        // Sale por el lado contrario a la barra, salvo que se elija otro en ajustes.
-        readonly property string from: Settings.powerFrom === "auto" ? Settings.opposite(Settings.shownSide) : Settings.powerFrom
-        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === from
-        // 1 fuera de pantalla, 0 en su sitio.
-        property real slide: 1
-
-        NumberAnimation { id: powerSlide; target: powerWindow; property: "slide" }
-
-        Connections {
-            target: shell
-
-            function onPowerOpenChanged() {
-                powerSlide.stop();
-                powerSlide.to = shell.powerOpen ? 0 : 1;
-                powerSlide.duration = shell.powerOpen ? 200 : 160;
-                powerSlide.easing.type = shell.powerOpen ? Easing.OutCubic : Easing.InCubic;
-                powerSlide.start();
-            }
-        }
-
-        Item {
-            anchors.fill: parent
-            focus: true
-            Keys.onEscapePressed: shell.powerOpen = false
-            Keys.forwardTo: [powerPanel]
-
-            MouseArea {
-                anchors.fill: parent
-                onClicked: shell.powerOpen = false
-            }
-
-            // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
-            Item {
-                anchors.fill: parent
-                anchors.topMargin: powerWindow.onBar && powerWindow.from === "top" ? Settings.barHeight : 0
-                anchors.bottomMargin: powerWindow.onBar && powerWindow.from === "bottom" ? Settings.barHeight : 0
-                anchors.leftMargin: powerWindow.onBar && powerWindow.from === "left" ? Settings.barHeight : 0
-                anchors.rightMargin: powerWindow.onBar && powerWindow.from === "right" ? Settings.barHeight : 0
-                clip: true
-
-                PowerPanel {
-                    id: powerPanel
-
-                    readonly property real away: powerWindow.slide
-                    from: powerWindow.from
-                    onBar: powerWindow.onBar
-                    x: powerWindow.from === "left" ? -away * width
-                        : powerWindow.from === "right" ? parent.width - width + away * width
-                        : Math.round((parent.width - width) / 2)
-                    y: powerWindow.from === "top" ? -away * height
-                        : powerWindow.from === "bottom" ? parent.height - height + away * height
-                        : Math.round((parent.height - height) / 2)
-                    onDone: shell.powerOpen = false
-                }
-            }
-        }
-    }
-
-    // Visualizador de audio: asoma solo mientras suena algo y se repliega en el silencio.
-    PanelWindow {
-        id: visualizerWindow
-
-        screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-        visible: slide < 1
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
-        WlrLayershell.namespace: "quickshell-edge"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-        // Solo informa: los clics pasan a lo que haya debajo.
-        mask: Region {}
-
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
-        // En automático, el borde inferior salvo que la barra esté abajo.
-        readonly property bool fromTop: Settings.visualizerFrom === "auto" ? Settings.shownSide === "bottom" : Settings.visualizerFrom === "top"
-        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === (fromTop ? "top" : "bottom")
-        readonly property bool shown: Cava.sound && Settings.visualizerFrom !== "off"
-        // Borde de cada costado del hueco: el aro, o la barra si está ahí.
-        readonly property bool barLeft: screen.name === Monitors.main && Settings.shownSide === "left"
-        readonly property bool barRight: screen.name === Monitors.main && Settings.shownSide === "right"
-        readonly property real leftEdge: barLeft ? Settings.barHeight : Settings.frame
-        readonly property real rightEdge: barRight ? Settings.barHeight : Settings.frame
-        // 1 fuera de pantalla, 0 en su sitio.
-        property real slide: 1
-
-        onShownChanged: {
-            visualizerSlide.stop();
-            visualizerSlide.to = shown ? 0 : 1;
-            visualizerSlide.duration = shown ? 200 : 160;
-            visualizerSlide.easing.type = shown ? Easing.OutCubic : Easing.InCubic;
-            visualizerSlide.start();
-        }
-
-        NumberAnimation { id: visualizerSlide; target: visualizerWindow; property: "slide" }
-
-        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
-        Item {
-            anchors.fill: parent
-            anchors.topMargin: visualizerWindow.onBar && visualizerWindow.fromTop ? Settings.barHeight : 0
-            anchors.bottomMargin: visualizerWindow.onBar && !visualizerWindow.fromTop ? Settings.barHeight : 0
-            clip: true
-
-            VisualizerPanel {
-                // De esquina a esquina de la pantalla, por encima del aro; solo la barra, si está en un costado, la limita.
-                startRing: visualizerWindow.barLeft ? 0 : Settings.frame
-                endRing: visualizerWindow.barRight ? 0 : Settings.frame
-                x: visualizerWindow.barLeft ? Settings.barHeight : 0
-                width: parent.width - (visualizerWindow.barLeft ? Settings.barHeight : 0) - (visualizerWindow.barRight ? Settings.barHeight : 0)
-                atTop: visualizerWindow.fromTop
-                y: visualizerWindow.fromTop ? -visualizerWindow.slide * height : parent.height - height + visualizerWindow.slide * height
-            }
-        }
-    }
-
-    // Indicador de volumen: asoma al cambiar el volumen y se repliega solo.
-    PanelWindow {
-        id: volumeWindow
-
-        screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-        visible: slide < 1
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
-        WlrLayershell.namespace: "quickshell-edge"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-        // Solo informa: los clics pasan a lo que haya debajo.
-        mask: Region {}
-
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
-        readonly property string from: Settings.volumeFrom === "auto" ? Settings.opposite(Settings.shownSide) : Settings.volumeFrom
-        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === from
-        property bool shown: false
-        // 1 fuera de pantalla, 0 en su sitio.
-        property real slide: 1
-
-        onShownChanged: {
-            volumeSlide.stop();
-            volumeSlide.to = shown ? 0 : 1;
-            volumeSlide.duration = shown ? 200 : 160;
-            volumeSlide.easing.type = shown ? Easing.OutCubic : Easing.InCubic;
-            volumeSlide.start();
-        }
-
-        NumberAnimation { id: volumeSlide; target: volumeWindow; property: "slide" }
-
-        Timer {
-            id: volumeHide
-
-            interval: 1500
-            onTriggered: volumeWindow.shown = false
-        }
-
-        Connections {
-            target: Audio
-
-            function onAdjusted() {
-                volumeWindow.shown = true;
-                volumeHide.restart();
-            }
-        }
-
-        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
-        Item {
-            anchors.fill: parent
-            anchors.topMargin: volumeWindow.onBar && volumeWindow.from === "top" ? Settings.barHeight : 0
-            anchors.bottomMargin: volumeWindow.onBar && volumeWindow.from === "bottom" ? Settings.barHeight : 0
-            anchors.leftMargin: volumeWindow.onBar && volumeWindow.from === "left" ? Settings.barHeight : 0
-            anchors.rightMargin: volumeWindow.onBar && volumeWindow.from === "right" ? Settings.barHeight : 0
-            clip: true
-
-            VolumePanel {
-                readonly property real away: volumeWindow.slide
-                from: volumeWindow.from
-                onBar: volumeWindow.onBar
-                x: volumeWindow.from === "left" ? -away * width
-                    : volumeWindow.from === "right" ? parent.width - width + away * width
-                    : Math.round((parent.width - width) / 2)
-                y: volumeWindow.from === "top" ? -away * height
-                    : volumeWindow.from === "bottom" ? parent.height - height + away * height
-                    : Math.round((parent.height - height) / 2)
-            }
-        }
-    }
-
-    PanelWindow {
-        id: wallpaperWindow
-
-        screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-        // Sigue visible mientras se repliega hacia el borde.
-        visible: shell.wallpaperOpen || slide < 1
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
-        WlrLayershell.namespace: "quickshell-edge"
-        WlrLayershell.keyboardFocus: shell.wallpaperOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
-        // Pegado al borde elegido en ajustes; en automático, el inferior salvo que la barra esté abajo.
-        readonly property bool fromTop: Settings.wallpaperFrom === "auto" ? Settings.shownSide === "bottom" : Settings.wallpaperFrom === "top"
-        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === (fromTop ? "top" : "bottom")
-        // Borde de cada costado del hueco: el aro, o la barra si está ahí.
-        readonly property bool barLeft: screen.name === Monitors.main && Settings.shownSide === "left"
-        readonly property bool barRight: screen.name === Monitors.main && Settings.shownSide === "right"
-        readonly property real leftEdge: barLeft ? Settings.barHeight : Settings.frame
-        readonly property real rightEdge: barRight ? Settings.barHeight : Settings.frame
-        // 1 fuera de pantalla, 0 en su sitio.
-        property real slide: 1
-
-        NumberAnimation { id: wallpaperSlide; target: wallpaperWindow; property: "slide" }
-
-        Connections {
-            target: shell
-
-            function onWallpaperOpenChanged() {
-                if (shell.wallpaperOpen)
-                    carousel.reset();
-                wallpaperSlide.stop();
-                wallpaperSlide.to = shell.wallpaperOpen ? 0 : 1;
-                wallpaperSlide.duration = shell.wallpaperOpen ? 200 : 160;
-                wallpaperSlide.easing.type = shell.wallpaperOpen ? Easing.OutCubic : Easing.InCubic;
-                wallpaperSlide.start();
-            }
-        }
-
-        // Un clic fuera del panel cierra.
-        MouseArea {
-            anchors.fill: parent
-            onClicked: shell.wallpaperOpen = false
-        }
-
-        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
-        Item {
-            anchors.fill: parent
-            anchors.topMargin: wallpaperWindow.onBar && wallpaperWindow.fromTop ? Settings.barHeight : 0
-            anchors.bottomMargin: wallpaperWindow.onBar && !wallpaperWindow.fromTop ? Settings.barHeight : 0
-            clip: true
-
-            EdgePanel {
-                id: wallpaperPanel
-
-                // Ocupa todo el largo, de un costado al otro (el panel incluye su aro).
-                flushStart: true
-                flushEnd: true
-                startRing: wallpaperWindow.barLeft ? 0 : Settings.frame
-                endRing: wallpaperWindow.barRight ? 0 : Settings.frame
-                x: wallpaperWindow.leftEdge - startRing
-                y: wallpaperWindow.fromTop ? -wallpaperWindow.slide * height : parent.height - height + wallpaperWindow.slide * height
-                side: wallpaperWindow.fromTop ? "top" : "bottom"
-                contentWidth: parent.width - wallpaperWindow.leftEdge - wallpaperWindow.rightEdge + startRing + endRing - startPad - startExtra - endPad - endExtra
-                contentHeight: carousel.wantedHeight
-
-                WallpaperCarousel {
-                    id: carousel
-
-                    anchors.fill: parent
-                    onCloseRequested: shell.wallpaperOpen = false
                 }
             }
         }
@@ -1905,79 +1771,6 @@ ShellRoot {
     }
 
     PanelWindow {
-        id: notificationWindow
-
-        screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-        // Sigue visible mientras se repliega hacia el borde.
-        visible: slide < 1
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        // Hyprland no debe animar estas ventanas: se deslizan solas y su fundido rompe la fusión con el borde.
-        WlrLayershell.namespace: "quickshell-edge"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-        // Pantalla completa, pero solo la pila recibe clics.
-        mask: Region { item: notificationStack }
-
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
-        readonly property bool has: notifications.trackedNotifications.values.length > 0 && !shell.centerOpen
-        readonly property bool fromTop: Settings.notificationsFrom === "top"
-        readonly property bool onBar: screen.name === Monitors.main && Settings.shownSide === Settings.notificationsFrom
-        // Borde de cada costado del hueco: el aro, o la barra si está ahí.
-        readonly property real leftEdge: screen.name === Monitors.main && Settings.shownSide === "left" ? Settings.barHeight : Settings.frame
-        readonly property real rightEdge: screen.name === Monitors.main && Settings.shownSide === "right" ? Settings.barHeight : Settings.frame
-        readonly property string align: Settings.notificationsAlign
-        // Aro del costado al que se pega: cero si ahí está la barra.
-        readonly property real startRing: screen.name === Monitors.main && Settings.shownSide === "left" ? 0 : Settings.frame
-        readonly property real endRing: screen.name === Monitors.main && Settings.shownSide === "right" ? 0 : Settings.frame
-        // 1 fuera de pantalla, 0 en su sitio.
-        property real slide: 1
-
-        onHasChanged: {
-            notificationSlide.stop();
-            notificationSlide.to = has ? 0 : 1;
-            notificationSlide.duration = has ? 200 : 160;
-            notificationSlide.easing.type = has ? Easing.OutCubic : Easing.InCubic;
-            notificationSlide.start();
-        }
-
-        NumberAnimation { id: notificationSlide; target: notificationWindow; property: "slide" }
-
-        // Recortado a partir de la barra: si sale de su mismo borde, asoma por detrás de ella y no por delante.
-        Item {
-            anchors.fill: parent
-            anchors.topMargin: notificationWindow.onBar && notificationWindow.fromTop ? Settings.barHeight : 0
-            anchors.bottomMargin: notificationWindow.onBar && !notificationWindow.fromTop ? Settings.barHeight : 0
-            clip: true
-
-            NotificationStack {
-                id: notificationStack
-
-                model: notifications.trackedNotifications
-                from: Settings.notificationsFrom
-                onBar: notificationWindow.onBar
-                flushStart: notificationWindow.align === "left"
-                flushEnd: notificationWindow.align === "right"
-                sideRing: flushStart ? notificationWindow.startRing : notificationWindow.endRing
-                x: {
-                    // Contra el marco: el panel incluye su aro.
-                    const left = notificationWindow.leftEdge - notificationWindow.startRing;
-                    const right = parent.width - notificationWindow.rightEdge + notificationWindow.endRing - width;
-                    return flushStart ? left : flushEnd ? right
-                        : Math.round((notificationWindow.leftEdge + parent.width - notificationWindow.rightEdge - width) / 2);
-                }
-                y: notificationWindow.fromTop ? -notificationWindow.slide * height : parent.height - height + notificationWindow.slide * height
-            }
-        }
-    }
-
-    PanelWindow {
         id: keyboardWindow
 
         screen: Quickshell.screens.find(s => s.name === shell.keyboardScreen) ?? Quickshell.screens[0]
@@ -2021,83 +1814,5 @@ ShellRoot {
                 layoutId: shell.keyboardView === "" ? "engrammer" : shell.keyboardView
             }
         }
-    }
-
-    // Centro de notificaciones: entra deslizándose desde el borde derecho.
-    Variants {
-        model: Quickshell.screens
-
-    PanelWindow {
-        id: centerWindow
-
-        required property var modelData
-        readonly property bool mine: shell.centerOpen && shell.centerScreen === modelData.name
-
-        readonly property int panelWidth: 380
-        // Mientras el panel está fuera, la ventana no capta clics.
-        readonly property bool active: mine || centerPanel.x < screen.width
-
-        screen: modelData
-        // Siempre mapeada (sin clics cuando está inactiva): así el deslizado empieza al instante.
-        visible: true
-        mask: active ? null : emptyMask
-
-        Region {
-            id: emptyMask
-        }
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: mine ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
-        Item {
-            anchors.fill: parent
-            focus: true
-            Keys.onEscapePressed: shell.centerOpen = false
-
-            MouseArea {
-                anchors.fill: parent
-                enabled: centerWindow.mine
-                acceptedButtons: Qt.AllButtons
-                onClicked: shell.centerOpen = false
-            }
-
-            NotificationCenter {
-                id: centerPanel
-
-                width: centerWindow.panelWidth
-                // Bajo la barra, con los mismos márgenes de Hyprland.
-                y: Settings.inset("top")
-                height: centerWindow.screen.height - y - Settings.inset("bottom")
-                x: centerWindow.mine ? centerWindow.screen.width - width - Settings.inset("right") : centerWindow.screen.width + 10
-                opacity: centerWindow.mine ? 1 : 0
-
-                Behavior on x {
-                    NumberAnimation {
-                        duration: centerWindow.mine ? 220 : 180
-                        easing.type: centerWindow.mine ? Easing.OutCubic : Easing.InCubic
-                    }
-                }
-
-                Behavior on opacity {
-                    NumberAnimation { duration: 140 }
-                }
-
-                // Un clic dentro del panel no llega al fondo.
-                MouseArea {
-                    anchors.fill: parent
-                    z: -1
-                    acceptedButtons: Qt.AllButtons
-                }
-            }
-        }
-    }
     }
 }

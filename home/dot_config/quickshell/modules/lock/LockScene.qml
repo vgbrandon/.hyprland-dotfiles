@@ -133,33 +133,46 @@ Item {
         }
     }
 
-    EdgePanel {
+    FrameInfo {
+        id: ring
+
+        // Lo que le falta al aro para el margen de 8 px de los paneles pegados a un costado.
+        readonly property real pad: Math.max(0, 8 - edge)
+
+        side: root.hasBar ? Settings.shownSide : ""
+        band: root.bar
+    }
+
+    FrameSlot {
         visible: !root.capture
+        info: ring
+        modal: false
+        progress: root.lock.panel
         side: "top"
         flushEnd: true
-        contentWidth: Math.ceil(clock.implicitWidth) + 24
-        contentHeight: Math.ceil(clock.implicitHeight)
-        x: Math.round(parent.width - width - (Settings.shownSide === "right" && root.hasBar ? root.bar - Settings.frame : 0))
-        y: -height * (1 - root.lock.panel)
+        contentWidth: Math.ceil(clock.implicitWidth) + 32 + ring.pad
+        contentHeight: Math.ceil(clock.implicitHeight) + 16
 
         LockClock {
             id: clock
 
-            x: 12
+            x: 20
+            y: 8
         }
     }
 
-    EdgePanel {
-        id: passwordPanel
-
-        contentWidth: login.implicitWidth
-        contentHeight: login.implicitHeight
-        x: Math.round((parent.width - width) / 2)
-        y: parent.height - height * root.lock.panel
+    FrameSlot {
+        info: ring
+        modal: false
+        progress: root.lock.panel
+        contentWidth: login.implicitWidth + 16
+        contentHeight: login.implicitHeight + 16
 
         Column {
             id: login
 
+            x: 8
+            y: 8
             spacing: 14
 
             LockUser {}
@@ -172,15 +185,19 @@ Item {
         }
     }
 
-    EdgePanel {
+    FrameSlot {
+        info: ring
+        modal: false
+        progress: root.lock.panel
         flushStart: true
-        contentWidth: strip.implicitWidth
-        contentHeight: strip.implicitHeight
-        x: Settings.shownSide === "left" && root.hasBar ? root.bar - Settings.frame : 0
-        y: parent.height - height * root.lock.panel
+        contentWidth: strip.implicitWidth + 8 + ring.pad
+        contentHeight: strip.implicitHeight + 16
 
         PowerStrip {
             id: strip
+
+            x: ring.pad
+            y: 8
         }
     }
 }

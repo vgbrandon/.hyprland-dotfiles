@@ -1,18 +1,14 @@
 import QtQuick
 import Quickshell
 import qs.components
-import qs.services
 
-// Lista vertical pegada a un borde de la pantalla, fusionada con el marco.
-Rectangle {
+// Acciones de energía en columna, o en fila si salen de arriba o abajo; el fondo es el propio marco.
+Item {
     id: root
 
     signal done
 
-    // Borde de la pantalla al que está pegada y si ese borde lo ocupa la barra.
     property string from: "right"
-    property bool onBar: false
-    readonly property real fillet: 10
 
     // Las acciones destructivas piden una segunda pulsación para confirmar.
     property string armed: ""
@@ -35,7 +31,7 @@ Rectangle {
         done();
     }
 
-    // Atajos de teclado; el padre reenvía las teclas con Keys.forwardTo.
+    focus: true
     Keys.onPressed: event => {
         const action = actions.find(a => a.key === event.text.toLowerCase());
         if (action)
@@ -47,17 +43,6 @@ Rectangle {
 
     implicitWidth: list.width + 2
     implicitHeight: list.height + 2
-    color: "#1a1b26"
-    topLeftRadius: from === "top" || from === "left" ? 0 : fillet
-    topRightRadius: from === "top" || from === "right" ? 0 : fillet
-    bottomLeftRadius: from === "bottom" || from === "left" ? 0 : fillet
-    bottomRightRadius: from === "bottom" || from === "right" ? 0 : fillet
-
-    EdgeFillets {
-        side: root.from
-        ring: root.onBar ? 0 : Settings.frame
-        radius: root.fillet
-    }
 
     Timer {
         id: disarm
@@ -83,7 +68,7 @@ Rectangle {
                 readonly property bool isArmed: root.armed === modelData.id
                 readonly property bool lit: isArmed || hover.hovered
 
-                width: root.horizontal ? 96 : 86
+                width: 96
                 height: root.horizontal ? 90 : 104
 
                 MonoText {
