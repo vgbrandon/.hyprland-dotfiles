@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import Quickshell.Wayland
 import qs.components
 import qs.services
@@ -15,6 +16,8 @@ Item {
     property var output: null
 
     readonly property bool hasBar: screenName === Monitors.main
+    // Los paneles van solo en la pantalla principal; si se desconecta con la sesión bloqueada, en las que queden.
+    readonly property bool hasPanels: hasBar || !Quickshell.screens.some(s => s.name === Monitors.main)
     // Lo que mide la barra ahora: al bloquear ya está escondida y solo queda el aro.
     readonly property real barNow: Settings.frame + (Settings.barHeight - Settings.frame) * (1 - Settings.barHidden)
     readonly property real bar: barNow
@@ -144,7 +147,7 @@ Item {
     }
 
     FrameSlot {
-        visible: !root.capture
+        visible: root.hasPanels && !root.capture
         info: ring
         modal: false
         progress: root.lock.panel
@@ -162,6 +165,7 @@ Item {
     }
 
     FrameSlot {
+        visible: root.hasPanels
         info: ring
         modal: false
         progress: root.lock.panel
@@ -186,6 +190,7 @@ Item {
     }
 
     FrameSlot {
+        visible: root.hasPanels
         info: ring
         modal: false
         progress: root.lock.panel
