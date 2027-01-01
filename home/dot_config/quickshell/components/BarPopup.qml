@@ -85,6 +85,7 @@ Scope {
                     }
                     // Marca para que el panel de dentro sepa que va fundido con la barra.
                     readonly property bool fusedHost: true
+                    readonly property real away: root.slide * (Settings.vertical ? width : height)
                     // Centrado en el botón; si queda cerca de una esquina se pega a ese marco lateral.
                     readonly property real span: Settings.vertical ? win.height : win.width
                     readonly property real extent: Settings.vertical ? height : width
