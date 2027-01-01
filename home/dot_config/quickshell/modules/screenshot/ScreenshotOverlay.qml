@@ -203,8 +203,18 @@ Item {
         }
     }
 
-    EdgePanel {
+    FrameInfo {
+        id: ring
+
+        side: root.hasBar ? Settings.shownSide : ""
+    }
+
+    FrameSlot {
         id: toolbar
+
+        info: ring
+        modal: false
+        progress: 1
 
         // Un segmento más (Audio) cuando se graba.
         readonly property int count: root.modes.length + (root.recording ? 1 : 0)
@@ -212,10 +222,8 @@ Item {
         // Pegado abajo, o arriba si la barra ocupa el borde de abajo.
         side: root.hasBar && Settings.shownSide === "bottom" ? "top" : "bottom"
         visible: root.showToolbar && !root.dragActive
-        contentWidth: cells.width
-        contentHeight: 36
-        x: Math.round((parent.width - width) / 2)
-        y: side === "top" ? 0 : parent.height - height
+        contentWidth: cells.width + 16
+        contentHeight: 36 + 16
 
         // Absorbe el ratón para que no llegue a la selección de detrás.
         MouseArea {
@@ -227,7 +235,9 @@ Item {
         Row {
             id: cells
 
-            height: parent.height
+            x: 8
+            y: 8
+            height: 36
 
             Repeater {
                 model: toolbar.count

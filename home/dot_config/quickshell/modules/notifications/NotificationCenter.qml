@@ -2,15 +2,9 @@ import QtQuick
 import qs.components
 import qs.services
 
-Rectangle {
+// Historial de notificaciones; el fondo es el propio marco.
+Item {
     id: root
-
-    signal closeRequested
-
-    radius: 8
-    color: "#1a1b26"
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.14)
 
     function ago(ms) {
         const min = Math.floor((Date.now() - ms) / 60000);
@@ -24,7 +18,6 @@ Rectangle {
 
     Item {
         anchors.fill: parent
-        anchors.margins: 1
         clip: true
 
         PanelHead {

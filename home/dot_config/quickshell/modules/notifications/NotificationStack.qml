@@ -1,57 +1,38 @@
 import QtQuick
-import qs.components
-import qs.services
 
-// Pila de notificaciones pegada al borde superior o inferior, fusionada con el marco (o con la barra).
-Rectangle {
+// Pila de notificaciones; el fondo es el propio marco.
+Item {
     id: root
 
     required property var model
-    property string from: "top"
-    property bool onBar: false
-    readonly property bool fromTop: from === "top"
-    readonly property real fillet: 10
+    property bool fromTop: true
     readonly property real pad: 8
-    readonly property real ring: onBar ? 0 : Settings.frame
-    // Pegada a un costado, llega hasta su marco (o su barra) y se funde con él; sideRing es lo que mide ese aro.
+    // Grosor del aro (cero a pantalla completa) y si la barra ocupa el borde del que sale o el costado al que se pega.
+    property real ring: 0
+    property bool onBar: false
+    property bool sideOnBar: false
     property bool flushStart: false
     property bool flushEnd: false
-    property real sideRing: 0
-    readonly property real startExtra: flushStart ? sideRing : 0
-    readonly property real endExtra: flushEnd ? sideRing : 0
     // Donde toca la barra no hay relleno y donde toca el marco el aro cuenta como parte de él: así el borde no se ve más grueso.
-    readonly property real startPad: flushStart ? (sideRing === 0 ? 0 : Math.max(0, pad - sideRing)) : pad
-    readonly property real endPad: flushEnd ? (sideRing === 0 ? 0 : Math.max(0, pad - sideRing)) : pad
-    readonly property real nearPad: onBar ? 0 : Math.max(0, pad - ring)
+    readonly property real flushPad: sideOnBar ? 0 : Math.max(0, pad - ring)
+    readonly property real startPad: flushStart ? flushPad : pad
+    readonly property real endPad: flushEnd ? flushPad : pad
+    readonly property real nearPad: onBar ? 0 : pad
     // Se conserva al vaciarse para que el panel no se encoja mientras se repliega.
     property real listHeight: 0
 
-    implicitWidth: 380 + startPad + endPad + startExtra + endExtra
-    implicitHeight: listHeight + pad + ring + nearPad
-    topLeftRadius: fromTop || flushStart ? 0 : fillet
-    topRightRadius: fromTop || flushEnd ? 0 : fillet
-    bottomLeftRadius: fromTop && !flushStart ? fillet : 0
-    bottomRightRadius: fromTop && !flushEnd ? fillet : 0
-    color: "#1a1b26"
+    implicitWidth: 380 + startPad + endPad
+    implicitHeight: listHeight + pad + nearPad
 
     Behavior on listHeight {
         NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
     }
 
-    EdgeFillets {
-        side: root.fromTop ? "top" : "bottom"
-        ring: root.ring
-        radius: root.fillet
-        flushStart: root.flushStart
-        flushEnd: root.flushEnd
-        sideRing: root.sideRing
-    }
-
     ListView {
         id: list
 
-        x: root.startPad + root.startExtra
-        y: root.fromTop ? root.ring + root.nearPad : root.pad
+        x: root.startPad
+        y: root.fromTop ? root.nearPad : root.pad
         width: 380
         height: root.listHeight
         interactive: false

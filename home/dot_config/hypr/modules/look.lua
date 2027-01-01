@@ -3,7 +3,7 @@ local colors = require("modules.colors")
 hl.config({
     general = {
         gaps_in  = 4,
-        gaps_out = 12,
+        gaps_out = 15,
 
         border_size = 0,
 

@@ -7,11 +7,17 @@ import Quickshell.Widgets
 import qs.components
 import qs.services
 
-// Contenido del panel fusionado con el borde (ver EdgePanel): ocupa todo el hueco que le da.
+// Selector de fondos; el fondo del panel es el propio marco y ocupa todo el hueco que le da.
 Item {
     id: root
 
     signal closeRequested
+
+    property bool open: false
+    onOpenChanged: {
+        if (open)
+            reset();
+    }
 
     readonly property string folder: Quickshell.env("HOME") + "/Pictures/wallpapers"
     readonly property string thumbDir: Quickshell.cachePath("wallpapers-1280")
@@ -40,13 +46,14 @@ Item {
     }
 
     // Miniaturas en disco: decodificar originales de 4K en cada apertura es lo que hacía lenta la carga.
+    // Hay un selector por monitor: se escriben aparte y se renombran para que no se pisen.
     Process {
         id: thumbs
 
         running: true
         command: ["sh", "-c", `mkdir -p "$DST"
 find "$SRC" -maxdepth 1 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.gif' \\) -print0 |
-xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt "$1" ] || nice ffmpeg -v error -y -i "$1" -frames:v 1 -vf scale=1280:-2 -q:v 2 "$o"' _`]
+xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt "$1" ] || { nice ffmpeg -v error -y -i "$1" -frames:v 1 -vf scale=1280:-2 -q:v 2 -f mjpeg "$o.$$" && mv "$o.$$" "$o"; }' _`]
         environment: ({ SRC: root.folder, DST: root.thumbDir })
         onExited: root.thumbsVersion++
     }

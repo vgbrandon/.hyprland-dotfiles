@@ -7,10 +7,14 @@ Item {
     id: root
 
     property bool atTop: false
-    readonly property real ring: Settings.frame
-    readonly property real amplitude: 45
+    property real ring: Settings.frame
+    // 0 recogido en la línea del marco, 1 a toda altura.
+    property real progress: 1
+    readonly property real crest: 45
+    readonly property real amplitude: crest * progress
 
-    height: amplitude + 3 + ring
+    height: crest + 3 + ring
+    visible: progress > 0
 
     // Línea base: donde acaba el aro; el relleno baja hasta el borde de la pantalla.
     readonly property real base: atTop ? ring : height - ring
@@ -37,6 +41,9 @@ Item {
 
     // Curvas cóncavas de unión con el aro, como en los demás paneles fusionados: del color del marco, para que la esquina sea una sola pieza.
     readonly property string joins: {
+        // A pantalla completa no hay marco al que unirse.
+        if (!visible || ring === 0)
+            return "";
         const r = fillet;
         return `M0,${edge} L0,${wall} L${startRing},${wall} A${r},${r} 0 0 ${sweep} ${x0},${base} L${x0},${edge} Z`
             + ` M${width},${edge} L${width},${wall} L${width - endRing},${wall} A${r},${r} 0 0 ${1 - sweep} ${x1},${base} L${x1},${edge} Z`;
@@ -44,6 +51,8 @@ Item {
 
     // Cuerpo de la onda según el diseño, entre las dos uniones, apoyado en el borde de la pantalla.
     readonly property string outline: {
+        if (!visible)
+            return "";
         const n = Cava.bars;
         const dir = atTop ? 1 : -1;
         const step = (x1 - x0) / (n - 1);
