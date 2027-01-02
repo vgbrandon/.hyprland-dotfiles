@@ -72,7 +72,7 @@ Hay dos recuentos de la rueda de color. En uno cada píxel pesa según su croma,
   |---|---|---|
   | `text` | 79 | Texto normal. Por encima de 90 deslumbra en sesiones largas |
   | `text_dim` | 57 | Texto secundario, palabras clave y puntuación |
-  | `comment` | 45 | Comentarios: se leen sin competir con el código |
+  | `comment` | 45 | Comentarios y texto atenuado de la terminal: se leen sin competir con el resto |
   | `text_faint` | 24 | Adornos: números de línea, autor de la línea |
 
 ### Acentos
