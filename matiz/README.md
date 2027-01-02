@@ -1,0 +1,197 @@
+# matiz
+
+Genera la paleta del escritorio a partir de una imagen. Nombre provisional.
+
+Por ahora solo muestra la paleta: no escribe archivos ni cambia ningún programa.
+
+```
+cargo run --release -- show <imagen>          # muestras de color en la terminal
+cargo run --release -- show --json <imagen>   # para otros programas
+cargo test
+```
+
+Lee JPEG, PNG, WebP y GIF.
+
+## Objetivos
+
+1. **Legible siempre**, sea cual sea la imagen.
+2. **Fiel a la imagen**: el tema debe parecer sacado de ella.
+3. **Coherente**: los colores combinan entre sí.
+4. **Con significado estable**: un error se ve como un error con cualquier fondo.
+
+Cuando chocan, manda el primero de la lista que esté en juego.
+
+## Cómo funciona
+
+| Paso | Archivo | Qué hace |
+|---|---|---|
+| Análisis | `src/extract.rs` | Reduce la imagen a 256 px y reparte sus tonos en una rueda de 360° |
+| Armonía | `src/harmony.rs` | Busca la plantilla de Matsuda que mejor explica esos tonos |
+| Paleta | `src/scheme.rs` | Asigna tono, claridad y croma a cada papel |
+| Color | `src/color.rs` | Conversiones sRGB ↔ OKLCH, contraste y ajuste a la gama |
+
+### Análisis
+
+Hay dos recuentos de la rueda de color. En uno cada píxel pesa según su croma, y gana lo que ocupa **superficie**: de ahí sale el tono del fondo. En el otro pesa el croma al cuadrado, y gana lo **vivo**: de ahí salen los acentos. Los píxeles casi negros, casi blancos o casi grises apenas cuentan, porque su tono no se ve.
+
+### Fondo y texto
+
+- El fondo tiene claridad fija (0,215) y un tinte leve del tono dominante, con croma máximo de 0,03.
+- Las superficies son el mismo tinte con otras claridades.
+- Los textos tenue y muy tenue se aclaran hasta alcanzar un contraste mínimo.
+
+### Acentos
+
+- El principal se elige por presencia y viveza, con ventaja si contrasta con el tono del fondo.
+- El secundario y el terciario son otros tonos de la imagen, movidos 30° como máximo para encajar en la armonía. Si no hay bastantes, salen de la plantilla.
+- La claridad se acerca un 30 % a la que da el color más puro de cada tono. Con una claridad única, el rojo se vuelve salmón y el amarillo, mostaza.
+
+### Colores con significado
+
+Rojo, naranja, amarillo, verde, cian, azul y magenta parten de tonos fijos y se acercan al acento 10° como máximo.
+
+### Garantías comprobadas por las pruebas
+
+Se recorre toda la rueda de color con cuatro niveles de croma:
+
+| Par | Contraste WCAG mínimo |
+|---|---|
+| Texto sobre superficie elevada | 7 |
+| Texto tenue sobre fondo | 5,9 |
+| Acentos y colores de terminal sobre fondo | 4,9 |
+| Texto sobre acento | 5 |
+
+El texto muy tenue busca 3,2: sirve para comentarios y adornos, no para información necesaria.
+
+## Teorías usadas
+
+| Teoría | Para qué | Límite |
+|---|---|---|
+| OKLCH (Ottosson) | Cambiar tono, claridad y croma por separado | Describe colores aislados, no lo que los rodea |
+| Contraste WCAG 2 | Legibilidad | Poco preciso con fondos oscuros |
+| Contrastes de tono y cantidad (Itten) | Fondo amplio y apagado, acento pequeño y vivo | Es una guía, no una fórmula |
+| Plantillas de Matsuda, ajustadas como Cohen-Or et al. (2006) | Elegir secundario y terciario | Solo miran el tono |
+
+Las plantillas son un criterio, no una prueba de belleza: O'Donovan et al. (2011) encontraron que predicen mal qué paletas prefiere la gente. Por eso la imagen manda y la plantilla solo ajusta.
+
+## Limitaciones medidas
+
+Medidas con 42 fondos reales y algunas imágenes sintéticas:
+
+- **El acento se confunde con el rojo de error en 16 de 42 fondos** (distancia OKLab menor que 0,05). Los fondos rojos, rosas y naranjas son frecuentes.
+- **Un detalle vivo sobre una imagen gris pierde el color.** El croma de los acentos se multiplica por el croma medio de toda la imagen. Con un cuadro rojo puro sobre gris:
+
+  | Superficie del rojo | Acento |
+  |---|---|
+  | 10 % | `#ed796c` |
+  | 3 % | `#ba9792` |
+  | 1 % | `#a99d9b` |
+
+- **En imágenes casi grises los acentos no se distinguen entre sí** (2 de 42): los tres acaban en el mismo gris.
+- **Azul y magenta de la terminal quedan cerca** en imágenes poco saturadas (distancia mínima 0,073).
+
+## Qué se puede mejorar
+
+### Prioridad alta
+
+- [ ] **Detalle vivo sobre gris.** Decidir el croma del acento por el del propio detalle, no por la media de la imagen. El fondo sí debe seguir la media.
+- [ ] **Separar acento y error.** Si están demasiado cerca, mover el rojo de error en tono o claridad, o dar el acento al segundo tono de la imagen. Añadir una prueba de distancia mínima.
+- [ ] **Distancia mínima entre colores de terminal**, no solo contraste con el fondo.
+
+### Fidelidad a la imagen
+
+- [ ] **Importancia visual.** Hoy un píxel de una esquina pesa igual que uno de la cara del personaje. Dar más peso al sujeto, al centro o a las zonas con más contraste.
+- [ ] **Agrupar en tres dimensiones.** La rueda solo ve tonos: no distingue un marrón de un naranja ni un azul marino de un celeste. Agrupar en OKLab conservaría también su claridad.
+- [ ] **Conservar el carácter.** Una imagen pastel y una de neón con los mismos tonos deberían dar temas distintos. Hoy solo cambia algo el croma.
+- [ ] **Perfiles de color.** Se supone sRGB; una imagen en Display P3 o Adobe RGB se lee algo apagada.
+- [ ] **GIF animados.** Solo cuenta el primer fotograma.
+- [ ] **Varios monitores.** Falta decidir qué imagen manda si cada pantalla tiene un fondo distinto.
+
+### Armonía
+
+- [ ] **Armonía de claridad y croma.** Matsuda también clasificó los tonos en ese sentido, y aquí solo se usan sus plantillas de tono.
+- [ ] **No perder un tono importante.** Al encajar la plantilla puede salir un color que está en la imagen: en los fondos de prueba, a veces el naranja cede su sitio a un rosa. Medir la pérdida y preferir el tono real si es grande.
+- [ ] **Comparar ruedas.** Las plantillas se pensaron para otra rueda de color; aquí se aplican sobre los tonos de OKLCH, donde los ángulos no coinciden.
+- [ ] **Revisar los valores elegidos a ojo**: `WIDTH_COST`, `MAX_MISS`, `MAX_SHIFT` y `DISTINCT`.
+- [ ] **Plantillas i e I.** Se ensanchan a V y X porque no caben tres acentos distintos. Otra salida es un tema de un solo tono, con acentos que varíen en claridad y croma.
+
+### Imágenes monocromáticas
+
+Son dos casos distintos, y conviene tratarlos aparte.
+
+**Sin color (blanco y negro).** El tema sale neutro, sin inventar un tono:
+
+- [ ] Diferenciar los acentos por claridad, ya que no pueden hacerlo por tono.
+- [ ] Permitir un acento elegido por el usuario.
+- [ ] No amplificar el ruido: en un JPEG gris, un matiz residual de compresión puede decidir el tinte.
+- [ ] Evitar el salto entre «gris» y «con color»: dos imágenes casi iguales no deberían dar temas muy distintos.
+
+**Un solo tono (todo azul, sepia).** Hay color, pero no variedad:
+
+- [ ] Dar más peso a la diferencia de claridad que a tonos vecinos que la imagen no tiene.
+- [ ] Ofrecer un acento complementario como opción, para quien prefiera contraste a fidelidad.
+
+### Temas más serios y elegantes
+
+Lo que suele dar aspecto sobrio es la contención: menos croma, menos colores y más aire entre claridades. Se plantea como variantes de la misma paleta:
+
+| Variante | Idea |
+|---|---|
+| `natural` | La actual |
+| `sobria` | Croma de los acentos a la mitad, fondo casi neutro y un solo acento visible |
+| `tinta` | Fondo más oscuro y neutro, texto algo cálido y acento solo en lo activo |
+| `viva` | Más croma y fondo más teñido |
+
+- [ ] Usar el acento en poca superficie. La regla 60-30-10 (fondo, superficies, acento) es un buen punto de partida.
+- [ ] Apagar también los colores con significado en `sobria`, sin perder su distancia mínima.
+- [ ] Evitar tintes que ensucian el fondo: amarillos y verdes muy oscuros tienden a verse oliva o barro. Reducir el croma del fondo según el tono.
+- [ ] Ajustar la intensidad con un número, además de las variantes.
+
+### Lo que las teorías no cubren
+
+- **Contraste simultáneo.** Un gris junto a un azul parece amarillento. Aquí cada color se calcula sin mirar a sus vecinos.
+- **Color y brillo percibidos** (efecto Helmholtz-Kohlrausch). Los colores muy saturados parecen más claros de lo que dice OKLCH, así que un acento azul o magenta puede destacar más que otro de igual claridad.
+- **Tamaño.** El mismo color se ve más débil en un icono fino que en un botón relleno.
+- **Entorno.** El fondo ideal cambia con la luz de la habitación, el brillo del monitor y la luz nocturna, que apaga los azules.
+- **Transparencias.** El contraste se garantiza sobre fondo sólido; sobre un panel translúcido depende de la imagen de detrás.
+- **Gusto y asociación.** Ninguna fórmula sabe que unas hojas rojas sugieren otoño o que un personaje tiene un color propio. Hace falta poder corregir el resultado a mano.
+
+### Accesibilidad
+
+- [ ] **APCA** además de WCAG, que se ajusta mejor a texto claro sobre fondo oscuro.
+- [ ] **Daltonismo.** Simular las formas más comunes y comprobar que rojo y verde se distinguen, al menos por claridad.
+- [ ] **Variante de alto contraste.**
+
+### Modo claro
+
+Está previsto como otra tabla `Tones`, pero no basta con invertir claridades:
+
+- [ ] `lighten_to_contrast` solo aclara; hace falta la operación contraria.
+- [ ] Los acentos deben ser más oscuros, y el amarillo pierde su aspecto al oscurecerlo.
+- [ ] Las superficies elevadas se distinguen por sombra más que por claridad.
+- [ ] Los 16 colores de la terminal necesitan su propia asignación.
+
+### Control y evaluación
+
+- [ ] Fijar o corregir a mano el acento de una imagen y recordarlo.
+- [ ] Elegir entre varios acentos candidatos en vez de recibir solo uno.
+- [ ] Suavizar la transición entre un tema y el siguiente.
+- [ ] Conjunto fijo de imágenes de referencia, con licencia libre, para ver qué cambia con cada ajuste.
+- [ ] Hoja comparativa de antes y después como parte del proyecto.
+
+## Siguientes etapas
+
+1. Plantillas: archivo de configuración, plantilla → destino y comando de recarga, para adaptar cualquier programa.
+2. Integración con quickshell y Hyprland, con cambio automático al elegir fondo.
+3. kitty, Zed, GTK, Qt y Firefox.
+4. Modo claro.
+5. Repositorio propio.
+
+## Referencias
+
+- Björn Ottosson, *A perceptual color space for image processing* (2020).
+- Yutaka Matsuda, *Color Design* (1995).
+- Cohen-Or, Sorkine, Gal, Leyvand y Xu, *Color Harmonization* (SIGGRAPH 2006).
+- O'Donovan, Agarwala y Hertzmann, *Color Compatibility from Large Datasets* (SIGGRAPH 2011).
+- Johannes Itten, *El arte del color* (1961).
+- WCAG 2.2, criterio 1.4.3 (contraste mínimo).
