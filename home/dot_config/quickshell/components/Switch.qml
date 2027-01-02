@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 // Interruptor de píldora para las ventanas de ajustes.
 Rectangle {
@@ -11,9 +12,9 @@ Rectangle {
     width: 38
     height: 20
     radius: height / 2
-    color: checked ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.12)
+    color: checked ? Theme.accent : Theme.fg(0.12)
     border.width: 1
-    border.color: checked ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
+    border.color: checked ? Theme.accent : Theme.fg(0.14)
 
     Behavior on color { ColorAnimation { duration: 140 } }
 
@@ -23,7 +24,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 7
-        color: root.checked ? "#1a1b26" : "#ffffff"
+        color: root.checked ? Theme.background : Theme.text
 
         Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
     }

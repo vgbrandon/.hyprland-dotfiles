@@ -29,7 +29,7 @@ PanelFrame {
 
     // Del azul al amarillo y al rojo según la carga.
     function tint(v) {
-        return v > 0.9 ? "#f7768e" : v > 0.7 ? "#e0af68" : "#7aa2f7";
+        return v > 0.9 ? Theme.red : v > 0.7 ? Theme.yellow : Theme.accent;
     }
 
     // Título de sección: nombre a la izquierda, cifra principal a la derecha y un detalle debajo.
@@ -38,7 +38,7 @@ PanelFrame {
 
         property string label
         property string value
-        property color valueColor: "#ffffff"
+        property color valueColor: Theme.text
         property string detail
 
         width: parent ? parent.width : 0
@@ -48,7 +48,7 @@ PanelFrame {
             x: 18
             y: 12
             text: head.label
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 10
         }
 
@@ -56,7 +56,7 @@ PanelFrame {
             x: 18
             y: 24
             text: head.detail
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 11
         }
 
@@ -100,7 +100,7 @@ PanelFrame {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: bar.label
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 11
         }
 
@@ -110,7 +110,7 @@ PanelFrame {
             width: parent.width - 62 - 118
             height: 4
             radius: 2
-            color: Qt.rgba(1, 1, 1, 0.08)
+            color: Theme.fg(0.08)
 
             Rectangle {
                 width: parent.width * Math.max(0, Math.min(bar.value, 1))
@@ -179,7 +179,7 @@ PanelFrame {
                     Rectangle {
                         anchors.fill: parent
                         radius: 1
-                        color: Qt.rgba(1, 1, 1, 0.08)
+                        color: Theme.fg(0.08)
                     }
 
                     Rectangle {
@@ -212,7 +212,7 @@ PanelFrame {
         Chart {
             graph.values: Stats.memHistory
             graph.max: 1
-            graph.color: "#bb9af7"
+            graph.color: Theme.magenta
         }
 
         Bar {
@@ -247,7 +247,7 @@ PanelFrame {
         Chart {
             graph.values: Stats.gpuHistory
             graph.max: 1
-            graph.color: "#9ece6a"
+            graph.color: Theme.green
         }
     }
 
@@ -269,7 +269,7 @@ PanelFrame {
 
             graph.values: Stats.netDownHistory
             graph.max: peak
-            graph.color: "#7dcfff"
+            graph.color: Theme.cyan
 
             Graph {
                 x: 18
@@ -277,7 +277,7 @@ PanelFrame {
                 height: parent.height
                 values: Stats.netUpHistory
                 max: parent.peak
-                color: "#e0af68"
+                color: Theme.yellow
             }
         }
     }
@@ -294,7 +294,7 @@ PanelFrame {
             x: 18
             bottomPadding: 6
             text: "PROCESOS"
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 10
         }
 
@@ -332,7 +332,7 @@ PanelFrame {
                     width: 50
                     horizontalAlignment: Text.AlignRight
                     text: proc.modelData.mem.toFixed(1) + "% ram"
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: Theme.fg(0.45)
                     font.pixelSize: 10
                 }
             }

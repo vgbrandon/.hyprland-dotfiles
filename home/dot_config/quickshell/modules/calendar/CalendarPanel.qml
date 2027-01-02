@@ -1,5 +1,6 @@
 import QtQuick
 import qs.components
+import qs.services
 
 PanelFrame {
     id: root
@@ -29,7 +30,7 @@ PanelFrame {
 
         width: 26
         horizontalAlignment: Text.AlignHCenter
-        color: arrowHover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+        color: arrowHover.hovered ? Theme.text : Theme.fg(0.45)
         font.pixelSize: 15
 
         HoverHandler {
@@ -57,7 +58,7 @@ PanelFrame {
 
             MonoText {
                 text: root.shown.getFullYear()
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
                 font.pixelSize: 15
             }
         }
@@ -84,7 +85,7 @@ PanelFrame {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: root.locale.dayName((index + 1) % 7, Locale.ShortFormat).toLowerCase()
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
                 font.pixelSize: 10
             }
         }
@@ -114,15 +115,15 @@ PanelFrame {
                     width: 30
                     height: 26
                     radius: 6
-                    color: day.isToday ? Qt.rgba(0.48, 0.64, 0.97, 0.15) : Qt.rgba(1, 1, 1, dayHover.hovered ? 0.05 : 0)
+                    color: day.isToday ? Theme.tint(0.15) : Theme.fg(dayHover.hovered ? 0.05 : 0)
                     border.width: day.isToday ? 1 : 0
-                    border.color: "#7aa2f7"
+                    border.color: Theme.accent
                 }
 
                 MonoText {
                     anchors.centerIn: parent
                     text: day.date.getDate()
-                    color: day.isToday ? "#7aa2f7" : day.inMonth ? (day.weekend ? Qt.rgba(1, 1, 1, 0.45) : "#ffffff") : Qt.rgba(1, 1, 1, 0.18)
+                    color: day.isToday ? Theme.accent : day.inMonth ? (day.weekend ? Theme.fg(0.45) : Theme.text) : Theme.fg(0.18)
                     font.bold: day.isToday
                 }
 
@@ -141,7 +142,7 @@ PanelFrame {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: root.today.toLocaleDateString(root.locale, "dddd, d MMMM").toLowerCase()
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 11
         }
 
@@ -150,7 +151,7 @@ PanelFrame {
             anchors.rightMargin: 18
             anchors.verticalCenter: parent.verticalCenter
             text: "hoy"
-            color: "#7aa2f7"
+            color: Theme.accent
             opacity: todayHover.hovered ? 0.7 : 1
 
             HoverHandler {

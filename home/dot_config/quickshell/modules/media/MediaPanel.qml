@@ -36,7 +36,7 @@ PanelFrame {
             anchors.centerIn: parent
             text: ctl.glyph
             font.pixelSize: ctl.size
-            color: ctl.lit || (hover.hovered && ctl.on) ? "#7aa2f7" : "#ffffff"
+            color: ctl.lit || (hover.hovered && ctl.on) ? Theme.accent : Theme.text
         }
 
         HoverHandler { id: hover; cursorShape: ctl.on ? Qt.PointingHandCursor : Qt.ArrowCursor }
@@ -50,7 +50,7 @@ PanelFrame {
         bottomPadding: 22
         horizontalAlignment: Text.AlignHCenter
         text: "nada en reproducción"
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
     }
 
     Item {
@@ -69,13 +69,13 @@ PanelFrame {
             Rectangle {
                 anchors.fill: parent
                 radius: 4
-                color: Qt.rgba(1, 1, 1, 0.08)
+                color: Theme.fg(0.08)
 
                 MonoText {
                     anchors.centerIn: parent
                     text: "\udb81\udf5a"
                     font.pixelSize: 22
-                    color: Qt.rgba(1, 1, 1, 0.3)
+                    color: Theme.fg(0.3)
                 }
             }
 
@@ -124,7 +124,7 @@ PanelFrame {
                 width: parent.width
                 text: root.player?.trackArtist ?? ""
                 visible: text !== ""
-                color: Qt.rgba(1, 1, 1, 0.7)
+                color: Theme.fg(0.7)
                 elide: Text.ElideRight
             }
 
@@ -132,7 +132,7 @@ PanelFrame {
                 width: parent.width
                 text: root.player?.trackAlbum ?? ""
                 visible: text !== ""
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
                 font.pixelSize: 11
                 elide: Text.ElideRight
             }
@@ -148,7 +148,7 @@ PanelFrame {
             x: 16
             anchors.verticalCenter: parent.verticalCenter
             text: root.clock(root.player?.position ?? 0)
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 10
         }
 
@@ -170,7 +170,7 @@ PanelFrame {
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             text: root.clock(root.player?.length ?? 0)
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 10
         }
     }
@@ -245,7 +245,7 @@ PanelFrame {
 
                     text: modelData.identity
                     font.pixelSize: 11
-                    color: modelData === root.player ? "#7aa2f7" : chipHover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                    color: modelData === root.player ? Theme.accent : chipHover.hovered ? Theme.text : Theme.fg(0.45)
 
                     HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: Media.choose(chip.modelData) }

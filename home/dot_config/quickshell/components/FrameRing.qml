@@ -24,7 +24,7 @@ Item {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            fillColor: "#1a1b26"
+            fillColor: Theme.background
             strokeWidth: -1
             fillRule: ShapePath.OddEvenFill
 

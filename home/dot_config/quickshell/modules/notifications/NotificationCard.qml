@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import qs.components
+import qs.services
 
 Rectangle {
     id: root
@@ -26,9 +27,9 @@ Rectangle {
     }
     implicitHeight: 66
     radius: 8
-    color: hover.hovered ? "#2a2b3a" : "#212230"
+    color: hover.hovered ? Theme.surfaceHigh : Theme.surface
     border.width: 1
-    border.color: root.critical ? Qt.rgba(0.97, 0.46, 0.56, 0.7) : Qt.rgba(1, 1, 1, 0.14)
+    border.color: root.critical ? Qt.alpha(Theme.red, 0.7) : Theme.fg(0.14)
 
     // Las críticas no caducan; el resto se cierra solo, y se pausa con el ratón encima.
     Timer {
@@ -51,7 +52,7 @@ Rectangle {
         width: parent.width - 62 - 70
         text: root.notification?.summary ?? ""
         elide: Text.ElideRight
-        color: root.critical ? "#f7768e" : "#ffffff"
+        color: root.critical ? Theme.red : Theme.text
         font.bold: true
     }
 
@@ -62,7 +63,7 @@ Rectangle {
         text: root.notification?.body ?? ""
         elide: Text.ElideRight
         textFormat: Text.PlainText
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
         font.pixelSize: 11
     }
 
@@ -71,7 +72,7 @@ Rectangle {
         anchors.rightMargin: 14
         y: 15
         text: "ahora"
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
         font.pixelSize: 10
     }
 

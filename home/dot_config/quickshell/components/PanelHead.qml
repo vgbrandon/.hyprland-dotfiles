@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 // Cabecera de 44 px: título a la izquierda; a la derecha un texto o un interruptor off / on.
 Item {
@@ -33,7 +34,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
 
-        MonoText { visible: !root.switchable && root.side !== ""; text: root.side; color: Qt.rgba(1, 1, 1, 0.45) }
+        MonoText { visible: !root.switchable && root.side !== ""; text: root.side; color: Theme.fg(0.45) }
 
         TextSwitch {
             visible: root.switchable

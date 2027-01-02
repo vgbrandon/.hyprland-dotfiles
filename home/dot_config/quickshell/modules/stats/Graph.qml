@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 // Línea con área bajo ella; las muestras más nuevas a la derecha. max <= 0 escala al mayor valor.
 Canvas {
@@ -7,18 +8,20 @@ Canvas {
     property var values: []
     property int size: 60
     property real max: 1
-    property color color: "#7aa2f7"
+    property color color: Theme.accent
     readonly property real ceiling: max > 0 ? max : Math.max(1, ...values) * 1.15
 
     onValuesChanged: requestPaint()
     onColorChanged: requestPaint()
+    readonly property color grid: Theme.fg(0.06)
+    onGridChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
 
     onPaint: {
         const ctx = getContext("2d");
         ctx.clearRect(0, 0, width, height);
-        ctx.strokeStyle = Qt.rgba(1, 1, 1, 0.06);
+        ctx.strokeStyle = grid;
         ctx.lineWidth = 1;
         for (const q of [0.25, 0.5, 0.75]) {
             const y = Math.round(height * q) + 0.5;

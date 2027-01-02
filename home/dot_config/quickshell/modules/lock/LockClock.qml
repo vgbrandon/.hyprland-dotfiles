@@ -25,7 +25,7 @@ Column {
     MonoText {
         anchors.horizontalCenter: parent.horizontalCenter
         text: Qt.locale("es_ES").toString(clock.date, "dddd, d 'de' MMMM").toLowerCase()
-        color: Qt.rgba(1, 1, 1, 0.6)
+        color: Theme.fg(0.6)
         font.pixelSize: 12
     }
 }

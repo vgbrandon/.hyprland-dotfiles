@@ -23,7 +23,7 @@ PanelFrame {
 
         signal stepped(int delta)
 
-        color: hover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+        color: hover.hovered ? Theme.text : Theme.fg(0.45)
         font.pixelSize: 14
         padding: 4
 
@@ -50,14 +50,14 @@ PanelFrame {
             text: NightLight.temperature + "k"
             font.pixelSize: 30
             font.bold: true
-            color: NightLight.active ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+            color: NightLight.active ? Theme.accent : Theme.fg(0.45)
         }
 
         MonoText {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 56
             text: root.describe(NightLight.temperature) + (NightLight.active && !NightLight.manual ? " · por horario" : "")
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 11
         }
 
@@ -86,7 +86,7 @@ PanelFrame {
             MonoText { anchors.verticalCenter: parent.verticalCenter; text: NightLight.clock(NightLight.from) }
             Step { text: "›"; onStepped: d => NightLight.setWindow(NightLight.from + d, NightLight.to) }
 
-            MonoText { anchors.verticalCenter: parent.verticalCenter; text: "→"; color: Qt.rgba(1, 1, 1, 0.45) }
+            MonoText { anchors.verticalCenter: parent.verticalCenter; text: "→"; color: Theme.fg(0.45) }
 
             Step { text: "‹"; delta: -30; onStepped: d => NightLight.setWindow(NightLight.from, NightLight.to + d) }
             MonoText { anchors.verticalCenter: parent.verticalCenter; text: NightLight.clock(NightLight.to) }

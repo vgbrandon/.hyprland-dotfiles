@@ -65,7 +65,7 @@ PanelFrame {
             anchors.rightMargin: 18
             anchors.verticalCenter: parent.verticalCenter
             text: "󰈀"
-            color: "#7aa2f7"
+            color: Theme.accent
             font.pixelSize: 14
         }
     }
@@ -81,7 +81,7 @@ PanelFrame {
         MonoText {
             anchors.centerIn: parent
             text: parent.message
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
         }
     }
 
@@ -112,7 +112,7 @@ PanelFrame {
             Rectangle {
                 width: parent.width
                 height: root.rowHeight
-                color: Qt.rgba(1, 1, 1, tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
+                color: Theme.fg(tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
             }
 
             SelectBar {
@@ -127,7 +127,7 @@ PanelFrame {
                 width: parent.width - 24 - 18 - (state.visible ? state.width + 10 : 0) - sig.width - 10 - (lock.visible ? 22 : 0)
                 text: row.modelData.name
                 elide: Text.ElideRight
-                color: row.modelData.connected ? "#7aa2f7" : "#ffffff"
+                color: row.modelData.connected ? Theme.accent : Theme.text
             }
 
             MonoText {
@@ -137,7 +137,7 @@ PanelFrame {
                 anchors.rightMargin: 18
                 y: (root.rowHeight - height) / 2
                 text: NetworkState.signalIcon(row.modelData.signalStrength)
-                color: row.modelData.connected ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+                color: row.modelData.connected ? Theme.accent : Theme.fg(0.45)
                 font.pixelSize: 14
             }
 
@@ -149,7 +149,7 @@ PanelFrame {
                 y: (root.rowHeight - height) / 2
                 visible: row.secured
                 text: "󰌾"
-                color: Qt.rgba(1, 1, 1, 0.35)
+                color: Theme.fg(0.35)
                 font.pixelSize: 11
             }
 
@@ -161,7 +161,7 @@ PanelFrame {
                 y: (root.rowHeight - height) / 2
                 visible: text !== ""
                 text: row.busy ? "conectando…" : row.modelData.connected ? "conectada" : row.modelData.known ? "guardada" : ""
-                color: row.modelData.connected ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+                color: row.modelData.connected ? Theme.accent : Theme.fg(0.45)
                 font.pixelSize: 11
             }
 
@@ -225,7 +225,7 @@ PanelFrame {
 
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData
-                        color: index === 1 ? "#f7768e" : "#7aa2f7"
+                        color: index === 1 ? Theme.red : Theme.accent
                         opacity: actionHover.hovered ? 0.7 : 1
 
                         HoverHandler {
@@ -258,7 +258,7 @@ PanelFrame {
                 visible: row.asking
                 color: "transparent"
                 border.width: 1
-                border.color: field.activeFocus ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
+                border.color: field.activeFocus ? Theme.accent : Theme.fg(0.14)
 
                 TextInput {
                     id: field
@@ -268,7 +268,7 @@ PanelFrame {
                     anchors.rightMargin: 38
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: peek.shown ? TextInput.Normal : TextInput.Password
-                    color: "#ffffff"
+                    color: Theme.text
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 12
                     // Solo con la clave oculta: en claro, el espaciado deforma el texto.
@@ -290,7 +290,7 @@ PanelFrame {
                         verticalAlignment: Text.AlignVCenter
                         visible: field.text === ""
                         text: "contraseña"
-                        color: Qt.rgba(1, 1, 1, 0.35)
+                        color: Theme.fg(0.35)
                     }
                 }
 
@@ -304,7 +304,7 @@ PanelFrame {
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
                     text: shown ? "󰈈" : "󰈉"
-                    color: shown ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.5)
+                    color: shown ? Theme.accent : Theme.fg(0.5)
                     font.pixelSize: 14
 
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -338,7 +338,7 @@ PanelFrame {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: root.failure
-        color: "#f7768e"
+        color: Theme.red
         font.pixelSize: 11
     }
 }

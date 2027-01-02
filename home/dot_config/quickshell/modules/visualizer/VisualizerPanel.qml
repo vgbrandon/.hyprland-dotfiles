@@ -83,7 +83,7 @@ Item {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            fillColor: "#1a1b26"
+            fillColor: Theme.background
             strokeWidth: -1
 
             PathSvg { path: root.joins }
@@ -98,10 +98,10 @@ Item {
                 x2: 0
                 y2: root.base + (root.atTop ? 1 : -1) * root.peak
 
-                GradientStop { position: 0; color: "#1a1b26" }
-                GradientStop { position: 0.2; color: "#34478a" }
-                GradientStop { position: 0.6; color: "#7aa2f7" }
-                GradientStop { position: 1; color: "#bb9af7" }
+                GradientStop { position: 0; color: Theme.background }
+                GradientStop { position: 0.2; color: Theme.accentDim }
+                GradientStop { position: 0.6; color: Theme.accent }
+                GradientStop { position: 1; color: Theme.secondary }
             }
 
             PathSvg { path: root.outline }

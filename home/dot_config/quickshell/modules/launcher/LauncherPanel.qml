@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import qs.components
+import qs.services
 
 // Contenido del lanzador; el fondo es el propio marco (ver Frame).
 Item {
@@ -145,7 +146,7 @@ Item {
         x: 20
         anchors.verticalCenter: parent.verticalCenter
         text: "›"
-        color: "#7aa2f7"
+        color: Theme.accent
         font.pixelSize: 18
     }
 
@@ -157,8 +158,8 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: 100
         anchors.verticalCenter: parent.verticalCenter
-        color: "#ffffff"
-        selectionColor: Qt.rgba(1, 1, 1, 0.25)
+        color: Theme.text
+        selectionColor: Theme.fg(0.25)
         font.family: "JetBrainsMono Nerd Font"
         font.pixelSize: 15
         clip: true
@@ -191,7 +192,7 @@ Item {
             x: input.contentWidth
             anchors.verticalCenter: parent.verticalCenter
             text: root.ghost
-            color: Qt.rgba(1, 1, 1, 0.28)
+            color: Theme.fg(0.28)
             font: input.font
         }
 
@@ -199,7 +200,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: input.text === "" && !root.match
             text: "buscar aplicaciones…"
-            color: Qt.rgba(1, 1, 1, 0.35)
+            color: Theme.fg(0.35)
             font: input.font
         }
     }
@@ -211,7 +212,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         visible: root.ghost !== ""
         text: "tab"
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
         font.pixelSize: 11
     }
 
@@ -238,7 +239,7 @@ Item {
         MonoText {
             anchors.centerIn: parent
             text: root.match && root.match.glyph ? root.match.glyph : ""
-            color: "#7aa2f7"
+            color: Theme.accent
             font.pixelSize: 20
             opacity: root.match && root.match.glyph ? 1 : 0
             scale: root.match && root.match.glyph ? 1 : 0.6

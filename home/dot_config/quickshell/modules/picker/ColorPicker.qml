@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.components
+import qs.services
 
 // La imagen congelada es un PPM de la pantalla: el color se lee de ahí, así la lupa nunca se ve a sí misma.
 Item {
@@ -107,9 +108,9 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: 8
-            color: "#1a1b26"
+            color: Theme.background
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.14)
+            border.color: Theme.fg(0.14)
         }
 
         Column {
@@ -201,7 +202,7 @@ Item {
                     radius: 6
                     color: root.hex
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.2)
+                    border.color: Theme.fg(0.2)
                 }
 
                 MonoText {

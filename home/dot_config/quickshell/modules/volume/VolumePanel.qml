@@ -17,7 +17,7 @@ Item {
         x: root.horizontal ? 14 : Math.round((root.width - width) / 2)
         y: root.horizontal ? Math.round((root.height - height) / 2) : 14
         text: Audio.icon
-        color: Audio.muted ? Qt.rgba(1, 1, 1, 0.45) : "#ffffff"
+        color: Audio.muted ? Theme.fg(0.45) : Theme.text
         font.pixelSize: 18
     }
 
@@ -27,7 +27,7 @@ Item {
         y: root.horizontal ? Math.round((root.height - height) / 2) : root.height - height - 12
         horizontalAlignment: root.horizontal ? Text.AlignRight : Text.AlignHCenter
         text: Math.round(Audio.volume * 100)
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
         font.pixelSize: 11
     }
 
@@ -42,7 +42,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: root.track / 2
-            color: Qt.rgba(1, 1, 1, 0.2)
+            color: Theme.fg(0.2)
         }
 
         Rectangle {
@@ -50,7 +50,7 @@ Item {
             width: root.horizontal ? parent.width * Audio.volume : parent.width
             height: root.horizontal ? parent.height : parent.height * Audio.volume
             radius: root.track / 2
-            color: Audio.muted ? Qt.rgba(1, 1, 1, 0.3) : "#7aa2f7"
+            color: Audio.muted ? Theme.fg(0.3) : Theme.accent
 
             Behavior on width { NumberAnimation { duration: 90 } }
             Behavior on height { NumberAnimation { duration: 90 } }

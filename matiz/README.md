@@ -2,15 +2,26 @@
 
 Genera la paleta del escritorio a partir de una imagen. Nombre provisional.
 
-Por ahora solo muestra la paleta: no escribe archivos ni cambia ningún programa.
-
 ```
 cargo run --release -- show <imagen>          # muestras de color en la terminal
 cargo run --release -- show --json <imagen>   # para otros programas
+cargo run --release -- apply <imagen>         # guarda la paleta y rellena las plantillas
 cargo test
 ```
 
 Lee JPEG, PNG, WebP y GIF.
+
+## Plantillas
+
+`apply` guarda la paleta en `~/.local/state/matiz/palette.json` y rellena las plantillas de `~/.config/matiz/config.toml`:
+
+```toml
+[[template]]
+input = "templates/zed.json"                  # relativa a ~/.config/matiz
+output = "~/.config/zed/themes/matiz.json"
+```
+
+En la plantilla, `{{ accent }}` es el color (`#rrggbb`) y `{{ accent 20% }}`, el color con esa opacidad (`#rrggbbaa`). Valen todos los nombres que muestra `show --json`, y `ansi0` a `ansi15`. Si una plantilla falla, se avisa con su línea y las demás se generan igual.
 
 ## Objetivos
 
@@ -28,6 +39,7 @@ Cuando chocan, manda el primero de la lista que esté en juego.
 | Análisis | `src/extract.rs` | Reduce la imagen a 256 px y reparte sus tonos en una rueda de 360° |
 | Armonía | `src/harmony.rs` | Busca la plantilla de Matsuda que mejor explica esos tonos |
 | Paleta | `src/scheme.rs` | Asigna tono, claridad y croma a cada papel |
+| Plantillas | `src/template.rs` | Guarda la paleta y genera los archivos de cada programa |
 | Color | `src/color.rs` | Conversiones sRGB ↔ OKLCH, contraste y ajuste a la gama |
 
 ### Análisis
@@ -181,9 +193,9 @@ Está previsto como otra tabla `Tones`, pero no basta con invertir claridades:
 
 ## Siguientes etapas
 
-1. Plantillas: archivo de configuración, plantilla → destino y comando de recarga, para adaptar cualquier programa.
-2. Integración con quickshell y Hyprland, con cambio automático al elegir fondo.
-3. kitty, Zed, GTK, Qt y Firefox.
+1. Comando de recarga por plantilla, para los programas que no vigilan sus archivos.
+2. Hyprland.
+3. kitty, GTK, Qt y Firefox.
 4. Modo claro.
 5. Repositorio propio.
 

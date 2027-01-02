@@ -15,7 +15,7 @@ PanelFrame {
         leftPadding: 18
         topPadding: 12
         bottomPadding: 6
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
         font.pixelSize: 10
     }
 
@@ -30,7 +30,7 @@ PanelFrame {
 
         Rectangle {
             anchors.fill: parent
-            color: Qt.rgba(1, 1, 1, tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
+            color: Theme.fg(tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
         }
 
         HoverHandler {
@@ -78,7 +78,7 @@ PanelFrame {
                 anchors.verticalCenter: parent.verticalCenter
                 text: prow.modelData.name
                 elide: Text.ElideRight
-                color: prow.modelData.connected ? "#7aa2f7" : "#ffffff"
+                color: prow.modelData.connected ? Theme.accent : Theme.text
             }
 
             MonoText {
@@ -89,7 +89,7 @@ PanelFrame {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: prow.modelData.batteryAvailable
                 text: BluetoothState.percent(prow.modelData) + "%"
-                color: BluetoothState.percent(prow.modelData) < 20 ? "#f7768e" : Qt.rgba(1, 1, 1, 0.45)
+                color: BluetoothState.percent(prow.modelData) < 20 ? Theme.red : Theme.fg(0.45)
                 font.pixelSize: 11
             }
         }
@@ -132,7 +132,7 @@ PanelFrame {
         MonoText {
             anchors.centerIn: parent
             text: parent.message
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
         }
     }
 

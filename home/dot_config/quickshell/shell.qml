@@ -616,7 +616,7 @@ ShellRoot {
                 rotation: Settings.vertical ? 90 : 0
                 transformOrigin: Item.TopLeft
                 radius: 0
-                color: "#1a1b26"
+                color: Theme.background
 
                 // Los botones son celdas pegadas dentro del borde de la barra.
                 ClippingRectangle {
@@ -634,7 +634,7 @@ ShellRoot {
                 BarButton {
                     id: logoButton
 
-                    textColor: "#7aa2f7"
+                    textColor: Theme.accent
 
                     // Los extremos se adentran 1 px bajo el borde: el recorte deja ese píxel sin cubrir.
                     anchors.left: parent.left
@@ -659,7 +659,7 @@ ShellRoot {
                 BarButton {
                     id: clockButton
 
-                    textColor: "#ffffff"
+                    textColor: Theme.text
 
                     // En vertical no hay sitio al centro: los botones de la derecha llegan hasta ahí.
                     x: Settings.vertical ? logoButton.width + bar.padding : Math.round((parent.width - width) / 2)
@@ -731,7 +731,7 @@ ShellRoot {
                     fontSize: 14
                     icon: true
                     active: nightPopup.visible
-                    textColor: NightLight.active ? "#ffb86c" : Qt.rgba(1, 1, 1, 0.55)
+                    textColor: NightLight.active ? Theme.orange : Theme.fg(0.55)
                     text: "󰖔"
                     onClicked: {
                         if (nightPopup.visible) {
@@ -770,7 +770,7 @@ ShellRoot {
                     fontSize: 14
                     icon: true
                     active: shell.centerOpen
-                    textColor: NotificationHistory.dnd ? Qt.rgba(1, 1, 1, 0.45) : "#ffffff"
+                    textColor: NotificationHistory.dnd ? Theme.fg(0.45) : Theme.text
                     text: NotificationHistory.dnd ? "" : ""
                     onClicked: {
                         calendar.visible = false;
@@ -796,7 +796,7 @@ ShellRoot {
                         width: 6
                         height: 6
                         radius: 3
-                        color: "#f7768e"
+                        color: Theme.red
                     }
                 }
 
@@ -812,7 +812,7 @@ ShellRoot {
                     fontSize: 14
                     icon: true
                     active: mediaPopup.visible
-                    textColor: Media.player ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                    textColor: Media.player ? Theme.text : Theme.fg(0.45)
                     text: Media.playing ? "\udb81\udc0a" : "\udb81\udf5a"
                     onClicked: {
                         if (mediaPopup.visible) {
@@ -886,7 +886,7 @@ ShellRoot {
                     icon: true
                     active: updatesPopup.visible
                     // Del blanco al amarillo según cuántas actualizaciones hay pendientes.
-                    textColor: Qt.rgba(1 + (0.88 - 1) * Updates.urgency, 1 + (0.69 - 1) * Updates.urgency, 1 + (0.41 - 1) * Updates.urgency, 1)
+                    textColor: Qt.tint(Theme.text, Qt.alpha(Theme.yellow, Updates.urgency))
                     text: "󰮯"
                     onClicked: {
                         if (updatesPopup.visible) {
@@ -971,7 +971,7 @@ ShellRoot {
                     fontSize: Capture.recording ? 13 : 14
                     icon: !Capture.recording
                     active: shell.shotOpen && shell.shotAction === "record"
-                    textColor: Capture.recording ? "#f7768e" : Qt.rgba(1, 1, 1, 0.55)
+                    textColor: Capture.recording ? Theme.red : Theme.fg(0.55)
                     pulse: Capture.recording
                     text: Capture.recording ? "\uf111  " + clock(Capture.seconds) : ""
                     onClicked: {
@@ -1001,7 +1001,7 @@ ShellRoot {
                     fontSize: 14
                     icon: true
                     active: wifiPopup.visible
-                    textColor: NetworkState.available && (NetworkState.active || NetworkState.wiredUp) ? "#ffffff" : Qt.rgba(1, 1, 1, 0.5)
+                    textColor: NetworkState.available && (NetworkState.active || NetworkState.wiredUp) ? Theme.text : Theme.fg(0.5)
                     text: NetworkState.icon
                     onClicked: {
                         if (wifiPopup.visible) {
@@ -1038,7 +1038,7 @@ ShellRoot {
                     fontSize: 14
                     icon: true
                     active: bluetoothPopup.visible
-                    textColor: BluetoothState.on ? "#ffffff" : Qt.rgba(1, 1, 1, 0.5)
+                    textColor: BluetoothState.on ? Theme.text : Theme.fg(0.5)
                     text: BluetoothState.icon
                     onClicked: {
                         if (bluetoothPopup.visible) {
@@ -1075,7 +1075,7 @@ ShellRoot {
                     fontSize: 14
                     icon: true
                     active: audioPopup.visible
-                    textColor: Audio.muted ? "#f7768e" : "#ffffff"
+                    textColor: Audio.muted ? Theme.red : Theme.text
                     text: Audio.icon
                     onClicked: {
                         if (audioPopup.visible) {
@@ -1220,7 +1220,7 @@ ShellRoot {
                 BarButton {
                     id: powerButton
 
-                    textColor: "#f7768e"
+                    textColor: Theme.red
 
                     anchors.right: parent.right
                     anchors.rightMargin: 0
@@ -1269,7 +1269,7 @@ ShellRoot {
                 BarButton {
                     id: dateButton
 
-                    textColor: "#7aa2f7"
+                    textColor: Theme.accent
 
                     anchors.right: settingsButton.left
                     anchors.rightMargin: bar.padding
@@ -1299,7 +1299,7 @@ ShellRoot {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: 18
-                    color: Qt.rgba(1, 1, 1, 0.07)
+                    color: Theme.fg(0.07)
                 }
 
                 }
@@ -1735,7 +1735,7 @@ ShellRoot {
                 height: frameWindow.zone.height + frameWindow.thickness * 2
                 color: "transparent"
                 border.width: frameWindow.thickness
-                border.color: "#f7768e"
+                border.color: Theme.red
             }
         }
     }

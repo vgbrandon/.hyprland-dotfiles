@@ -48,7 +48,7 @@ PanelFrame {
         radius: 6
         color: "transparent"
         border.width: 1
-        border.color: box.invalid ? "#f7768e" : edit.activeFocus ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
+        border.color: box.invalid ? Theme.red : edit.activeFocus ? Theme.accent : Theme.fg(0.14)
 
         TextInput {
             id: edit
@@ -60,7 +60,7 @@ PanelFrame {
             echoMode: box.hidden ? TextInput.Password : TextInput.Normal
             passwordCharacter: "•"
             enabled: !Bitwarden.busy
-            color: "#ffffff"
+            color: Theme.text
             clip: true
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 12
@@ -79,7 +79,7 @@ PanelFrame {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: edit.text === ""
                 text: box.placeholder
-                color: Qt.rgba(1, 1, 1, 0.35)
+                color: Theme.fg(0.35)
             }
         }
     }
@@ -98,7 +98,7 @@ PanelFrame {
         MonoText {
             anchors.centerIn: parent
             text: button.glyph
-            color: button.hovered ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+            color: button.hovered ? Theme.accent : Theme.fg(0.45)
             font.pixelSize: 15
         }
 
@@ -127,7 +127,7 @@ PanelFrame {
             x: 18
             y: 8
             text: item.label
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 10
         }
 
@@ -156,7 +156,7 @@ PanelFrame {
 
         signal clicked
 
-        color: Qt.rgba(1, 1, 1, hover.hovered ? 0.8 : 0.45)
+        color: Theme.fg(hover.hovered ? 0.8 : 0.45)
         font.pixelSize: 10
 
         HoverHandler {
@@ -211,7 +211,7 @@ PanelFrame {
         width: parent.width - 36
         topPadding: 10
         text: Bitwarden.email
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
         elide: Text.ElideRight
         font.pixelSize: 11
     }
@@ -230,7 +230,7 @@ PanelFrame {
             radius: 6
             color: "transparent"
             border.width: 1
-            border.color: Bitwarden.failed ? "#f7768e" : secret.activeFocus ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
+            border.color: Bitwarden.failed ? Theme.red : secret.activeFocus ? Theme.accent : Theme.fg(0.14)
 
             TextInput {
                 id: secret
@@ -242,7 +242,7 @@ PanelFrame {
                 echoMode: TextInput.Password
                 passwordCharacter: "•"
                 enabled: !Bitwarden.busy
-                color: "#ffffff"
+                color: Theme.text
                 clip: true
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 12
@@ -261,7 +261,7 @@ PanelFrame {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: secret.text === ""
                     text: Bitwarden.busy ? "desbloqueando…" : "contraseña maestra"
-                    color: Qt.rgba(1, 1, 1, 0.35)
+                    color: Theme.fg(0.35)
                 }
             }
         }
@@ -271,7 +271,7 @@ PanelFrame {
             x: 18
             topPadding: 8
             text: "contraseña incorrecta"
-            color: "#f7768e"
+            color: Theme.red
             font.pixelSize: 11
         }
 
@@ -316,7 +316,7 @@ PanelFrame {
             visible: Bitwarden.needKey
             x: 18
             text: "¿dónde encuentro mi clave de API? ↗"
-            color: Qt.rgba(0.48, 0.64, 0.97, hovered ? 1 : 0.8)
+            color: Theme.tint(hovered ? 1 : 0.8)
             font.pixelSize: 11
             onClicked: Qt.openUrlExternally("https://bitwarden.com/help/personal-api-key/")
         }
@@ -344,7 +344,7 @@ PanelFrame {
                 property int frame: 0
 
                 text: ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"][frame]
-                color: "#7aa2f7"
+                color: Theme.accent
 
                 Timer {
                     interval: 80
@@ -356,7 +356,7 @@ PanelFrame {
 
             MonoText {
                 text: Bitwarden.status
-                color: Qt.rgba(1, 1, 1, 0.65)
+                color: Theme.fg(0.65)
                 font.pixelSize: 11
             }
         }
@@ -366,7 +366,7 @@ PanelFrame {
             x: 18
             width: parent.width - 36
             text: Bitwarden.loginError
-            color: "#f7768e"
+            color: Theme.red
             wrapMode: Text.Wrap
             font.pixelSize: 11
         }
@@ -383,7 +383,7 @@ PanelFrame {
                 x: 18
                 anchors.verticalCenter: parent.verticalCenter
                 text: Bitwarden.needKey ? "tab siguiente · enter registrar" : "enter iniciar sesión"
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
                 font.pixelSize: 10
             }
 
@@ -525,7 +525,7 @@ PanelFrame {
             radius: 6
             color: "transparent"
             border.width: 1
-            border.color: field.activeFocus ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
+            border.color: field.activeFocus ? Theme.accent : Theme.fg(0.14)
 
             TextInput {
                 id: field
@@ -534,7 +534,7 @@ PanelFrame {
                 anchors.leftMargin: 12
                 anchors.rightMargin: 12
                 verticalAlignment: TextInput.AlignVCenter
-                color: "#ffffff"
+                color: Theme.text
                 clip: true
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 12
@@ -566,7 +566,7 @@ PanelFrame {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: field.text === ""
                     text: "buscar"
-                    color: Qt.rgba(1, 1, 1, 0.35)
+                    color: Theme.fg(0.35)
                 }
             }
         }
@@ -583,7 +583,7 @@ PanelFrame {
             MonoText {
                 anchors.centerIn: parent
                 text: parent.message
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
             }
         }
 
@@ -614,7 +614,7 @@ PanelFrame {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: Qt.rgba(1, 1, 1, tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
+                    color: Theme.fg(tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
                 }
 
                 SelectBar { visible: row.current }
@@ -627,7 +627,7 @@ PanelFrame {
                     width: parent.width - 54 - actions.width - 18 - 110 - 8
                     text: row.modelData.label
                     elide: Text.ElideRight
-                    color: row.current ? "#7aa2f7" : "#ffffff"
+                    color: row.current ? Theme.accent : Theme.text
 
                     HoverHandler {
                         onHoveredChanged: {
@@ -693,12 +693,12 @@ PanelFrame {
                         anchors.fill: parent
                         visible: badge.source === "" || img.status !== Image.Ready
                         radius: 4
-                        color: Qt.rgba(1, 1, 1, 0.08)
+                        color: Theme.fg(0.08)
 
                         MonoText {
                             anchors.centerIn: parent
                             text: row.modelData.name.charAt(0).toUpperCase()
-                            color: Qt.rgba(1, 1, 1, 0.55)
+                            color: Theme.fg(0.55)
                             font.pixelSize: 11
                         }
                     }
@@ -713,7 +713,7 @@ PanelFrame {
                     width: 110
                     text: row.modelData.user
                     elide: Text.ElideRight
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: Theme.fg(0.45)
                     font.pixelSize: 10
 
                     HoverHandler {
@@ -759,9 +759,9 @@ PanelFrame {
             height: tipText.implicitHeight + 16
             y: rowTop > parent.height / 2 ? rowTop - height + 2 : rowTop + root.rowHeight - 2
             radius: 6
-            color: "#24253a"
+            color: Theme.surface
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.14)
+            border.color: Theme.fg(0.14)
 
             MonoText {
                 id: tipText
@@ -786,7 +786,7 @@ PanelFrame {
                 x: 18
                 anchors.verticalCenter: parent.verticalCenter
                 text: "enter clave · tab usuario · → ver"
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
                 font.pixelSize: 10
             }
 

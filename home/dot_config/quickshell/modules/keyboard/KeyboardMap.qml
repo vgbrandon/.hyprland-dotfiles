@@ -64,15 +64,15 @@ Item {
                             anchors.fill: parent
                             anchors.margins: 2
                             radius: 4
-                            color: cell.changed ? Qt.rgba(0.48, 0.64, 0.97, 0.1) : Qt.rgba(1, 1, 1, cell.special ? 0.02 : 0.04)
+                            color: cell.changed ? Theme.tint(0.1) : Theme.fg(cell.special ? 0.02 : 0.04)
                             border.width: 1
-                            border.color: cell.changed ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.1)
+                            border.color: cell.changed ? Theme.accent : Theme.fg(0.1)
 
                             Text {
                                 anchors.centerIn: parent
                                 visible: cell.special || cell.letter
                                 text: cell.special ? cell.modelData.label : cell.pair[1]
-                                color: cell.special ? Qt.rgba(1, 1, 1, 0.35) : cell.changed ? "#7aa2f7" : "#ffffff"
+                                color: cell.special ? Theme.fg(0.35) : cell.changed ? Theme.accent : Theme.text
                                 font.family: "JetBrainsMono Nerd Font"
                                 font.pixelSize: cell.special ? 10 : 14
                             }
@@ -86,7 +86,7 @@ Item {
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: cell.pair[1]
-                                    color: Qt.rgba(1, 1, 1, 0.45)
+                                    color: Theme.fg(0.45)
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 10
                                 }
@@ -94,7 +94,7 @@ Item {
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: cell.pair[0]
-                                    color: cell.changed ? "#7aa2f7" : "#ffffff"
+                                    color: cell.changed ? Theme.accent : Theme.text
                                     font.family: "JetBrainsMono Nerd Font"
                                     font.pixelSize: 13
                                 }

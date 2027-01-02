@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 // Marco común de los paneles: contenido en columna. Dentro del marco (ver FrameSlot) no lleva fondo propio;
 // en cualquier otro sitio lleva borde de 1 px.
@@ -14,9 +15,9 @@ Rectangle {
     implicitWidth: panelWidth
     implicitHeight: body.height + inset * 2
     radius: 8
-    color: fused ? "transparent" : "#1a1b26"
+    color: fused ? "transparent" : Theme.background
     border.width: fused ? 0 : 1
-    border.color: Qt.rgba(1, 1, 1, 0.14)
+    border.color: Theme.fg(0.14)
 
     Behavior on implicitHeight { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 

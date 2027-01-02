@@ -2,8 +2,9 @@ mod color;
 mod extract;
 mod harmony;
 mod scheme;
+mod template;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
@@ -28,24 +29,36 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Guarda la paleta de una imagen y rellena las plantillas.
+    Apply { image: PathBuf },
 }
 
 fn main() -> ExitCode {
-    let Command::Show { image, json } = Cli::parse().command;
-    let pixels = match extract::load(&image) {
-        Ok(pixels) => pixels,
-        Err(error) => {
-            eprintln!("matiz: no se pudo leer {}: {error}", image.display());
-            return ExitCode::FAILURE;
-        }
+    let result = match Cli::parse().command {
+        Command::Show { image, json } => scheme_of(&image).map(|scheme| {
+            if json {
+                println!("{}", serde_json::to_string_pretty(&scheme).expect("la paleta siempre es JSON válido"));
+            } else {
+                print_swatches(&scheme);
+            }
+        }),
+        Command::Apply { image } => scheme_of(&image).and_then(|scheme| {
+            let errors = template::apply(&scheme);
+            if errors.is_empty() { Ok(()) } else { Err(errors.join("\nmatiz: ")) }
+        }),
     };
-    let scheme = Scheme::dark(&extract::analyze(&pixels));
-    if json {
-        println!("{}", serde_json::to_string_pretty(&scheme).expect("la paleta siempre es JSON válido"));
-    } else {
-        print_swatches(&scheme);
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("matiz: {error}");
+            ExitCode::FAILURE
+        }
     }
-    ExitCode::SUCCESS
+}
+
+fn scheme_of(image: &Path) -> Result<Scheme, String> {
+    let pixels = extract::load(image).map_err(|e| format!("no se pudo leer {}: {e}", image.display()))?;
+    Ok(Scheme::dark(&extract::analyze(&pixels)))
 }
 
 fn print_swatches(s: &Scheme) {

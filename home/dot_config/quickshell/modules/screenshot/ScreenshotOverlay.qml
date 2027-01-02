@@ -145,7 +145,7 @@ Item {
         height: root.selection.height
         color: "transparent"
         border.width: 2
-        border.color: root.recording ? "#f7768e" : "#7aa2f7"
+        border.color: root.recording ? Theme.red : Theme.accent
     }
 
     MouseArea {
@@ -188,16 +188,16 @@ Item {
         width: size.implicitWidth + 16
         height: 26
         radius: 8
-        color: "#1a1b26"
+        color: Theme.background
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+        border.color: Theme.fg(0.14)
 
         Text {
             id: size
 
             anchors.centerIn: parent
             text: Math.round(root.dragRect.width) + " × " + Math.round(root.dragRect.height)
-            color: "#ffffff"
+            color: Theme.text
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 11
         }
@@ -249,7 +249,7 @@ Item {
                     readonly property bool audio: index === root.modes.length
                     readonly property var info: audio ? null : root.modes[index]
                     readonly property bool current: audio ? root.withAudio : root.mode === info.id
-                    readonly property color tint: audio ? "#f7768e" : "#7aa2f7"
+                    readonly property color tint: audio ? Theme.red : Theme.accent
 
                     width: group.width + 32
                     height: parent.height
@@ -264,7 +264,7 @@ Item {
                         MonoText {
                             anchors.verticalCenter: parent.verticalCenter
                             text: item.audio ? (root.withAudio ? "\uf028" : "\uf026") : item.info.glyph
-                            color: item.current ? item.tint : "#ffffff"
+                            color: item.current ? item.tint : Theme.text
                             font.pixelSize: 14
                         }
 
@@ -273,9 +273,9 @@ Item {
                             textFormat: Text.StyledText
                             text: {
                                 const label = (item.audio ? "audio" : item.info.label).toLowerCase();
-                                return "<font color='#7aa2f7'>" + label.charAt(0) + "</font>" + label.slice(1);
+                                return "<font color='" + Theme.accent + "'>" + label.charAt(0) + "</font>" + label.slice(1);
                             }
-                            color: item.current || hover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                            color: item.current || hover.hovered ? Theme.text : Theme.fg(0.45)
                         }
                     }
 

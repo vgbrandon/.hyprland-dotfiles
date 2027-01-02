@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.components
+import qs.services
 
 // Botones de energía de la pantalla de bloqueo; reiniciar y apagar piden una segunda pulsación.
 Row {
@@ -37,7 +38,7 @@ Row {
                 anchors.centerIn: parent
                 text: button.modelData.glyph
                 font.pixelSize: 17
-                color: root.armed === button.modelData.id ? "#f7768e" : hover.hovered ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.6)
+                color: root.armed === button.modelData.id ? Theme.red : hover.hovered ? Theme.accent : Theme.fg(0.6)
             }
 
             HoverHandler {

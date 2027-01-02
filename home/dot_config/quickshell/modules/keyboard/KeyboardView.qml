@@ -27,15 +27,15 @@ PanelFrame {
                 width: 12
                 height: 12
                 radius: 3
-                color: Qt.rgba(0.48, 0.64, 0.97, 0.1)
+                color: Theme.tint(0.1)
                 border.width: 1
-                border.color: "#7aa2f7"
+                border.color: Theme.accent
             }
 
             MonoText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "cambia respecto a us"
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
                 font.pixelSize: 11
             }
         }
