@@ -66,6 +66,7 @@ Hay dos recuentos de la rueda de color. En uno cada píxel pesa según su croma,
 
 - El principal se elige por presencia y viveza, con ventaja si contrasta con el tono del fondo.
 - El secundario y el terciario son otros tonos de la imagen, movidos 30° como máximo para encajar en la armonía. Si no hay bastantes, salen de la plantilla.
+- El croma depende del propio tono, no de la media de la imagen: un detalle vivo sobre gris conserva su color. Los tonos inventados sí siguen la media.
 - La claridad se acerca un 30 % a la que da el color más puro de cada tono. Con una claridad única, el rojo se vuelve salmón y el amarillo, mostaza.
 
 ### Colores con significado
@@ -75,9 +76,11 @@ Rojo, naranja, amarillo, verde, cian, azul y magenta, que también son los de la
 - Si la imagen tiene ese color, se usa el suyo.
 - Si no, se crea mezclando un 20 % del tono dominante, como si lo bañara su luz: en una imagen amarilla el rojo tira a naranja y el azul se apaga.
 
+Si el rojo se parece demasiado al acento, se mueve a otro rojo intenso, sin llegar al fucsia ni al naranja. Cede el rojo porque el acento es el color de la imagen.
+
 ### Código
 
-`code0` a `code4` sirven para resaltar código. Los tres primeros son los acentos; los otros dos, los colores con significado más cercanos al tema que se distingan de ellos. El rojo con significado no se usa, porque se leería como un error. Todos se aclaran hasta un contraste de 60.
+`code0` a `code4` sirven para resaltar código. Los tres primeros son los acentos; los otros dos, los colores con significado más cercanos al tema que se distingan de ellos. El rojo con significado no se usa, porque se leería como un error. Todos se aclaran hasta un contraste de 60. Un acento que aun así se confunda con otro color o con el texto se sustituye por uno con significado.
 
 Para no cansar la vista se colorea poco: `code0` queda para las definiciones, y las palabras clave van en `text_dim`, porque son muchas y se reconocen sin color.
 
@@ -96,6 +99,12 @@ Se recorre toda la rueda de color con cuatro niveles de croma:
 | Acentos y colores de terminal sobre fondo | 41 o más |
 | Texto sobre acento | 40 o más |
 
+| Par | Distancia OKLab mínima |
+|---|---|
+| Rojo de error y acento | 0,055 |
+| Colores de código entre sí y con el texto | 0,05 |
+| Colores de terminal entre sí | 0,05 |
+
 ## Teorías usadas
 
 | Teoría | Para qué | Límite |
@@ -111,24 +120,14 @@ Las plantillas son un criterio, no una prueba de belleza: O'Donovan et al. (2011
 
 Medidas con 42 fondos reales y algunas imágenes sintéticas:
 
-- **El acento se confunde con el rojo de error en 16 de 42 fondos** (distancia OKLab menor que 0,05). Los fondos rojos, rosas y naranjas son frecuentes.
-- **Un detalle vivo sobre una imagen gris pierde el color.** El croma de los acentos se multiplica por el croma medio de toda la imagen. Con un cuadro rojo puro sobre gris:
-
-  | Superficie del rojo | Acento |
-  |---|---|
-  | 10 % | `#ed796c` |
-  | 3 % | `#ba9792` |
-  | 1 % | `#a99d9b` |
-
-- **En imágenes casi grises los acentos no se distinguen entre sí** (2 de 42): los tres acaban en el mismo gris.
-- **Azul y magenta de la terminal quedan cerca** en imágenes poco saturadas (distancia mínima 0,073).
+- **Con un acento rojo intenso, el error queda cerca.** La distancia OKLab baja hasta 0,058 en uno de los 42. Separarlo más lo volvería fucsia o naranja, y dejaría de leerse como un error.
+- **En imágenes casi grises el código lleva colores que la imagen no tiene** (3 de 42): entre el texto tenue y el normal no caben más grises distinguibles.
+- **Algunos colores de terminal quedan cerca** en imágenes poco saturadas (distancia mínima 0,047).
 
 ## Qué se puede mejorar
 
 ### Prioridad alta
 
-- [ ] **Detalle vivo sobre gris.** Decidir el croma del acento por el del propio detalle, no por la media de la imagen. El fondo sí debe seguir la media.
-- [ ] **Separar acento y error.** Si están demasiado cerca, mover el rojo de error en tono o claridad, o dar el acento al segundo tono de la imagen. Añadir una prueba de distancia mínima.
 - [ ] **Distancia mínima entre colores de terminal**, no solo contraste con el fondo.
 
 ### Fidelidad a la imagen
@@ -154,7 +153,6 @@ Son dos casos distintos, y conviene tratarlos aparte.
 
 **Sin color (blanco y negro).** El tema sale neutro, sin inventar un tono:
 
-- [ ] Diferenciar los acentos por claridad, ya que no pueden hacerlo por tono.
 - [ ] Permitir un acento elegido por el usuario.
 - [ ] No amplificar el ruido: en un JPEG gris, un matiz residual de compresión puede decidir el tinte.
 - [ ] Evitar el salto entre «gris» y «con color»: dos imágenes casi iguales no deberían dar temas muy distintos.

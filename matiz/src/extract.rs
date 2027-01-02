@@ -12,6 +12,8 @@ pub struct Hue {
     pub c: f32,
     /// Parte del color de la imagen que cae en este tono, de 0 a 1.
     pub weight: f32,
+    /// Cuánto se ve ese tono por sí mismo, aunque el resto de la imagen sea gris: de 0 (ruido) a 1.
+    pub presence: f32,
 }
 
 #[derive(Debug)]
@@ -28,6 +30,10 @@ pub struct Source {
 
 /// Por debajo, el tono es ruido de compresión.
 const MIN_CHROMA: f32 = 0.02;
+
+/// Croma y parte de la imagen a partir de los que un detalle llama la atención.
+const DETAIL_CHROMA: f32 = 0.05;
+const DETAIL_AREA: f32 = 0.005;
 
 pub fn load(path: &Path) -> Result<Vec<Lch>, ImageError> {
     let image = ImageReader::open(path)?.with_guessed_format()?.decode()?;
@@ -48,7 +54,7 @@ pub fn analyze(pixels: &[Lch]) -> Source {
     let histogram = histogram(pixels, 2.0);
     let hues = peaks(pixels, &histogram);
     Source {
-        base: base.unwrap_or(Hue { h: 270.0, c: 0.0, weight: 0.0 }),
+        base: base.unwrap_or(Hue { h: 270.0, c: 0.0, weight: 0.0, presence: 0.0 }),
         hues,
         histogram,
         colorfulness,
@@ -83,7 +89,8 @@ fn peaks(pixels: &[Lch], bins: &[f32; 360]) -> Vec<Hue> {
         .filter(|&i| smooth[i] > smooth[(i + 359) % 360] && smooth[i] >= smooth[(i + 1) % 360])
         .map(|i| {
             let weight = (-20i32..=20).map(|d| bins[(i as i32 + d).rem_euclid(360) as usize]).sum::<f32>() / total;
-            Hue { h: i as f32, c: vivid_chroma(pixels, i as f32), weight }
+            let (c, presence) = vividness(pixels, i as f32);
+            Hue { h: i as f32, c, weight, presence }
         })
         .filter(|hue| hue.weight > 0.02)
         .collect();
@@ -91,17 +98,22 @@ fn peaks(pixels: &[Lch], bins: &[f32; 360]) -> Vec<Hue> {
     found
 }
 
-fn vivid_chroma(pixels: &[Lch], h: f32) -> f32 {
+/// Croma de la parte más viva de un tono y su presencia.
+fn vividness(pixels: &[Lch], h: f32) -> (f32, f32) {
     let mut chroma: Vec<f32> = pixels
         .iter()
         .filter(|p| p.c > MIN_CHROMA && visibility(p.l) > 0.3 && hue_delta(h, p.h).abs() < 20.0)
         .map(|p| p.c)
         .collect();
     if chroma.is_empty() {
-        return 0.0;
+        return (0.0, 0.0);
     }
     let i = chroma.len() * 85 / 100;
-    *chroma.select_nth_unstable_by(i, f32::total_cmp).1
+    let vivid = *chroma.select_nth_unstable_by(i, f32::total_cmp).1;
+    // Solo cuenta la superficie con color claro: el ruido de compresión es extenso pero apagado.
+    let area = chroma.iter().filter(|&&c| c > DETAIL_CHROMA).count() as f32 / pixels.len() as f32;
+    let presence = ((vivid - DETAIL_CHROMA) / 0.04).clamp(0.0, 1.0) * (area / DETAIL_AREA).min(1.0);
+    (vivid, presence)
 }
 
 #[cfg(test)]
