@@ -74,7 +74,7 @@ fn print_swatches(s: &Scheme) {
         None => println!("{:>12}  sin color", "armonía"),
     }
     row("fondo", &[s.sunken, s.background, s.surface, s.surface_high, s.border]);
-    row("texto", &[s.text, s.text_dim, s.text_faint]);
+    row("texto", &[s.text, s.text_dim, s.comment, s.text_faint]);
     row("acentos", &[s.accent, s.secondary, s.tertiary, s.accent_dim]);
     row("significado", &[s.red, s.orange, s.yellow, s.green, s.cyan, s.blue, s.magenta]);
     row("terminal", &s.ansi[..8]);

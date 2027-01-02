@@ -9,22 +9,27 @@ struct Tones {
     background: f32,
     /// Hundido, panel elevado, elemento elevado y borde.
     surfaces: [f32; 4],
+    /// Contraste APCA sobre el fondo de cada nivel de texto.
     text: f32,
-    /// Contraste mínimo sobre el fondo de cada nivel de texto.
-    dim_contrast: f32,
-    faint_contrast: f32,
+    text_dim: f32,
+    comment: f32,
+    text_faint: f32,
     accent: f32,
     accent_contrast: f32,
+    code_contrast: f32,
 }
 
 const DARK: Tones = Tones {
     background: 0.17,
     surfaces: [0.13, 0.21, 0.255, 0.33],
-    text: 0.94,
-    dim_contrast: 6.0,
-    faint_contrast: 3.2,
+    // Más contraste cansa en sesiones largas.
+    text: 79.0,
+    text_dim: 57.0,
+    comment: 45.0,
+    text_faint: 24.0,
     accent: 0.74,
-    accent_contrast: 5.0,
+    accent_contrast: 42.0,
+    code_contrast: 60.0,
 };
 
 #[derive(Serialize)]
@@ -39,6 +44,8 @@ pub struct Scheme {
     pub border: Rgb,
     pub text: Rgb,
     pub text_dim: Rgb,
+    /// Comentarios: se leen, al contrario que los adornos en `text_faint`.
+    pub comment: Rgb,
     pub text_faint: Rgb,
     pub accent: Rgb,
     pub accent_dim: Rgb,
@@ -87,7 +94,7 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
     let background = surface(tones.background);
     let [sunken, panel, high, border] = tones.surfaces.map(surface);
 
-    let text_at = |ratio| Lch::new(0.4, tint * 1.2, base.h).lighten_to_contrast(background, ratio).to_rgb();
+    let text_at = |chroma, contrast| Lch::new(0.4, chroma, base.h).lighten_to_contrast(background, contrast).to_rgb();
 
     let ([first, second, third], harmony) = accents(source);
     // Sin color no hay tonos que distinguir: los acentos se separan por claridad.
@@ -115,10 +122,11 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
     let bright = |c: Lch| Lch { l: (c.l + 0.07).min(0.92), ..c }.to_rgb();
 
     // El rojo queda fuera: en el código se leería como un error.
-    let mut code = vec![accent.to_rgb(), secondary, tertiary];
+    let for_code = |c: Rgb| c.to_lch().lighten_to_contrast(background, tones.code_contrast).to_rgb();
+    let mut code = [accent.to_rgb(), secondary, tertiary].map(for_code).to_vec();
     while code.len() < 5 {
         let apart = |c: &Rgb| code.iter().map(|p| p.distance(*c)).fold(f32::MAX, f32::min);
-        let candidates = [orange, yellow, green, cyan, blue, magenta];
+        let candidates = [orange, yellow, green, cyan, blue, magenta].map(for_code);
         let familiar = candidates
             .into_iter()
             .filter(|c| apart(c) >= CODE_DISTANCE)
@@ -127,9 +135,10 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
         code.extend(familiar.or_else(farthest));
     }
 
-    let text = Lch::new(tones.text, tint * 0.5, base.h).to_rgb();
-    let text_dim = text_at(tones.dim_contrast);
-    let text_faint = text_at(tones.faint_contrast);
+    let text = text_at(tint * 0.5, tones.text);
+    let text_dim = text_at(tint * 1.2, tones.text_dim);
+    let comment = text_at(tint * 1.2, tones.comment);
+    let text_faint = text_at(tint * 1.2, tones.text_faint);
 
     Scheme {
         harmony,
@@ -140,6 +149,7 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
         border,
         text,
         text_dim,
+        comment,
         text_faint,
         accent: accent.to_rgb(),
         accent_dim: Lch { l: accent.l * 0.6, c: accent.c * 0.75, ..accent }.to_rgb(),
@@ -247,15 +257,21 @@ mod tests {
     #[test]
     fn readable_for_any_hue() {
         for (h, s) in schemes() {
-            assert!(s.text.contrast(s.surface_high) >= 7.0, "texto, tono {h}");
-            assert!(s.text_dim.contrast(s.background) >= 5.9, "texto tenue, tono {h}");
-            assert!(s.text_dim.contrast(s.surface_high) >= 4.0, "texto tenue elevado, tono {h}");
+            let text = s.text.contrast(s.background);
+            assert!((78.0..=82.0).contains(&text), "texto {text}, tono {h}");
+            assert!(s.text.contrast(s.surface_high) >= 74.0, "texto elevado, tono {h}");
+            assert!(s.text_dim.contrast(s.background) >= 56.0, "texto tenue, tono {h}");
+            assert!(s.text_dim.contrast(s.surface_high) >= 50.0, "texto tenue elevado, tono {h}");
+            assert!(s.comment.contrast(s.background) >= 44.0, "comentario, tono {h}");
+            for c in s.code {
+                assert!(c.contrast(s.background) >= 59.0, "código {c}, tono {h}");
+            }
             for c in [s.accent, s.secondary, s.tertiary] {
-                assert!(c.contrast(s.background) >= 4.9, "acento {c}, tono {h}");
-                assert!(s.on_accent.contrast(c) >= 5.0, "sobre acento {c}, tono {h}");
+                assert!(c.contrast(s.background) >= 41.0, "acento {c}, tono {h}");
+                assert!(s.on_accent.contrast(c) >= 40.0, "sobre acento {c}, tono {h}");
             }
             for c in &s.ansi[1..8] {
-                assert!(c.contrast(s.background) >= 4.9, "terminal {c}, tono {h}");
+                assert!(c.contrast(s.background) >= 41.0, "terminal {c}, tono {h}");
             }
         }
     }

@@ -30,15 +30,23 @@ fn from_linear(v: f32) -> u8 {
 }
 
 impl Rgb {
-    /// Luminancia relativa de WCAG.
-    pub fn luminance(self) -> f32 {
-        0.2126 * to_linear(self.0) + 0.7152 * to_linear(self.1) + 0.0722 * to_linear(self.2)
+    /// Luminancia de APCA, que tiene en cuenta la luz que refleja la pantalla en los negros.
+    fn luminance(self) -> f32 {
+        let [r, g, b] = [self.0, self.1, self.2].map(|v| (v as f32 / 255.0).powf(2.4));
+        let y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+        if y < 0.022 { y + (0.022 - y).powf(1.414) } else { y }
     }
 
-    /// Contraste WCAG, de 1 a 21.
-    pub fn contrast(self, other: Rgb) -> f32 {
-        let (a, b) = (self.luminance(), other.luminance());
-        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    /// Contraste APCA (0.0.98G-4g) de este color como texto sobre `background`, de 0 a 108 sin signo.
+    /// WCAG 2 exagera el contraste entre colores oscuros.
+    pub fn contrast(self, background: Rgb) -> f32 {
+        let (text, back) = (self.luminance(), background.luminance());
+        let contrast = if back > text {
+            (back.powf(0.56) - text.powf(0.57)) * 1.14
+        } else {
+            (text.powf(0.62) - back.powf(0.65)) * 1.14
+        };
+        if contrast < 0.1 { 0.0 } else { (contrast - 0.027) * 100.0 }
     }
 
     /// Interpola en OKLab: en sRGB los colores intermedios salen más oscuros.
@@ -115,9 +123,9 @@ impl Lch {
         Rgb(from_linear(r), from_linear(g), from_linear(b))
     }
 
-    /// Aclara lo justo para alcanzar `ratio` sobre `background`.
-    pub fn lighten_to_contrast(mut self, background: Rgb, ratio: f32) -> Self {
-        while self.to_rgb().contrast(background) < ratio && self.l < 1.0 {
+    /// Aclara lo justo para alcanzar `contrast` sobre `background`.
+    pub fn lighten_to_contrast(mut self, background: Rgb, contrast: f32) -> Self {
+        while self.to_rgb().contrast(background) < contrast && self.l < 1.0 {
             self.l = (self.l + 0.005).min(1.0);
         }
         self
@@ -167,7 +175,13 @@ mod tests {
 
     #[test]
     fn known_contrast() {
-        assert!((Rgb(0, 0, 0).contrast(Rgb(255, 255, 255)) - 21.0).abs() < 0.01);
+        let (black, white, gray) = (Rgb(0, 0, 0), Rgb(255, 255, 255), Rgb(136, 136, 136));
+        for (text, background, expected) in
+            [(black, white, 106.0), (white, black, 107.9), (gray, white, 63.1), (white, gray, 68.5)]
+        {
+            let contrast = text.contrast(background);
+            assert!((contrast - expected).abs() < 0.1, "{text} sobre {background}: {contrast}");
+        }
     }
 
     #[test]

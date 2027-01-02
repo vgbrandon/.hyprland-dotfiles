@@ -206,11 +206,11 @@
             "color": "{{ code4 }}"
           },
           "comment": {
-            "color": "{{ text_faint }}",
+            "color": "{{ comment }}",
             "font_style": "italic"
           },
           "comment.doc": {
-            "color": "{{ text_dim }}",
+            "color": "{{ comment }}",
             "font_style": "italic"
           },
           "constant": {
@@ -242,11 +242,14 @@
           "function": {
             "color": "{{ code1 }}"
           },
+          "function.definition": {
+            "color": "{{ code0 }}"
+          },
           "hint": {
             "color": "{{ text_faint }}"
           },
           "keyword": {
-            "color": "{{ code0 }}"
+            "color": "{{ text_dim }}"
           },
           "label": {
             "color": "{{ accent }}"
@@ -272,7 +275,7 @@
             "font_style": "italic"
           },
           "preproc": {
-            "color": "{{ code0 }}"
+            "color": "{{ text_dim }}"
           },
           "primary": {
             "color": "{{ text }}"
@@ -296,7 +299,7 @@
             "color": "{{ accent }}"
           },
           "punctuation.special": {
-            "color": "{{ code0 }}"
+            "color": "{{ text_dim }}"
           },
           "selector": {
             "color": "{{ code3 }}"
@@ -320,7 +323,7 @@
             "color": "{{ code4 }}"
           },
           "tag": {
-            "color": "{{ code0 }}"
+            "color": "{{ code3 }}"
           },
           "text.literal": {
             "color": "{{ code2 }}"
@@ -339,7 +342,7 @@
             "color": "{{ text }}"
           },
           "variable.special": {
-            "color": "{{ code0 }}"
+            "color": "{{ text_dim }}"
           },
           "variant": {
             "color": "{{ code3 }}"

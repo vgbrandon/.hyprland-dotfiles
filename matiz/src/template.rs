@@ -201,6 +201,7 @@ fn role(name: &str, s: &Scheme) -> Option<Rgb> {
         "border" => s.border,
         "text" => s.text,
         "text_dim" => s.text_dim,
+        "comment" => s.comment,
         "text_faint" => s.text_faint,
         "accent" => s.accent,
         "accent_dim" => s.accent_dim,

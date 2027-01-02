@@ -53,7 +53,14 @@ Hay dos recuentos de la rueda de color. En uno cada píxel pesa según su croma,
 
 - El fondo tiene claridad fija (0,17) y un tinte leve del tono dominante, con croma máximo de 0,03.
 - Las superficies son el mismo tinte con otras claridades.
-- Los textos tenue y muy tenue se aclaran hasta alcanzar un contraste mínimo.
+- Cada nivel de texto se aclara hasta su contraste APCA sobre el fondo:
+
+  | Papel | Contraste | Uso |
+  |---|---|---|
+  | `text` | 79 | Texto normal. Por encima de 90 deslumbra en sesiones largas |
+  | `text_dim` | 57 | Texto secundario, palabras clave y puntuación |
+  | `comment` | 45 | Comentarios: se leen sin competir con el código |
+  | `text_faint` | 24 | Adornos: números de línea, autor de la línea |
 
 ### Acentos
 
@@ -70,27 +77,31 @@ Rojo, naranja, amarillo, verde, cian, azul y magenta, que también son los de la
 
 ### Código
 
-`code0` a `code4` sirven para resaltar código. Los tres primeros son los acentos; los otros dos, los colores con significado más cercanos al tema que se distingan de ellos. El rojo no se usa, porque se leería como un error.
+`code0` a `code4` sirven para resaltar código. Los tres primeros son los acentos; los otros dos, los colores con significado más cercanos al tema que se distingan de ellos. El rojo con significado no se usa, porque se leería como un error. Todos se aclaran hasta un contraste de 60.
+
+Para no cansar la vista se colorea poco: `code0` queda para las definiciones, y las palabras clave van en `text_dim`, porque son muchas y se reconocen sin color.
 
 ### Garantías comprobadas por las pruebas
 
 Se recorre toda la rueda de color con cuatro niveles de croma:
 
-| Par | Contraste WCAG mínimo |
+| Par | Contraste APCA |
 |---|---|
-| Texto sobre superficie elevada | 7 |
-| Texto tenue sobre fondo | 5,9 |
-| Acentos y colores de terminal sobre fondo | 4,9 |
-| Texto sobre acento | 5 |
-
-El texto muy tenue busca 3,2: sirve para comentarios y adornos, no para información necesaria.
+| Texto sobre fondo | de 78 a 82 |
+| Texto sobre superficie elevada | 74 o más |
+| Texto tenue sobre fondo | 56 o más |
+| Texto tenue sobre superficie elevada | 50 o más |
+| Comentarios sobre fondo | 44 o más |
+| Colores de código sobre fondo | 59 o más |
+| Acentos y colores de terminal sobre fondo | 41 o más |
+| Texto sobre acento | 40 o más |
 
 ## Teorías usadas
 
 | Teoría | Para qué | Límite |
 |---|---|---|
 | OKLCH (Ottosson) | Cambiar tono, claridad y croma por separado | Describe colores aislados, no lo que los rodea |
-| Contraste WCAG 2 | Legibilidad | Poco preciso con fondos oscuros |
+| Contraste APCA | Legibilidad | No es una norma oficial; WCAG 2 sí, pero falla con fondos oscuros |
 | Contrastes de tono y cantidad (Itten) | Fondo amplio y apagado, acento pequeño y vivo | Es una guía, no una fórmula |
 | Plantillas de Matsuda, ajustadas como Cohen-Or et al. (2006) | Elegir secundario y terciario | Solo miran el tono |
 
@@ -180,7 +191,6 @@ Lo que suele dar aspecto sobrio es la contención: menos croma, menos colores y 
 
 ### Accesibilidad
 
-- [ ] **APCA** además de WCAG, que se ajusta mejor a texto claro sobre fondo oscuro.
 - [ ] **Daltonismo.** Simular las formas más comunes y comprobar que rojo y verde se distinguen, al menos por claridad.
 - [ ] **Variante de alto contraste.**
 
@@ -216,4 +226,4 @@ Está previsto como otra tabla `Tones`, pero no basta con invertir claridades:
 - Cohen-Or, Sorkine, Gal, Leyvand y Xu, *Color Harmonization* (SIGGRAPH 2006).
 - O'Donovan, Agarwala y Hertzmann, *Color Compatibility from Large Datasets* (SIGGRAPH 2011).
 - Johannes Itten, *El arte del color* (1961).
-- WCAG 2.2, criterio 1.4.3 (contraste mínimo).
+- Andrew Somers, *APCA*, versión 0.0.98G-4g.
