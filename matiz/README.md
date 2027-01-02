@@ -48,7 +48,7 @@ Hay dos recuentos de la rueda de color. En uno cada píxel pesa según su croma,
 
 ### Fondo y texto
 
-- El fondo tiene claridad fija (0,215) y un tinte leve del tono dominante, con croma máximo de 0,03.
+- El fondo tiene claridad fija (0,17) y un tinte leve del tono dominante, con croma máximo de 0,03.
 - Las superficies son el mismo tinte con otras claridades.
 - Los textos tenue y muy tenue se aclaran hasta alcanzar un contraste mínimo.
 

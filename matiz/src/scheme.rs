@@ -18,8 +18,8 @@ struct Tones {
 }
 
 const DARK: Tones = Tones {
-    background: 0.215,
-    surfaces: [0.17, 0.25, 0.295, 0.37],
+    background: 0.17,
+    surfaces: [0.13, 0.21, 0.255, 0.33],
     text: 0.94,
     dim_contrast: 6.0,
     faint_contrast: 3.2,
