@@ -37,6 +37,12 @@ En la plantilla, `{{ accent }}` es el color (`#rrggbb`) y `{{ accent 20% }}`, el
 
 kitty relee toda su configuración al recargar, así que pierde el zoom de letra de las ventanas abiertas.
 
+| Programas | Qué se genera | Con el programa abierto |
+|---|---|---|
+| Zed, kitty | Tema completo | Cambia con fundido |
+| GTK 3 (Thunar, selector de archivos) | Colores del tema «Matiz», que parte de `adw-gtk3-dark` | Cambia de golpe |
+| GTK 4 | Colores de libadwaita | Hay que reabrirlo |
+
 Si una plantilla falla, se avisa con su línea y las demás se generan igual.
 
 ## Objetivos
@@ -225,7 +231,7 @@ Está previsto como otra tabla `Tones`, pero no basta con invertir claridades:
 ## Siguientes etapas
 
 1. Hyprland.
-2. GTK, Qt y Firefox.
+2. Qt y Firefox.
 3. Modo claro.
 4. Repositorio propio.
 

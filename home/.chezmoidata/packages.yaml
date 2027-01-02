@@ -34,6 +34,7 @@ packages:
       - ttf-jetbrains-mono-nerd
       - xdg-desktop-portal-gtk
       - gnome-themes-extra
+      - adw-gtk-theme
       - qt6ct
       - awww
       # Compila matiz; el paquete rust choca con él

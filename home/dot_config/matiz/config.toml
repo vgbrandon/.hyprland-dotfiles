@@ -8,3 +8,13 @@ input = "templates/kitty.conf"
 output = "~/.config/kitty/matiz.conf"
 fade = true
 reload = ["pkill", "-USR1", "-x", "kitty"]
+
+[[template]]
+input = "templates/gtk.css"
+output = "~/.local/share/themes/Matiz/gtk-3.0/colors.css"
+# GTK 3 solo relee el tema si cambia de nombre; Matiz-alt es el mismo: pasar por otro tema parpadea.
+reload = ["sh", "-c", "k='org.gnome.desktop.interface gtk-theme'; case $(gsettings get $k) in *alt*) t=Matiz ;; *) t=Matiz-alt ;; esac; gsettings set $k $t"]
+
+[[template]]
+input = "templates/gtk.css"
+output = "~/.config/gtk-4.0/colors.css"
