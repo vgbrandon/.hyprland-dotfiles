@@ -52,6 +52,8 @@ pub struct Scheme {
     pub cyan: Rgb,
     pub blue: Rgb,
     pub magenta: Rgb,
+    /// Para resaltar código: los tres acentos y los dos colores más cercanos al tema que se distinguen de ellos.
+    pub code: [Rgb; 5],
     /// Los 16 colores de la terminal.
     pub ansi: [Rgb; 16],
 }
@@ -88,23 +90,42 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
     let text_at = |ratio| Lch::new(0.4, tint * 1.2, base.h).lighten_to_contrast(background, ratio).to_rgb();
 
     let ([first, second, third], harmony) = accents(source);
-    let accent_at = |hue: Hue| {
+    // Sin color no hay tonos que distinguir: los acentos se separan por claridad.
+    let accent_at = |hue: Hue, offset: f32| {
         let chroma = (hue.c * 1.1).clamp(0.085, 0.175) * color;
-        Lch::new(accent_lightness(tones.accent, hue.h), chroma, hue.h)
+        Lch::new(accent_lightness(tones.accent, hue.h) + offset * (1.0 - color), chroma, hue.h)
             .lighten_to_contrast(background, tones.accent_contrast)
     };
-    let accent = accent_at(first);
+    let accent = accent_at(first, 0.0);
+    let secondary = accent_at(second, 0.12).to_rgb();
+    let tertiary = accent_at(third, -0.1).to_rgb();
 
-    // Los colores con significado no salen de la imagen: se acercan a su acento sin dejar de reconocerse.
-    let semantic_chroma = (accent.c * 0.95).clamp(0.09, 0.15);
-    let semantic = |h: f32| {
-        let shift = (hue_delta(h, first.h) * 0.15).clamp(-10.0, 10.0) * color;
-        Lch::new(accent_lightness(tones.accent, h), semantic_chroma, h + shift)
-            .lighten_to_contrast(background, tones.accent_contrast)
+    let chroma = (base.c * 1.1).clamp(0.1, 0.15);
+    let cast = Lch::new(tones.accent, chroma * color, base.h);
+    let semantic = |(h, window): (f32, f32)| {
+        let own = source.hues.iter().find(|hue| hue_delta(h, hue.h).abs() <= window);
+        let made = match own {
+            Some(hue) => Lch::new(accent_lightness(tones.accent, hue.h), (hue.c * 1.1).clamp(0.09, 0.16), hue.h),
+            None => Lch::new(accent_lightness(tones.accent, h), chroma, h).mix(cast, CAST),
+        };
+        Lch { c: made.c.max(0.075), ..made }.lighten_to_contrast(background, tones.accent_contrast)
     };
-    let named = [20.0, 55.0, 88.0, 142.0, 200.0, 260.0, 315.0].map(semantic);
+    let named = SEMANTIC.map(semantic);
     let [red, orange, yellow, green, cyan, blue, magenta] = named.map(Lch::to_rgb);
     let bright = |c: Lch| Lch { l: (c.l + 0.07).min(0.92), ..c }.to_rgb();
+
+    // El rojo queda fuera: en el código se leería como un error.
+    let mut code = vec![accent.to_rgb(), secondary, tertiary];
+    while code.len() < 5 {
+        let apart = |c: &Rgb| code.iter().map(|p| p.distance(*c)).fold(f32::MAX, f32::min);
+        let candidates = [orange, yellow, green, cyan, blue, magenta];
+        let familiar = candidates
+            .into_iter()
+            .filter(|c| apart(c) >= CODE_DISTANCE)
+            .min_by(|a, b| a.distance(cast.to_rgb()).total_cmp(&b.distance(cast.to_rgb())));
+        let farthest = || candidates.into_iter().max_by(|a, b| apart(a).total_cmp(&apart(b)));
+        code.extend(familiar.or_else(farthest));
+    }
 
     let text = Lch::new(tones.text, tint * 0.5, base.h).to_rgb();
     let text_dim = text_at(tones.dim_contrast);
@@ -123,8 +144,8 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
         accent: accent.to_rgb(),
         accent_dim: Lch { l: accent.l * 0.6, c: accent.c * 0.75, ..accent }.to_rgb(),
         on_accent: sunken,
-        secondary: accent_at(second).to_rgb(),
-        tertiary: accent_at(third).to_rgb(),
+        secondary,
+        tertiary,
         red,
         orange,
         yellow,
@@ -132,6 +153,7 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
         cyan,
         blue,
         magenta,
+        code: [code[0], code[1], code[2], code[3], code[4]],
         ansi: [
             high,
             red,
@@ -157,6 +179,17 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
 fn accent_lightness(l: f32, h: f32) -> f32 {
     l + (purest_lightness(h) - l) * 0.3
 }
+
+/// Tono de rojo, naranja, amarillo, verde, cian, azul y magenta, y cuánto puede alejarse el de la imagen
+/// sin confundirse con el vecino.
+const SEMANTIC: [(f32, f32); 7] =
+    [(20.0, 14.0), (55.0, 10.0), (88.0, 12.0), (142.0, 22.0), (200.0, 22.0), (260.0, 22.0), (315.0, 22.0)];
+
+/// Parte del tono dominante que se mezcla en los colores que la imagen no tiene, como si los bañara su luz.
+const CAST: f32 = 0.2;
+
+/// Diferencia mínima al añadir un color al código.
+const CODE_DISTANCE: f32 = 0.08;
 
 /// Separación a partir de la que dos tonos se leen como colores distintos.
 const DISTINCT: f32 = 40.0;
@@ -231,9 +264,29 @@ mod tests {
     fn semantic_colors_stay_recognizable() {
         for (h, s) in schemes() {
             for (color, expected) in [(s.red, 20.0), (s.yellow, 88.0), (s.green, 142.0), (s.blue, 260.0)] {
-                assert!(hue_delta(expected, color.to_lch().h).abs() < 14.0, "{color}, tono {h}");
+                assert!(hue_delta(expected, color.to_lch().h).abs() < 25.0, "{color}, tono {h}");
             }
         }
+    }
+
+    #[test]
+    fn terminal_colors_differ() {
+        for (h, s) in schemes() {
+            for i in 1..7 {
+                for j in i + 1..7 {
+                    let distance = s.ansi[i].distance(s.ansi[j]);
+                    assert!(distance >= 0.05, "{} y {}: {distance}, tono {h}", s.ansi[i], s.ansi[j]);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn uses_the_red_of_the_image() {
+        let mut pixels = vec![Lch::new(0.35, 0.05, 260.0); 900];
+        pixels.extend(vec![Lch::new(0.6, 0.15, 30.0); 200]);
+        let red = Scheme::dark(&analyze(&pixels)).red.to_lch();
+        assert!(hue_delta(30.0, red.h).abs() < 3.0, "{}", red.h);
     }
 
     #[test]

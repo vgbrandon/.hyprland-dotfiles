@@ -22,7 +22,7 @@ output = "~/.config/zed/themes/matiz.json"
 fade = true                                   # opcional
 ```
 
-En la plantilla, `{{ accent }}` es el color (`#rrggbb`) y `{{ accent 20% }}`, el color con esa opacidad (`#rrggbbaa`). Valen todos los nombres que muestra `show --json`, y `ansi0` a `ansi15`. `fade` lleva el archivo al tema nuevo en diez pasos durante un segundo: sirve para programas que recargan solos pero no animan el cambio, como Zed.
+En la plantilla, `{{ accent }}` es el color (`#rrggbb`) y `{{ accent 20% }}`, el color con esa opacidad (`#rrggbbaa`). Valen todos los nombres que muestra `show --json`, y `ansi0` a `ansi15` y `code0` a `code4`. `fade` lleva el archivo al tema nuevo en diez pasos durante un segundo: sirve para programas que recargan solos pero no animan el cambio, como Zed.
 
 Si una plantilla falla, se avisa con su línea y las demás se generan igual.
 
@@ -63,7 +63,14 @@ Hay dos recuentos de la rueda de color. En uno cada píxel pesa según su croma,
 
 ### Colores con significado
 
-Rojo, naranja, amarillo, verde, cian, azul y magenta parten de tonos fijos y se acercan al acento 10° como máximo.
+Rojo, naranja, amarillo, verde, cian, azul y magenta, que también son los de la terminal:
+
+- Si la imagen tiene ese color, se usa el suyo.
+- Si no, se crea mezclando un 20 % del tono dominante, como si lo bañara su luz: en una imagen amarilla el rojo tira a naranja y el azul se apaga.
+
+### Código
+
+`code0` a `code4` sirven para resaltar código. Los tres primeros son los acentos; los otros dos, los colores con significado más cercanos al tema que se distingan de ellos. El rojo no se usa, porque se leería como un error.
 
 ### Garantías comprobadas por las pruebas
 

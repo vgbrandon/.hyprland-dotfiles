@@ -43,14 +43,14 @@ impl Rgb {
 
     /// Interpola en OKLab: en sRGB los colores intermedios salen más oscuros.
     pub fn mix(self, to: Rgb, t: f32) -> Rgb {
-        let ab = |color: Lch| {
-            let (sin, cos) = color.h.to_radians().sin_cos();
-            (color.c * cos, color.c * sin)
-        };
-        let (from, to) = (self.to_lch(), to.to_lch());
-        let ((a1, b1), (a2, b2)) = (ab(from), ab(to));
-        let (a, b) = (a1 + (a2 - a1) * t, b1 + (b2 - b1) * t);
-        Lch::new(from.l + (to.l - from.l) * t, a.hypot(b), b.atan2(a).to_degrees()).to_rgb()
+        self.to_lch().mix(to.to_lch(), t).to_rgb()
+    }
+
+    /// Diferencia percibida; por debajo de 0,05 cuesta distinguirlos en texto.
+    pub fn distance(self, other: Rgb) -> f32 {
+        let (x, y) = (self.to_lch(), other.to_lch());
+        let ((a1, b1), (a2, b2)) = (x.ab(), y.ab());
+        (x.l - y.l).hypot(a1 - a2).hypot(b1 - b2)
     }
 
     pub fn to_lch(self) -> Lch {
@@ -73,9 +73,19 @@ impl Lch {
         Lch { l, c, h: h.rem_euclid(360.0) }
     }
 
-    fn to_linear_rgb(self) -> [f32; 3] {
+    fn ab(self) -> (f32, f32) {
         let (sin, cos) = self.h.to_radians().sin_cos();
-        let (a, b) = (self.c * cos, self.c * sin);
+        (self.c * cos, self.c * sin)
+    }
+
+    pub fn mix(self, to: Lch, t: f32) -> Lch {
+        let ((a1, b1), (a2, b2)) = (self.ab(), to.ab());
+        let (a, b) = (a1 + (a2 - a1) * t, b1 + (b2 - b1) * t);
+        Lch::new(self.l + (to.l - self.l) * t, a.hypot(b), b.atan2(a).to_degrees())
+    }
+
+    fn to_linear_rgb(self) -> [f32; 3] {
+        let (a, b) = self.ab();
         let l = (self.l + 0.39633778 * a + 0.21580376 * b).powi(3);
         let m = (self.l - 0.105561346 * a - 0.06385417 * b).powi(3);
         let s = (self.l - 0.08948418 * a - 1.2914855 * b).powi(3);

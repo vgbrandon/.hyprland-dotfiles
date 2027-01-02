@@ -200,10 +200,10 @@
         ],
         "syntax": {
           "attribute": {
-            "color": "{{ cyan }}"
+            "color": "{{ code3 }}"
           },
           "boolean": {
-            "color": "{{ orange }}"
+            "color": "{{ code4 }}"
           },
           "comment": {
             "color": "{{ text_faint }}",
@@ -214,10 +214,10 @@
             "font_style": "italic"
           },
           "constant": {
-            "color": "{{ orange }}"
+            "color": "{{ code4 }}"
           },
           "constructor": {
-            "color": "{{ yellow }}"
+            "color": "{{ code3 }}"
           },
           "diff.minus": {
             "color": "{{ red }}"
@@ -237,16 +237,16 @@
             "font_weight": 700
           },
           "enum": {
-            "color": "{{ yellow }}"
+            "color": "{{ code3 }}"
           },
           "function": {
-            "color": "{{ blue }}"
+            "color": "{{ code1 }}"
           },
           "hint": {
             "color": "{{ text_faint }}"
           },
           "keyword": {
-            "color": "{{ magenta }}"
+            "color": "{{ code0 }}"
           },
           "label": {
             "color": "{{ accent }}"
@@ -256,13 +256,13 @@
             "font_style": "italic"
           },
           "link_uri": {
-            "color": "{{ cyan }}"
+            "color": "{{ code1 }}"
           },
           "namespace": {
-            "color": "{{ yellow }}"
+            "color": "{{ code3 }}"
           },
           "number": {
-            "color": "{{ orange }}"
+            "color": "{{ code4 }}"
           },
           "operator": {
             "color": "{{ text_dim }}"
@@ -272,13 +272,13 @@
             "font_style": "italic"
           },
           "preproc": {
-            "color": "{{ magenta }}"
+            "color": "{{ code0 }}"
           },
           "primary": {
             "color": "{{ text }}"
           },
           "property": {
-            "color": "{{ cyan }}"
+            "color": "{{ text }}"
           },
           "punctuation": {
             "color": "{{ text_dim }}"
@@ -296,53 +296,53 @@
             "color": "{{ accent }}"
           },
           "punctuation.special": {
-            "color": "{{ magenta }}"
+            "color": "{{ code0 }}"
           },
           "selector": {
-            "color": "{{ yellow }}"
+            "color": "{{ code3 }}"
           },
           "selector.pseudo": {
-            "color": "{{ cyan }}"
+            "color": "{{ code4 }}"
           },
           "string": {
-            "color": "{{ green }}"
+            "color": "{{ code2 }}"
           },
           "string.escape": {
-            "color": "{{ cyan }}"
+            "color": "{{ code4 }}"
           },
           "string.regex": {
-            "color": "{{ cyan }}"
+            "color": "{{ code4 }}"
           },
           "string.special": {
-            "color": "{{ cyan }}"
+            "color": "{{ code4 }}"
           },
           "string.special.symbol": {
-            "color": "{{ cyan }}"
+            "color": "{{ code4 }}"
           },
           "tag": {
-            "color": "{{ red }}"
+            "color": "{{ code0 }}"
           },
           "text.literal": {
-            "color": "{{ green }}"
+            "color": "{{ code2 }}"
           },
           "title": {
             "color": "{{ accent }}",
             "font_weight": 700
           },
           "type": {
-            "color": "{{ yellow }}"
+            "color": "{{ code3 }}"
           },
           "variable": {
             "color": "{{ text }}"
           },
           "variable.parameter": {
-            "color": "{{ orange }}"
+            "color": "{{ text }}"
           },
           "variable.special": {
-            "color": "{{ red }}"
+            "color": "{{ code0 }}"
           },
           "variant": {
-            "color": "{{ cyan }}"
+            "color": "{{ code3 }}"
           }
         }
       }

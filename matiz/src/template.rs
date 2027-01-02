@@ -190,6 +190,9 @@ fn role(name: &str, s: &Scheme) -> Option<Rgb> {
     if let Some(index) = name.strip_prefix("ansi") {
         return s.ansi.get(index.parse::<usize>().ok()?).copied();
     }
+    if let Some(index) = name.strip_prefix("code") {
+        return s.code.get(index.parse::<usize>().ok()?).copied();
+    }
     Some(match name {
         "background" => s.background,
         "sunken" => s.sunken,
@@ -236,7 +239,7 @@ mod tests {
     fn every_role_of_the_palette_is_usable() {
         let s = scheme();
         let json = serde_json::to_value(&s).unwrap();
-        for name in json.as_object().unwrap().keys().filter(|k| !["harmony", "ansi"].contains(&k.as_str())) {
+        for name in json.as_object().unwrap().keys().filter(|k| !["harmony", "ansi", "code"].contains(&k.as_str())) {
             assert!(role(name, &s).is_some(), "{name}");
         }
     }
