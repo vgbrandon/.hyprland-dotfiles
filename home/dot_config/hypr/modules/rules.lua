@@ -47,6 +47,14 @@ hl.window_rule({
     center = true,
 })
 
+hl.window_rule({
+    name  = "swayimg",
+    match = { class = "^swayimg$" },
+
+    float  = true,
+    center = true,
+})
+
 hl.layer_rule({
     name = "quickshell-edge",
     match = { namespace = "^quickshell-edge$" },

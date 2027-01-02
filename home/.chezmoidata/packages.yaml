@@ -59,6 +59,8 @@ packages:
       - 7zip
       - wl-clipboard
       - firefox
+      - swayimg
+      - mpv
       - zed
       - grim
       - slurp
