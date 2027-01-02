@@ -30,9 +30,12 @@ Necesita quickshell, awww y zenity, y ffmpeg para las imágenes WebP.
 input = "templates/zed.json"                  # relativa a ~/.config/matiz
 output = "~/.config/zed/themes/matiz.json"
 fade = true                                   # opcional
+reload = ["pkill", "-USR1", "-x", "kitty"]   # opcional; este es el de kitty
 ```
 
-En la plantilla, `{{ accent }}` es el color (`#rrggbb`) y `{{ accent 20% }}`, el color con esa opacidad (`#rrggbbaa`). Valen todos los nombres que muestra `show --json`, y `ansi0` a `ansi15` y `code0` a `code4`. `fade` lleva el archivo al tema nuevo en diez pasos durante un segundo: sirve para programas que recargan solos pero no animan el cambio, como Zed.
+En la plantilla, `{{ accent }}` es el color (`#rrggbb`) y `{{ accent 20% }}`, el color con esa opacidad (`#rrggbbaa`). Valen todos los nombres que muestra `show --json`, y `ansi0` a `ansi15` y `code0` a `code4`. `fade` lleva el archivo al tema nuevo en diez pasos durante un segundo: sirve para programas que recargan solos pero no animan el cambio, como Zed. `reload` es la orden que avisa a los programas que no vigilan su archivo; con `fade`, se ejecuta en cada paso.
+
+kitty relee toda su configuración al recargar, así que pierde el zoom de letra de las ventanas abiertas.
 
 Si una plantilla falla, se avisa con su línea y las demás se generan igual.
 
@@ -221,11 +224,10 @@ Está previsto como otra tabla `Tones`, pero no basta con invertir claridades:
 
 ## Siguientes etapas
 
-1. Comando de recarga por plantilla, para los programas que no vigilan sus archivos.
-2. Hyprland.
-3. kitty, GTK, Qt y Firefox.
-4. Modo claro.
-5. Repositorio propio.
+1. Hyprland.
+2. GTK, Qt y Firefox.
+3. Modo claro.
+4. Repositorio propio.
 
 ## Referencias
 

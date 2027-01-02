@@ -41,5 +41,5 @@ matiz/                  # generador de temas en Rust
 - **Teclado**: distribución [Engrammer](https://github.com/sunaku/engrammer) (copia propia en `home/dot_config/xkb/symbols/engrammer`), activada en `modules/input.lua`. Solo aplica dentro de Hyprland: sddm y la TTY siguen en `us`.
   - Si la distribución no compila, Hyprland vuelve a `us` y muestra el error en pantalla.
   - Recuperación: `Ctrl+Alt+F2` (TTY en `us`), cambia `kb_layout` a `"us"` en `~/.hyprland-dotfiles/home/dot_config/hypr/modules/input.lua` y ejecuta `chezmoi apply`.
-- **Tema**: [matiz](matiz/README.md) saca los colores de quickshell y Zed del fondo de pantalla cada vez que se cambia desde el carrusel. Hasta elegir el primer fondo, quickshell usa sus colores por defecto y Zed no encuentra el tema «Matiz».
+- **Tema**: [matiz](matiz/README.md) saca los colores de quickshell, Zed y kitty del fondo de pantalla cada vez que se cambia desde el carrusel. Hasta elegir el primer fondo, quickshell usa sus colores por defecto y Zed no encuentra el tema «Matiz».
   - `modules/colors.lua` sigue reservado para los colores de Hyprland.

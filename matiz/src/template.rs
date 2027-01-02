@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 use std::time::Duration;
 use std::{env, fs, io, thread};
 
@@ -23,6 +24,9 @@ struct Template {
     /// Llega al tema nuevo por pasos, para programas que recargan el archivo pero no animan el cambio.
     #[serde(default)]
     fade: bool,
+    /// Orden que avisa al programa de que el archivo ha cambiado, para los que no lo vigilan.
+    #[serde(default)]
+    reload: Vec<String>,
 }
 
 /// Zed agrupa los cambios y no recarga más de unas 8 veces por segundo.
@@ -71,11 +75,12 @@ pub fn apply(scheme: &Scheme) -> Vec<String> {
             .and_then(|text| render(&text, scheme))
             .and_then(|text| {
                 match fs::read_to_string(&output) {
-                    Ok(old) if template.fade && old != text && blend(&old, &text, 0.0).is_some() => {
-                        fades.push((output, old, text));
+                    Ok(old) if old == text => Ok(()),
+                    Ok(old) if template.fade && blend(&old, &text, 0.0).is_some() => {
+                        fades.push((output, template.reload, old, text));
                         Ok(())
                     }
-                    _ => write(&output, &text),
+                    _ => write(&output, &text).and_then(|()| reload(&template.reload)),
                 }
                 .map_err(|e| e.to_string())
             });
@@ -89,9 +94,9 @@ pub fn apply(scheme: &Scheme) -> Vec<String> {
         }
         let t = step as f32 / FADE_STEPS as f32;
         let eased = t * t * (3.0 - 2.0 * t);
-        fades.retain(|(output, old, new)| {
+        fades.retain(|(output, command, old, new)| {
             let text = if step == FADE_STEPS { None } else { blend(old, new, eased) };
-            let result = write(output, text.as_deref().unwrap_or(new));
+            let result = write(output, text.as_deref().unwrap_or(new)).and_then(|()| reload(command));
             if let Err(error) = &result {
                 errors.push(format!("{}: {error}", output.display()));
             }
@@ -102,6 +107,21 @@ pub fn apply(scheme: &Scheme) -> Vec<String> {
         }
     }
     errors
+}
+
+/// No se mira cómo termina: `pkill` falla si el programa no está abierto, y eso no es un error.
+fn reload(command: &[String]) -> io::Result<()> {
+    let Some((program, arguments)) = command.split_first() else {
+        return Ok(());
+    };
+    Command::new(program)
+        .args(arguments)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(drop)
+        .map_err(|error| io::Error::new(error.kind(), format!("{program}: {error}")))
 }
 
 /// Texto con los colores a medio camino; nada si los dos difieren en algo más que los colores.
@@ -254,6 +274,14 @@ mod tests {
         assert!(half.ends_with(" b #ff000080, #x") && half != old && half != new, "{half}");
         assert!(blend("a #000000", "b #000000", 0.5).is_none());
         assert!(blend("#000000", "#000000 #000000", 0.5).is_none());
+    }
+
+    #[test]
+    fn reload_only_fails_if_it_cannot_run() {
+        let command = |program: &str| vec![program.to_owned()];
+        assert!(reload(&[]).is_ok());
+        assert!(reload(&command("false")).is_ok());
+        assert!(reload(&command("no-existe-este-programa")).is_err());
     }
 
     #[test]
