@@ -26,13 +26,18 @@ Singleton {
         return `command -v ${tool} >/dev/null || { notify-send "Falta ${tool}" "sudo pacman -S ${pkg}"; exit 0; }`;
     }
 
+    // Al pulsar la notificación se abre el archivo.
+    function attach(file) {
+        return `-h "variant:x-kde-urls:['file://${file}']"`;
+    }
+
     function stamp() {
         return Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss");
     }
 
     function screenshot(geometry) {
         const f = `${pictures}/${stamp()}.png`;
-        sh(`mkdir -p "${pictures}"; grim -g "${geometry}" "${f}" && wl-copy < "${f}" && notify-send -i "${f}" "Captura guardada" "${f}"`);
+        sh(`mkdir -p "${pictures}"; grim -g "${geometry}" "${f}" && wl-copy < "${f}" && notify-send ${attach(f)} -i "${f}" "Captura guardada" "${f}"`);
     }
 
     function record(geometry) {
@@ -57,7 +62,7 @@ Singleton {
 
         onExited: {
             root.area = Qt.rect(0, 0, 0, 0);
-            Quickshell.execDetached(["sh", "-c", `[ -s "${root.lastFile}" ] && notify-send "Grabación guardada" "${root.lastFile}"`]);
+            Quickshell.execDetached(["sh", "-c", `[ -s "${root.lastFile}" ] && notify-send ${root.attach(root.lastFile)} "Grabación guardada" "${root.lastFile}"`]);
         }
     }
 

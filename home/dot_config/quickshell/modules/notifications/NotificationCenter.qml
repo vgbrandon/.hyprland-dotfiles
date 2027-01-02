@@ -6,6 +6,8 @@ import qs.services
 Item {
     id: root
 
+    signal opened
+
     function ago(ms) {
         const min = Math.floor((Date.now() - ms) / 60000);
         if (min < 1)
@@ -147,11 +149,19 @@ Item {
 
                 HoverHandler {
                     id: cardHover
+                    cursorShape: Qt.PointingHandCursor
                 }
 
-                // Clic en la fila la quita del historial.
                 TapHandler {
-                    onTapped: NotificationHistory.removeAt(entry.index)
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onTapped: (point, button) => {
+                        if (button === Qt.LeftButton) {
+                            NotificationHistory.openAt(entry.index);
+                            root.opened();
+                        } else {
+                            NotificationHistory.removeAt(entry.index);
+                        }
+                    }
                 }
             }
         }

@@ -291,6 +291,13 @@ ShellRoot {
         }
     }
 
+    // Enlazada y no asignada al arrancar: el servidor cambia de lista al activarse.
+    Binding {
+        target: NotificationHistory
+        property: "live"
+        value: notifications.trackedNotifications
+    }
+
     PolkitAgent {
         id: polkitAgent
     }
@@ -432,6 +439,7 @@ ShellRoot {
 
                 NotificationCenter {
                     anchors.fill: parent
+                    onOpened: shell.centerOpen = false
                 }
             }
 
