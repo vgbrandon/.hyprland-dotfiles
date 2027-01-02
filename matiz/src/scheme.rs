@@ -220,7 +220,8 @@ fn build(source: &Source, tones: &Tones) -> (Scheme, Trace) {
             magenta,
             cyan,
             surface(0.83),
-            text_faint,
+            // Aquí van las sugerencias de la consola, que hay que leer.
+            comment,
             bright(named[0]),
             bright(named[3]),
             bright(named[2]),
@@ -363,6 +364,7 @@ mod tests {
                 assert!(c.contrast(s.background) >= 41.0, "acento {c}, tono {h}");
                 assert!(s.on_accent.contrast(c) >= 40.0, "sobre acento {c}, tono {h}");
             }
+            assert!(s.ansi[8].contrast(s.background) >= 44.0, "terminal atenuado, tono {h}");
             for c in &s.ansi[1..8] {
                 assert!(c.contrast(s.background) >= 41.0, "terminal {c}, tono {h}");
             }

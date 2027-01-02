@@ -2,3 +2,9 @@
 input = "templates/zed.json"
 output = "~/.config/zed/themes/matiz.json"
 fade = true
+
+[[template]]
+input = "templates/kitty.conf"
+output = "~/.config/kitty/matiz.conf"
+fade = true
+reload = ["pkill", "-USR1", "-x", "kitty"]
