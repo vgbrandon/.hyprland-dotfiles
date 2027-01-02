@@ -24,6 +24,8 @@ pub struct Source {
     pub hues: Vec<Hue>,
     /// Peso de cada grado de la rueda, dando más a los colores vivos.
     pub histogram: [f32; 360],
+    /// Lo mismo, contando sobre todo la superficie.
+    pub surface: [f32; 360],
     /// Croma medio: cerca de 0 en imágenes en blanco y negro.
     pub colorfulness: f32,
 }
@@ -50,13 +52,15 @@ pub fn load(path: &Path) -> Result<Vec<Lch>, ImageError> {
 pub fn analyze(pixels: &[Lch]) -> Source {
     let colorfulness = pixels.iter().map(|p| p.c).sum::<f32>() / pixels.len().max(1) as f32;
     // El exponente decide qué manda: 1 la superficie, 2 la viveza.
-    let base = peaks(pixels, &histogram(pixels, 1.0)).first().copied();
+    let surface = histogram(pixels, 1.0);
+    let base = peaks(pixels, &surface).first().copied();
     let histogram = histogram(pixels, 2.0);
     let hues = peaks(pixels, &histogram);
     Source {
         base: base.unwrap_or(Hue { h: 270.0, c: 0.0, weight: 0.0, presence: 0.0 }),
         hues,
         histogram,
+        surface,
         colorfulness,
     }
 }

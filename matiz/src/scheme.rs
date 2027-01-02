@@ -78,13 +78,33 @@ fn template_name<S: serde::Serializer>(template: &Option<Template>, serializer: 
     }
 }
 
+/// De dónde sale cada color, para poder explicarlo.
+pub struct Trace {
+    /// Cuánto color se permite según la imagen, de 0 a 1.
+    pub color: f32,
+    pub accents: Accents,
+    /// El tono de la imagen usado en cada color con significado, si lo tiene.
+    pub semantic: [Option<Hue>; 7],
+    /// El rojo antes de separarlo del acento.
+    pub red: Rgb,
+    pub code: Vec<&'static str>,
+}
+
+/// Contraste buscado para el texto, el texto tenue, los comentarios, los adornos, los acentos y el código.
+pub const TARGETS: [f32; 6] =
+    [DARK.text, DARK.text_dim, DARK.comment, DARK.text_faint, DARK.accent_contrast, DARK.code_contrast];
+
 impl Scheme {
     pub fn dark(source: &Source) -> Self {
+        Self::explained(source).0
+    }
+
+    pub fn explained(source: &Source) -> (Self, Trace) {
         build(source, &DARK)
     }
 }
 
-fn build(source: &Source, tones: &Tones) -> Scheme {
+fn build(source: &Source, tones: &Tones) -> (Scheme, Trace) {
     // 0 en blanco y negro, 1 en cualquier imagen con color de verdad.
     let color = (source.colorfulness / 0.03).clamp(0.0, 1.0);
     let base = source.base;
@@ -99,7 +119,8 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
     let text = text_at(tint * 0.5, tones.text);
     let text_dim = text_at(tint * 1.2, tones.text_dim);
 
-    let ([first, second, third], harmony) = accents(source);
+    let accents = accents(source);
+    let [first, second, third] = accents.hues;
     // Sin color no hay tonos que distinguir: los acentos se separan por claridad.
     let accent_at = |hue: Hue, offset: f32| {
         let color = color.max(hue.presence);
@@ -114,15 +135,16 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
 
     let chroma = (base.c * 1.1).clamp(0.1, 0.15);
     let cast = Lch::new(tones.accent, chroma * color, base.h);
+    let in_image = |(h, window): (f32, f32)| source.hues.iter().find(|hue| hue_delta(h, hue.h).abs() <= window).copied();
     let semantic = |(h, window): (f32, f32)| {
-        let own = source.hues.iter().find(|hue| hue_delta(h, hue.h).abs() <= window);
-        let made = match own {
+        let made = match in_image((h, window)) {
             Some(hue) => Lch::new(accent_lightness(tones.accent, hue.h), (hue.c * 1.1).clamp(0.09, 0.16), hue.h),
             None => Lch::new(accent_lightness(tones.accent, h), chroma, h).mix(cast, CAST),
         };
         Lch { c: made.c.max(0.075), ..made }.lighten_to_contrast(background, tones.accent_contrast)
     };
     let mut named = SEMANTIC.map(semantic);
+    let original_red = named[0].to_rgb();
     named[0] = apart_from_accent(named, accent.to_rgb(), |c| c.contrast(background) >= tones.accent_contrast);
     let [red, orange, yellow, green, cyan, blue, magenta] = named.map(Lch::to_rgb);
     let bright = |c: Lch| Lch { l: (c.l + 0.07).min(0.92), ..c }.to_rgb();
@@ -134,29 +156,39 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
         [text, text_dim].iter().chain(code).map(|p| p.distance(*c)).fold(f32::MAX, f32::min)
     };
     let mut code = Vec::with_capacity(5);
-    for own in [accent.to_rgb(), secondary, tertiary].map(for_code) {
+    let mut code_from = Vec::with_capacity(5);
+    for (own, name) in [(accent.to_rgb(), "accent"), (secondary, "secondary"), (tertiary, "tertiary")] {
+        let own = for_code(own);
         let lighter = |step: u8| {
             let own = own.to_lch();
             Lch { l: own.l + step as f32 * 0.01, ..own }.to_rgb()
         };
-        code.extend((0..=MAX_LIFT).map(lighter).find(|c| apart(c, &code) >= CODE_DISTANCE));
+        if let Some(color) = (0..=MAX_LIFT).map(lighter).find(|c| apart(c, &code) >= CODE_DISTANCE) {
+            code.push(color);
+            code_from.push(name);
+        }
     }
     while code.len() < 5 {
         let apart = |c: &Rgb| apart(c, &code);
         let candidates = [orange, yellow, green, cyan, blue, magenta].map(for_code);
         let familiar = candidates
             .into_iter()
-            .filter(|c| apart(c) >= CODE_DISTANCE)
-            .min_by(|a, b| a.distance(cast.to_rgb()).total_cmp(&b.distance(cast.to_rgb())));
-        let farthest = || candidates.into_iter().max_by(|a, b| apart(a).total_cmp(&apart(b)));
-        code.extend(familiar.or_else(farthest));
+            .zip(&SEMANTIC_NAMES[1..])
+            .filter(|(c, _)| apart(c) >= CODE_DISTANCE)
+            .min_by(|(a, _), (b, _)| a.distance(cast.to_rgb()).total_cmp(&b.distance(cast.to_rgb())));
+        let farthest =
+            || candidates.into_iter().zip(&SEMANTIC_NAMES[1..]).max_by(|(a, _), (b, _)| apart(a).total_cmp(&apart(b)));
+        if let Some((color, name)) = familiar.or_else(farthest) {
+            code.push(color);
+            code_from.push(name);
+        }
     }
 
     let comment = text_at(tint * 1.2, tones.comment);
     let text_faint = text_at(tint * 1.2, tones.text_faint);
 
-    Scheme {
-        harmony,
+    let scheme = Scheme {
+        harmony: accents.harmony.map(|h| h.template),
         background,
         sunken,
         surface: panel,
@@ -197,7 +229,9 @@ fn build(source: &Source, tones: &Tones) -> Scheme {
             bright(named[4]),
             text,
         ],
-    }
+    };
+    let trace = Trace { color, accents, semantic: SEMANTIC.map(in_image), red: original_red, code: code_from };
+    (scheme, trace)
 }
 
 /// Con la misma claridad para todos, el rojo se vuelve salmón y el amarillo, mostaza.
@@ -207,8 +241,10 @@ fn accent_lightness(l: f32, h: f32) -> f32 {
 
 /// Tono de rojo, naranja, amarillo, verde, cian, azul y magenta, y cuánto puede alejarse el de la imagen
 /// sin confundirse con el vecino.
-const SEMANTIC: [(f32, f32); 7] =
+pub const SEMANTIC: [(f32, f32); 7] =
     [(20.0, 14.0), (55.0, 10.0), (88.0, 12.0), (142.0, 22.0), (200.0, 22.0), (260.0, 22.0), (315.0, 22.0)];
+
+pub const SEMANTIC_NAMES: [&str; 7] = ["red", "orange", "yellow", "green", "cyan", "blue", "magenta"];
 
 /// Parte del tono dominante que se mezcla en los colores que la imagen no tiene, como si los bañara su luz.
 const CAST: f32 = 0.2;
@@ -253,8 +289,15 @@ fn apart_from_accent(named: [Lch; 7], accent: Rgb, readable: impl Fn(Rgb) -> boo
         .map_or(named[0], |c| c.to_lch())
 }
 
+pub struct Accents {
+    pub hues: [Hue; 3],
+    /// Tono que tenía en la imagen cada uno; ausente si sale de la plantilla.
+    pub origins: [Option<f32>; 3],
+    pub harmony: Option<Harmony>,
+}
+
 /// Acento, secundario y terciario: tonos de la imagen encajados en su armonía y, si faltan, sacados de ella.
-fn accents(source: &Source) -> ([Hue; 3], Option<Template>) {
+fn accents(source: &Source) -> Accents {
     let base = source.base;
     // Un detalle vivo que contrasta con el fondo luce más que otro matiz del mismo color.
     let score = |hue: &Hue| {
@@ -267,15 +310,18 @@ fn accents(source: &Source) -> ([Hue; 3], Option<Template>) {
     let first = ranked.first().copied().unwrap_or(base);
     let fitted = Harmony::fit(&source.histogram, first.h);
     let Some(harmony) = fitted.map(Harmony::widened) else {
-        return ([first; 3], None);
+        return Accents { hues: [first; 3], origins: [None; 3], harmony: None };
     };
 
     let mut picked = vec![first];
+    let mut origins = [Some(first.h), None, None];
     for hue in ranked {
         let shift = harmony.shift(hue.h);
+        let origin = hue.h;
         let hue = Hue { h: (hue.h + shift).rem_euclid(360.0), ..hue };
         let distinct = picked.iter().all(|p| hue_delta(p.h, hue.h).abs() >= DISTINCT);
         if picked.len() < 3 && shift.abs() <= MAX_SHIFT && distinct {
+            origins[picked.len()] = Some(origin);
             picked.push(hue);
         }
     }
@@ -284,7 +330,7 @@ fn accents(source: &Source) -> ([Hue; 3], Option<Template>) {
         // Un tono inventado no está en la imagen: en una gris, se queda gris.
         picked.push(Hue { h: harmony.farthest(&hues), presence: 0.0, ..first });
     }
-    ([picked[0], picked[1], picked[2]], fitted.map(|h| h.template))
+    Accents { hues: [picked[0], picked[1], picked[2]], origins, harmony: fitted }
 }
 
 #[cfg(test)]

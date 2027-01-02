@@ -32,10 +32,10 @@ const WIDTH_COST: f32 = 0.06;
 const MAX_MISS: f32 = 45.0;
 
 impl Template {
-    const ALL: [Template; 7] =
+    pub const ALL: [Template; 7] =
         [Template::SmallI, Template::V, Template::L, Template::I, Template::T, Template::Y, Template::X];
 
-    fn sectors(self) -> &'static [Sector] {
+    pub fn sectors(self) -> &'static [Sector] {
         match self {
             Template::SmallI => &[(0.0, 9.0)],
             Template::V => &[(0.0, 46.8)],
@@ -74,12 +74,17 @@ impl fmt::Display for Template {
 impl Harmony {
     /// Plantilla que mejor explica los tonos de la imagen, entre las que contienen `accent`.
     pub fn fit(histogram: &[f32; 360], accent: f32) -> Option<Self> {
+        Self::rank(histogram, accent).into_iter().min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, harmony)| harmony)
+    }
+
+    /// El mejor giro de cada plantilla y su coste; vacío si la imagen no tiene color.
+    pub fn rank(histogram: &[f32; 360], accent: f32) -> Vec<(f32, Self)> {
         let total: f32 = histogram.iter().sum();
         if total <= 0.0 {
-            return None;
+            return Vec::new();
         }
-        let mut best: Option<(f32, Harmony)> = None;
-        for template in Template::ALL {
+        let best_rotation = |template: Template| {
+            let mut best: Option<(f32, Harmony)> = None;
             let width: f32 = template.sectors().iter().map(|s| s.1 * 2.0).sum();
             for rotation in 0..360 {
                 let harmony = Harmony { template, rotation: rotation as f32 };
@@ -92,8 +97,9 @@ impl Harmony {
                     best = Some((cost, harmony));
                 }
             }
-        }
-        best.map(|(_, harmony)| harmony)
+            best
+        };
+        Template::ALL.into_iter().filter_map(best_rotation).collect()
     }
 
     /// La misma armonía con sitio para tres acentos.

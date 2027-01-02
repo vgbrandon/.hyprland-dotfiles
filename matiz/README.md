@@ -11,6 +11,16 @@ cargo test
 
 Lee JPEG, PNG, WebP y GIF.
 
+## Informe gráfico
+
+```
+qs -p report
+```
+
+Muestra en una ventana cómo se llega de la imagen al tema: tonos, plantilla de Matsuda, acentos, contraste y una maqueta del escritorio. Empieza con el fondo actual; el botón «Cargar imagen», la tecla `O` o arrastrar un archivo muestran otra, sin cambiar el tema puesto. Los datos salen de `matiz explain <imagen>`, el mismo cálculo que usa `apply`.
+
+Necesita quickshell, awww y zenity, y ffmpeg para las imágenes WebP.
+
 ## Plantillas
 
 `apply` guarda la paleta en `~/.local/state/matiz/palette.json` y rellena las plantillas de `~/.config/matiz/config.toml`:

@@ -1,4 +1,5 @@
 mod color;
+mod explain;
 mod extract;
 mod harmony;
 mod scheme;
@@ -29,6 +30,8 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Cuenta en JSON cómo se llega a la paleta; lo usa el informe gráfico.
+    Explain { image: PathBuf },
     /// Guarda la paleta de una imagen y rellena las plantillas.
     Apply { image: PathBuf },
 }
@@ -42,6 +45,7 @@ fn main() -> ExitCode {
                 print_swatches(&scheme);
             }
         }),
+        Command::Explain { image } => source_of(&image).map(|source| println!("{}", explain::explain(&source))),
         Command::Apply { image } => scheme_of(&image).and_then(|scheme| {
             let errors = template::apply(&scheme);
             if errors.is_empty() { Ok(()) } else { Err(errors.join("\nmatiz: ")) }
@@ -57,8 +61,12 @@ fn main() -> ExitCode {
 }
 
 fn scheme_of(image: &Path) -> Result<Scheme, String> {
+    source_of(image).map(|source| Scheme::dark(&source))
+}
+
+fn source_of(image: &Path) -> Result<extract::Source, String> {
     let pixels = extract::load(image).map_err(|e| format!("no se pudo leer {}: {e}", image.display()))?;
-    Ok(Scheme::dark(&extract::analyze(&pixels)))
+    Ok(extract::analyze(&pixels))
 }
 
 fn print_swatches(s: &Scheme) {
