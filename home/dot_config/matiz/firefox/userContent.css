@@ -1,0 +1,82 @@
+/* Los colores son los de GTK, que pone matiz: Firefox los sigue en vivo, y estas hojas solo las lee al arrancar.
+   No se usa AccentColor porque, con un acento claro, Firefox lo intercambia con el de su texto.
+   Solo en páginas propias: las webs usan variables con los mismos nombres. */
+/* Registradas como color para poder animarlas. */
+@property --matiz-background {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+@property --matiz-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+@property --matiz-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+@property --matiz-raised {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+@property --matiz-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+@property --matiz-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+@property --matiz-on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@-moz-document url-prefix("about:"), url-prefix("chrome:") {
+  :root {
+    --matiz-background: -moz-dialog;
+    --matiz-text: -moz-dialogtext;
+    --matiz-surface: color-mix(in oklab, -moz-dialog 93%, -moz-dialogtext);
+    --matiz-raised: color-mix(in oklab, -moz-dialog 87%, -moz-dialogtext);
+    --matiz-border: color-mix(in oklab, -moz-dialog 80%, -moz-dialogtext);
+    --matiz-accent: SelectedItem;
+    --matiz-on-accent: SelectedItemText;
+    transition:
+      --matiz-background 1s,
+      --matiz-text 1s,
+      --matiz-surface 1s,
+      --matiz-raised 1s,
+      --matiz-border 1s,
+      --matiz-accent 1s,
+      --matiz-on-accent 1s;
+
+    --background-color-canvas: var(--matiz-background) !important;
+    --background-color-box: var(--matiz-surface) !important;
+    --background-color-box-info: var(--matiz-raised) !important;
+    --card-background-color: var(--matiz-surface) !important;
+    --table-row-background-color-alternate: var(--matiz-surface) !important;
+    --border-color: var(--matiz-border) !important;
+    --card-border-color: var(--matiz-border) !important;
+    --text-color: var(--matiz-text) !important;
+    --newtab-background-color: var(--matiz-background) !important;
+    --newtab-background-color-secondary: var(--matiz-surface) !important;
+    --newtab-text-primary-color: var(--matiz-text) !important;
+
+    --color-accent-primary: var(--matiz-accent) !important;
+    --color-accent-primary-hover: color-mix(in oklab, var(--matiz-accent) 88%, white) !important;
+    --color-accent-primary-active: color-mix(in oklab, var(--matiz-accent) 76%, white) !important;
+    --color-accent-primary-selected: var(--matiz-accent) !important;
+    --text-color-accent-primary-selected: var(--matiz-on-accent) !important;
+    --button-text-color-primary: var(--matiz-on-accent) !important;
+    --link-color: var(--matiz-accent) !important;
+    --link-color-hover: var(--color-accent-primary-hover) !important;
+    --link-color-active: var(--color-accent-primary-active) !important;
+    --focus-outline-color: var(--matiz-accent) !important;
+  }
+}
