@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf};
-use std::{env, fs, io};
+use std::time::Duration;
+use std::{env, fs, io, thread};
 
 use serde::Deserialize;
 
@@ -19,7 +20,15 @@ struct Template {
     /// Relativa a la carpeta de configuración.
     input: PathBuf,
     output: PathBuf,
+    /// Llega al tema nuevo por pasos, para programas que recargan el archivo pero no animan el cambio.
+    #[serde(default)]
+    fade: bool,
 }
+
+/// Zed agrupa los cambios y no recarga más de unas 8 veces por segundo.
+const FADE_STEP: Duration = Duration::from_millis(100);
+/// Con el paso anterior, lo que dura el fundido del shell (`Theme.qml`).
+const FADE_STEPS: u32 = 10;
 
 fn xdg(variable: &str, fallback: &str) -> PathBuf {
     env::var_os(variable)
@@ -54,16 +63,74 @@ pub fn apply(scheme: &Scheme) -> Vec<String> {
             return errors;
         }
     };
+    let mut fades = Vec::new();
     for template in config.template {
+        let output = expand(&template.output);
         let result = fs::read_to_string(dir.join(&template.input))
             .map_err(|e| e.to_string())
             .and_then(|text| render(&text, scheme))
-            .and_then(|text| write(&expand(&template.output), &text).map_err(|e| e.to_string()));
+            .and_then(|text| {
+                match fs::read_to_string(&output) {
+                    Ok(old) if template.fade && old != text && blend(&old, &text, 0.0).is_some() => {
+                        fades.push((output, old, text));
+                        Ok(())
+                    }
+                    _ => write(&output, &text),
+                }
+                .map_err(|e| e.to_string())
+            });
         if let Err(error) = result {
             errors.push(format!("{}: {error}", template.input.display()));
         }
     }
+    for step in 1..=FADE_STEPS {
+        if fades.is_empty() {
+            break;
+        }
+        let t = step as f32 / FADE_STEPS as f32;
+        let eased = t * t * (3.0 - 2.0 * t);
+        fades.retain(|(output, old, new)| {
+            let text = if step == FADE_STEPS { None } else { blend(old, new, eased) };
+            let result = write(output, text.as_deref().unwrap_or(new));
+            if let Err(error) = &result {
+                errors.push(format!("{}: {error}", output.display()));
+            }
+            result.is_ok()
+        });
+        if step < FADE_STEPS {
+            thread::sleep(FADE_STEP);
+        }
+    }
     errors
+}
+
+/// Texto con los colores a medio camino; nada si los dos difieren en algo más que los colores.
+fn blend(old: &str, new: &str, t: f32) -> Option<String> {
+    let (mut old, mut new) = (old.split('#'), new.split('#'));
+    let mut out = new.next().filter(|first| old.next() == Some(first))?.to_owned();
+    loop {
+        match (old.next(), new.next()) {
+            (None, None) => return Some(out),
+            (Some(a), Some(b)) => {
+                out.push('#');
+                match (split_color(a), split_color(b)) {
+                    (Some((from, rest)), Some((to, same))) if rest == same => {
+                        out.push_str(&from.mix(to, t).to_string()[1..]);
+                        out.push_str(rest);
+                    }
+                    (None, None) if a == b => out.push_str(b),
+                    _ => return None,
+                }
+            }
+            _ => return None,
+        }
+    }
+}
+
+fn split_color(text: &str) -> Option<(Rgb, &str)> {
+    let hex = text.get(..6).filter(|h| h.bytes().all(|b| b.is_ascii_hexdigit()))?;
+    let [_, r, g, b] = u32::from_str_radix(hex, 16).ok()?.to_be_bytes();
+    Some((Rgb(r, g, b), &text[6..]))
 }
 
 fn load(path: &Path) -> Result<Config, String> {
@@ -172,6 +239,17 @@ mod tests {
         for name in json.as_object().unwrap().keys().filter(|k| !["harmony", "ansi"].contains(&k.as_str())) {
             assert!(role(name, &s).is_some(), "{name}");
         }
+    }
+
+    #[test]
+    fn blends_only_colors() {
+        let (old, new) = ("a #000000 b #ff000080, #x", "a #ffffff b #ff000080, #x");
+        assert_eq!(blend(old, new, 0.0).unwrap(), old);
+        assert_eq!(blend(old, new, 1.0).unwrap(), new);
+        let half = blend(old, new, 0.5).unwrap();
+        assert!(half.ends_with(" b #ff000080, #x") && half != old && half != new, "{half}");
+        assert!(blend("a #000000", "b #000000", 0.5).is_none());
+        assert!(blend("#000000", "#000000 #000000", 0.5).is_none());
     }
 
     #[test]

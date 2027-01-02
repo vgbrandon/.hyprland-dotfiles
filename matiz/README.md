@@ -19,9 +19,12 @@ Lee JPEG, PNG, WebP y GIF.
 [[template]]
 input = "templates/zed.json"                  # relativa a ~/.config/matiz
 output = "~/.config/zed/themes/matiz.json"
+fade = true                                   # opcional
 ```
 
-En la plantilla, `{{ accent }}` es el color (`#rrggbb`) y `{{ accent 20% }}`, el color con esa opacidad (`#rrggbbaa`). Valen todos los nombres que muestra `show --json`, y `ansi0` a `ansi15`. Si una plantilla falla, se avisa con su línea y las demás se generan igual.
+En la plantilla, `{{ accent }}` es el color (`#rrggbb`) y `{{ accent 20% }}`, el color con esa opacidad (`#rrggbbaa`). Valen todos los nombres que muestra `show --json`, y `ansi0` a `ansi15`. `fade` lleva el archivo al tema nuevo en diez pasos durante un segundo: sirve para programas que recargan solos pero no animan el cambio, como Zed.
+
+Si una plantilla falla, se avisa con su línea y las demás se generan igual.
 
 ## Objetivos
 

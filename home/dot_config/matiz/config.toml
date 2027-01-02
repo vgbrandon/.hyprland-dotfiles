@@ -1,3 +1,4 @@
 [[template]]
 input = "templates/zed.json"
 output = "~/.config/zed/themes/matiz.json"
+fade = true

@@ -46,7 +46,7 @@ Singleton {
     property color magenta: pick("magenta")
 
     component Fade: ColorAnimation {
-        duration: 600
+        duration: 1000
         easing.type: Easing.InOutQuad
     }
 

@@ -41,6 +41,18 @@ impl Rgb {
         (a.max(b) + 0.05) / (a.min(b) + 0.05)
     }
 
+    /// Interpola en OKLab: en sRGB los colores intermedios salen más oscuros.
+    pub fn mix(self, to: Rgb, t: f32) -> Rgb {
+        let ab = |color: Lch| {
+            let (sin, cos) = color.h.to_radians().sin_cos();
+            (color.c * cos, color.c * sin)
+        };
+        let (from, to) = (self.to_lch(), to.to_lch());
+        let ((a1, b1), (a2, b2)) = (ab(from), ab(to));
+        let (a, b) = (a1 + (a2 - a1) * t, b1 + (b2 - b1) * t);
+        Lch::new(from.l + (to.l - from.l) * t, a.hypot(b), b.atan2(a).to_degrees()).to_rgb()
+    }
+
     pub fn to_lch(self) -> Lch {
         let (r, g, b) = (to_linear(self.0), to_linear(self.1), to_linear(self.2));
         let l = (0.41222147 * r + 0.53633254 * g + 0.051445995 * b).cbrt();
@@ -135,6 +147,12 @@ mod tests {
             let mapped = Lch::new(0.75, 0.4, h as f32).to_rgb().to_lch();
             assert!(hue_delta(h as f32, mapped.h).abs() < 2.0, "{h} -> {}", mapped.h);
         }
+    }
+
+    #[test]
+    fn mix_ends_match() {
+        let (a, b) = (Rgb(9, 29, 28), Rgb(122, 162, 247));
+        assert_eq!((a.mix(b, 0.0), a.mix(b, 1.0)), (a, b));
     }
 
     #[test]
