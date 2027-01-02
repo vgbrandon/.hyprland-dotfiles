@@ -18,3 +18,11 @@ reload = ["sh", "-c", "k='org.gnome.desktop.interface gtk-theme'; case $(gsettin
 [[template]]
 input = "templates/gtk.css"
 output = "~/.config/gtk-4.0/colors.css"
+
+[[template]]
+input = "templates/qt6ct.conf"
+output = "~/.config/qt6ct/matiz.conf"
+
+[[template]]
+input = "templates/kde.colors"
+output = "~/.local/share/color-schemes/Matiz.colors"
