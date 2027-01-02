@@ -1,0 +1,26 @@
+{{- $matiz := joinPath .chezmoi.workingTree "matiz" -}}
+#!/usr/bin/env bash
+# El último: si falla la compilación, el resto ya está aplicado y se reintenta en el próximo apply.
+{{- range concat (glob (joinPath $matiz "src/*.rs")) (glob (joinPath $matiz "Cargo.*")) (glob (joinPath .chezmoi.sourceDir "dot_config/matiz/config.toml")) (glob (joinPath .chezmoi.sourceDir "dot_config/matiz/templates/*")) }}
+# {{ base . }}: {{ include . | sha256sum }}
+{{- end }}
+set -euo pipefail
+
+command -v cargo >/dev/null 2>&1 || { echo ":: Falta cargo; no se instala matiz." >&2; exit 1; }
+
+# rustup recién instalado no trae ningún compilador.
+if command -v rustup >/dev/null 2>&1 && ! rustup default >/dev/null 2>&1; then
+    echo ":: Instalando Rust"
+    rustup set profile minimal
+    rustup default stable
+fi
+
+echo ":: Compilando matiz"
+cargo build --release --locked --quiet --manifest-path {{ joinPath $matiz "Cargo.toml" | quote }}
+install -Dm755 {{ joinPath $matiz "target/release/matiz" | quote }} "$HOME/.local/bin/matiz"
+
+image="$(awww query 2>/dev/null | sed -n 's/.*image: //p' | head -n1 || true)"
+if [[ -f "$image" ]]; then
+    echo ":: Actualizando el tema"
+    "$HOME/.local/bin/matiz" apply -- "$image" || echo "!! No se pudo generar el tema; se mantiene el anterior." >&2
+fi
