@@ -78,17 +78,18 @@ Rectangle {
 
     HoverHandler {
         id: hover
+        cursorShape: Qt.PointingHandCursor
     }
 
-    // Clic: ejecuta la acción por defecto si la app la ofrece; si no, la cierra. Clic derecho siempre cierra.
     TapHandler {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onTapped: (point, button) => {
-            const main = (root.notification?.actions ?? []).find(a => a.identifier === "default");
-            if (button === Qt.LeftButton && main)
-                main.invoke();
+            if (!root.notification)
+                return;
+            if (button === Qt.LeftButton)
+                NotificationActions.open(root.notification);
             else
-                root.notification?.dismiss();
+                root.notification.dismiss();
         }
     }
 }
