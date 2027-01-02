@@ -1,0 +1,45 @@
+@import url("userContent.css");
+
+:root {
+  --toolbox-background-color: var(--matiz-background) !important;
+  --toolbox-background-color-inactive: var(--matiz-background) !important;
+  --toolbox-text-color: var(--matiz-text) !important;
+  --toolbox-text-color-inactive: var(--matiz-text) !important;
+  --toolbar-background-color: var(--matiz-background) !important;
+  --toolbar-text-color: var(--matiz-text) !important;
+  --tab-background-color-selected: var(--matiz-raised) !important;
+  --tab-text-color-selected: var(--matiz-text) !important;
+  --urlbar-background-color: var(--matiz-surface) !important;
+  --urlbar-background-color-focus: var(--matiz-surface) !important;
+  --urlbar-text-color: var(--matiz-text) !important;
+  --panel-background-color: var(--matiz-background) !important;
+  --panel-text-color: var(--matiz-text) !important;
+  --panel-border-color: var(--matiz-border) !important;
+  --sidebar-background-color: var(--matiz-background) !important;
+  --sidebar-text-color: var(--matiz-text) !important;
+  --chrome-content-separator-color: var(--matiz-border) !important;
+  --toolbox-background-image: none !important;
+  --toolbox-background-gradient: none !important;
+}
+
+/* Algunos temas marcan la barra como clara, y ahí los colores de GTK saldrían en su versión clara. */
+#navigator-toolbox,
+toolbar,
+#browser,
+#urlbar,
+#sidebar-box,
+#sidebar-main,
+.tabbrowser-tab {
+  color-scheme: inherit !important;
+}
+
+/* El degradado de los temas. */
+:root[lwtheme] :is(body, #navigator-toolbox, #browser) {
+  background-image: none !important;
+}
+
+/* Transparente, dejaría ver el fondo de la ventana, que cambia de golpe. */
+#TabsToolbar {
+  background-color: var(--matiz-background) !important;
+  appearance: none !important;
+}

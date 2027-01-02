@@ -1,0 +1,110 @@
+[Colors:Window]
+BackgroundNormal={{ background }}
+BackgroundAlternate={{ surface }}
+DecorationFocus={{ accent }}
+DecorationHover={{ accent }}
+ForegroundActive={{ accent }}
+ForegroundInactive={{ text_dim }}
+ForegroundLink={{ accent }}
+ForegroundNegative={{ red }}
+ForegroundNeutral={{ yellow }}
+ForegroundNormal={{ text }}
+ForegroundPositive={{ green }}
+ForegroundVisited={{ tertiary }}
+
+[Colors:View]
+BackgroundNormal={{ background }}
+BackgroundAlternate={{ surface }}
+DecorationFocus={{ accent }}
+DecorationHover={{ accent }}
+ForegroundActive={{ accent }}
+ForegroundInactive={{ text_dim }}
+ForegroundLink={{ accent }}
+ForegroundNegative={{ red }}
+ForegroundNeutral={{ yellow }}
+ForegroundNormal={{ text }}
+ForegroundPositive={{ green }}
+ForegroundVisited={{ tertiary }}
+
+[Colors:Button]
+BackgroundNormal={{ surface_high }}
+BackgroundAlternate={{ surface }}
+DecorationFocus={{ accent }}
+DecorationHover={{ accent }}
+ForegroundActive={{ accent }}
+ForegroundInactive={{ text_dim }}
+ForegroundLink={{ accent }}
+ForegroundNegative={{ red }}
+ForegroundNeutral={{ yellow }}
+ForegroundNormal={{ text }}
+ForegroundPositive={{ green }}
+ForegroundVisited={{ tertiary }}
+
+[Colors:Selection]
+BackgroundNormal={{ accent }}
+BackgroundAlternate={{ accent }}
+DecorationFocus={{ accent }}
+DecorationHover={{ accent }}
+ForegroundActive={{ on_accent }}
+ForegroundInactive={{ on_accent }}
+ForegroundLink={{ on_accent }}
+ForegroundNegative={{ on_accent }}
+ForegroundNeutral={{ on_accent }}
+ForegroundNormal={{ on_accent }}
+ForegroundPositive={{ on_accent }}
+ForegroundVisited={{ on_accent }}
+
+[Colors:Tooltip]
+BackgroundNormal={{ surface }}
+BackgroundAlternate={{ surface_high }}
+DecorationFocus={{ accent }}
+DecorationHover={{ accent }}
+ForegroundActive={{ accent }}
+ForegroundInactive={{ text_dim }}
+ForegroundLink={{ accent }}
+ForegroundNegative={{ red }}
+ForegroundNeutral={{ yellow }}
+ForegroundNormal={{ text }}
+ForegroundPositive={{ green }}
+ForegroundVisited={{ tertiary }}
+
+[Colors:Header]
+BackgroundNormal={{ background }}
+BackgroundAlternate={{ surface }}
+DecorationFocus={{ accent }}
+DecorationHover={{ accent }}
+ForegroundActive={{ accent }}
+ForegroundInactive={{ text_dim }}
+ForegroundLink={{ accent }}
+ForegroundNegative={{ red }}
+ForegroundNeutral={{ yellow }}
+ForegroundNormal={{ text }}
+ForegroundPositive={{ green }}
+ForegroundVisited={{ tertiary }}
+
+[Colors:Complementary]
+BackgroundNormal={{ background }}
+BackgroundAlternate={{ surface }}
+DecorationFocus={{ accent }}
+DecorationHover={{ accent }}
+ForegroundActive={{ accent }}
+ForegroundInactive={{ text_dim }}
+ForegroundLink={{ accent }}
+ForegroundNegative={{ red }}
+ForegroundNeutral={{ yellow }}
+ForegroundNormal={{ text }}
+ForegroundPositive={{ green }}
+ForegroundVisited={{ tertiary }}
+
+[General]
+ColorScheme=Matiz
+Name=Matiz
+
+[KDE]
+contrast=4
+
+[WM]
+activeBackground={{ background }}
+activeForeground={{ text }}
+inactiveBackground={{ background }}
+inactiveForeground={{ text_dim }}
