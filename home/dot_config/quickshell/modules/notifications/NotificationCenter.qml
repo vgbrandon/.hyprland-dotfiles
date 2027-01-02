@@ -29,7 +29,7 @@ Item {
             MonoText {
                 text: "no molestar"
                 font.pixelSize: 11
-                color: NotificationHistory.dnd ? "#7aa2f7" : dndHover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                color: NotificationHistory.dnd ? Theme.accent : dndHover.hovered ? Theme.text : Theme.fg(0.45)
 
                 HoverHandler {
                     id: dndHover
@@ -42,7 +42,7 @@ Item {
             MonoText {
                 text: "limpiar"
                 font.pixelSize: 11
-                color: clearHover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                color: clearHover.hovered ? Theme.text : Theme.fg(0.45)
 
                 HoverHandler {
                     id: clearHover
@@ -63,7 +63,7 @@ Item {
             anchors.centerIn: parent
             visible: NotificationHistory.count === 0
             text: NotificationHistory.dnd ? "no molestar activado" : "sin notificaciones"
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
         }
 
         ListView {
@@ -105,7 +105,7 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: Qt.rgba(1, 1, 1, cardHover.hovered ? 0.04 : 0)
+                    color: Theme.fg(cardHover.hovered ? 0.04 : 0)
                 }
 
                 NotificationImage {
@@ -132,7 +132,7 @@ Item {
                     text: entry.body
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: Theme.fg(0.45)
                     font.pixelSize: 11
                 }
 
@@ -141,7 +141,7 @@ Item {
                     anchors.rightMargin: 14
                     y: 13
                     text: root.ago(entry.time)
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: Theme.fg(0.45)
                     font.pixelSize: 10
                 }
 

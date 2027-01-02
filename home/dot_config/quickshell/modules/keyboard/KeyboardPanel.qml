@@ -16,7 +16,7 @@ PanelFrame {
             width: 32
             height: 28
             radius: 6
-            color: Qt.rgba(1, 1, 1, viewTap.pressed ? 0.1 : viewHover.hovered ? 0.06 : 0)
+            color: Theme.fg(viewTap.pressed ? 0.1 : viewHover.hovered ? 0.06 : 0)
 
             MonoText {
                 anchors.centerIn: parent
@@ -43,7 +43,7 @@ PanelFrame {
         topPadding: 12
         bottomPadding: 6
         text: "distribuciones"
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
         font.pixelSize: 10
     }
 
@@ -63,7 +63,7 @@ PanelFrame {
 
             Rectangle {
                 anchors.fill: parent
-                color: Qt.rgba(1, 1, 1, rowTap.pressed ? 0.08 : rowHover.hovered ? 0.04 : 0)
+                color: Theme.fg(rowTap.pressed ? 0.08 : rowHover.hovered ? 0.04 : 0)
             }
 
             SelectBar { visible: item.current }
@@ -72,7 +72,7 @@ PanelFrame {
                 x: 24
                 anchors.verticalCenter: parent.verticalCenter
                 text: item.modelData.label
-                color: item.current ? "#7aa2f7" : "#ffffff"
+                color: item.current ? Theme.accent : Theme.text
             }
 
             MonoText {
@@ -80,7 +80,7 @@ PanelFrame {
                 anchors.rightMargin: 18
                 anchors.verticalCenter: parent.verticalCenter
                 text: item.modelData.short
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
                 font.pixelSize: 10
             }
 

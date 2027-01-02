@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 // Deslizador fino con marca vertical: clic o arrastre fijan el valor (0..1).
 Item {
@@ -15,14 +16,14 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
         height: 2
-        color: Qt.rgba(1, 1, 1, 0.2)
+        color: Theme.fg(0.2)
     }
 
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: root.width * root.value
         height: 2
-        color: root.muted ? Qt.rgba(1, 1, 1, 0.3) : "#7aa2f7"
+        color: root.muted ? Theme.fg(0.3) : Theme.accent
 
         Behavior on width { enabled: !drag.active; NumberAnimation { duration: 90 } }
     }
@@ -33,7 +34,7 @@ Item {
         width: 6
         height: 12
         radius: 1
-        color: root.muted ? Qt.rgba(1, 1, 1, 0.3) : "#7aa2f7"
+        color: root.muted ? Theme.fg(0.3) : Theme.accent
     }
 
     HoverHandler {

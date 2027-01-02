@@ -23,7 +23,7 @@ Column {
         topPadding: 16
         bottomPadding: 6
         text: "ciudades en el panel de la hora"
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
         font.pixelSize: 11
     }
 

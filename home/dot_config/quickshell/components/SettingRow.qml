@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 // Fila de ajustes: nombre (y una pista opcional) a la izquierda, el control a la derecha.
 Item {
@@ -22,7 +23,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: 20
         text: root.glyph
-        color: Qt.rgba(1, 1, 1, 0.55)
+        color: Theme.fg(0.55)
         font.pixelSize: 15
     }
 
@@ -38,7 +39,7 @@ Item {
         MonoText {
             visible: root.hint !== ""
             text: root.hint
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 10
         }
     }

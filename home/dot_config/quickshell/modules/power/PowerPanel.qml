@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.components
+import qs.services
 
 // Acciones de energía en columna, o en fila si salen de arriba o abajo; el fondo es el propio marco.
 Item {
@@ -75,7 +76,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: root.horizontal ? 18 : 24
                     text: row.modelData.glyph
-                    color: row.isArmed ? "#f7768e" : row.lit ? "#7aa2f7" : "#ffffff"
+                    color: row.isArmed ? Theme.red : row.lit ? Theme.accent : Theme.text
                     font.pixelSize: 24
                 }
 
@@ -84,8 +85,8 @@ Item {
                     y: root.horizontal ? 58 : 68
                     // La letra del atajo va resaltada dentro del nombre.
                     textFormat: Text.StyledText
-                    text: row.isArmed ? "pulsa otra vez" : "<font color='#7aa2f7'>" + row.modelData.key + "</font>" + row.modelData.label.toLowerCase().slice(1)
-                    color: row.isArmed ? "#f7768e" : Qt.rgba(1, 1, 1, 0.45)
+                    text: row.isArmed ? "pulsa otra vez" : "<font color='" + Theme.accent + "'>" + row.modelData.key + "</font>" + row.modelData.label.toLowerCase().slice(1)
+                    color: row.isArmed ? Theme.red : Theme.fg(0.45)
                     font.pixelSize: 10
                 }
 

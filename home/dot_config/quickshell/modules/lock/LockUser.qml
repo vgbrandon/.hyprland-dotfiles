@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import qs.components
+import qs.services
 
 // Foto (~/.face) y nombre del usuario de la sesión; sin foto, un círculo con su inicial.
 Item {
@@ -36,12 +37,12 @@ Item {
             anchors.fill: parent
             radius: width / 2
             visible: photo.status !== Image.Ready
-            color: Qt.rgba(1, 1, 1, 0.08)
+            color: Theme.fg(0.08)
 
             MonoText {
                 anchors.centerIn: parent
                 text: root.user.charAt(0).toUpperCase()
-                color: "#7aa2f7"
+                color: Theme.accent
                 font.pixelSize: 28
             }
         }
@@ -69,7 +70,7 @@ Item {
         width: root.width
         horizontalAlignment: Text.AlignHCenter
         text: root.user
-        color: Qt.rgba(1, 1, 1, 0.8)
+        color: Theme.fg(0.8)
         font.pixelSize: 14
     }
 }

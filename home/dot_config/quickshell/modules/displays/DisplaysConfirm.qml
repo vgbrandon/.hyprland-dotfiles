@@ -22,7 +22,7 @@ PanelFrame {
             x: 18
             y: 40
             text: "se revierten solos en " + Monitors.remaining + " s"
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 11
         }
     }
@@ -37,7 +37,7 @@ PanelFrame {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: "revertir"
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             opacity: revertHover.hovered ? 1 : 0.85
 
             HoverHandler {
@@ -53,7 +53,7 @@ PanelFrame {
             anchors.rightMargin: 18
             anchors.verticalCenter: parent.verticalCenter
             text: "conservar"
-            color: "#7aa2f7"
+            color: Theme.accent
             opacity: keepHover.hovered ? 0.7 : 1
 
             HoverHandler {

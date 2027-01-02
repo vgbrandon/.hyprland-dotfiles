@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 // Marca de la fila elegida en una lista vertical.
 Rectangle {
@@ -7,5 +8,5 @@ Rectangle {
     width: 2
     height: 18
     radius: 1
-    color: "#7aa2f7"
+    color: Theme.accent
 }

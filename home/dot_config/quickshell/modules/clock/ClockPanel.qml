@@ -57,7 +57,7 @@ PanelFrame {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 68
             text: root.now.toLocaleDateString(Qt.locale("es"), "dddd d 'de' MMMM").toLowerCase()
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
         }
     }
 
@@ -76,7 +76,7 @@ PanelFrame {
                 x: 18
                 anchors.verticalCenter: parent.verticalCenter
                 text: parent.modelData.name
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
             }
 
             MonoText {

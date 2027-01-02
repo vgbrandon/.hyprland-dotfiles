@@ -8,7 +8,7 @@ Column {
     component Step: MonoText {
         signal clicked
 
-        color: hover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+        color: hover.hovered ? Theme.text : Theme.fg(0.45)
         font.pixelSize: 15
 
         HoverHandler {
@@ -40,7 +40,7 @@ Column {
 
                     text: modelData.name
                     font.pixelSize: 12
-                    color: Settings.barSide === modelData.side ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+                    color: Settings.barSide === modelData.side ? Theme.accent : Theme.fg(0.45)
                     onClicked: Settings.setBarSide(modelData.side)
                 }
             }
@@ -53,7 +53,7 @@ Column {
         hint: "en píxeles"
 
         Step { text: "−"; onClicked: Settings.setBarHeight(Settings.barHeight - 2) }
-        MonoText { text: Settings.barHeight; width: 28; horizontalAlignment: Text.AlignHCenter; color: "#7aa2f7" }
+        MonoText { text: Settings.barHeight; width: 28; horizontalAlignment: Text.AlignHCenter; color: Theme.accent }
         Step { text: "+"; onClicked: Settings.setBarHeight(Settings.barHeight + 2) }
     }
 
@@ -64,7 +64,7 @@ Column {
         topPadding: 16
         bottomPadding: 6
         text: "botones visibles"
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
         font.pixelSize: 11
     }
 

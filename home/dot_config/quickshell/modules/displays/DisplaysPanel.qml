@@ -126,7 +126,7 @@ PanelFrame {
         width: 24
         anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignHCenter
-        color: !usable ? Qt.rgba(1, 1, 1, 0.15) : arrowHover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+        color: !usable ? Theme.fg(0.15) : arrowHover.hovered ? Theme.text : Theme.fg(0.45)
         font.pixelSize: 15
 
         HoverHandler {
@@ -158,7 +158,7 @@ PanelFrame {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: stepper.label
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
         }
 
         Row {
@@ -197,7 +197,7 @@ PanelFrame {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: choice.label
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
         }
 
         Row {
@@ -208,17 +208,17 @@ PanelFrame {
 
             MonoText {
                 text: choice.optA
-                color: choice.aOn ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+                color: choice.aOn ? Theme.accent : Theme.fg(0.45)
 
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: choice.choose(true) }
             }
 
-            MonoText { text: "/"; color: Qt.rgba(1, 1, 1, 0.45) }
+            MonoText { text: "/"; color: Theme.fg(0.45) }
 
             MonoText {
                 text: choice.optB
-                color: choice.aOn ? Qt.rgba(1, 1, 1, 0.45) : "#7aa2f7"
+                color: choice.aOn ? Theme.fg(0.45) : Theme.accent
 
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: choice.choose(false) }
@@ -294,9 +294,9 @@ PanelFrame {
                 width: logical.width * editor.factor
                 height: logical.height * editor.factor
                 radius: 6
-                color: current ? Qt.rgba(0.48, 0.64, 0.97, 0.1) : "transparent"
+                color: current ? Theme.tint(0.1) : "transparent"
                 border.width: 1
-                border.color: current ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
+                border.color: current ? Theme.accent : Theme.fg(0.14)
                 opacity: modelData?.disabled ? 0.35 : 1
                 z: current ? 1 : 0
 
@@ -307,7 +307,7 @@ PanelFrame {
                     MonoText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: box.modelData?.name ?? ""
-                        color: box.current ? "#7aa2f7" : "#ffffff"
+                        color: box.current ? Theme.accent : Theme.text
                         font.pixelSize: 11
                         font.bold: true
                     }
@@ -315,7 +315,7 @@ PanelFrame {
                     MonoText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: !box.modelData ? "" : box.modelData.disabled ? "apagada" : box.modelData.mirror ? "espejo de " + box.modelData.mirror : box.modelData.res.replace("x", " × ") + (box.modelData.name === Monitors.main ? " · principal" : "")
-                        color: Qt.rgba(1, 1, 1, 0.45)
+                        color: Theme.fg(0.45)
                         font.pixelSize: 9
                     }
                 }
@@ -376,7 +376,7 @@ PanelFrame {
         Rectangle {
             width: 1
             height: body.height
-            color: Qt.rgba(1, 1, 1, 0.07)
+            color: Theme.fg(0.07)
         }
 
         Column {
@@ -401,7 +401,7 @@ PanelFrame {
                     x: parent.width - width - 18
                     anchors.verticalCenter: parent.verticalCenter
                     text: (root.sel?.label ?? "").toLowerCase()
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: Theme.fg(0.45)
                     font.pixelSize: 11
                 }
             }
@@ -493,7 +493,7 @@ PanelFrame {
                 MonoText {
                     anchors.centerIn: parent
                     text: foot.modelData.label
-                    color: !foot.usable ? Qt.rgba(1, 1, 1, 0.25) : foot.apply ? "#7aa2f7" : "#ffffff"
+                    color: !foot.usable ? Theme.fg(0.25) : foot.apply ? Theme.accent : Theme.text
                     opacity: footHover.hovered && foot.usable ? 0.7 : 1
                 }
 

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.components
+import qs.services
 
 // Campo de contraseña: solo muestra un punto por carácter; las teclas las recoge la escena.
 Item {
@@ -14,7 +15,7 @@ Item {
         x: 6
         anchors.verticalCenter: parent.verticalCenter
         text: "\uf023"
-        color: root.lock.status === "failed" ? "#f7768e" : "#7aa2f7"
+        color: root.lock.status === "failed" ? Theme.red : Theme.accent
         font.pixelSize: 16
     }
 
@@ -27,9 +28,9 @@ Item {
             : root.lock.status === "failed" ? "contraseña incorrecta"
             : root.lock.status === "busy" ? "comprobando…"
             : "contraseña"
-        color: root.lock.password.length > 0 ? "#ffffff"
-            : root.lock.status === "failed" ? "#f7768e"
-            : Qt.rgba(1, 1, 1, 0.4)
+        color: root.lock.password.length > 0 ? Theme.text
+            : root.lock.status === "failed" ? Theme.red
+            : Theme.fg(0.4)
         font.pixelSize: root.lock.password.length > 0 ? 14 : 13
         font.letterSpacing: root.lock.password.length > 0 ? 6 : 0
     }

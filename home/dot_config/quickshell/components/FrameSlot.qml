@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import "geometry.js" as Geometry
+import qs.services
 
 // Panel que sale del marco: dibuja su forma fundida con el aro y recorta el contenido a lo que ya ha salido.
 // Ocupa toda la pantalla; el contenido mide contentWidth × contentHeight (de pared a pared si toca ambos costados).
@@ -87,7 +88,7 @@ FocusScope {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            fillColor: "#1a1b26"
+            fillColor: Theme.background
             strokeWidth: -1
 
             PathSvg {

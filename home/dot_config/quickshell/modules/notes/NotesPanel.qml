@@ -16,9 +16,9 @@ Rectangle {
     implicitWidth: 900
     implicitHeight: 540
     radius: 8
-    color: "#1a1b26"
+    color: Theme.background
     border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.14)
+    border.color: Theme.fg(0.14)
 
     function show() {
         Notes.refresh();
@@ -99,7 +99,7 @@ Rectangle {
 
                 MonoText {
                     text: "+ nueva"
-                    color: addHover.hovered ? "#ffffff" : "#7aa2f7"
+                    color: addHover.hovered ? Theme.text : Theme.accent
 
                     HoverHandler {
                         id: addHover
@@ -124,13 +124,13 @@ Rectangle {
                 radius: 6
                 color: "transparent"
                 border.width: 1
-                border.color: searchField.activeFocus ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
+                border.color: searchField.activeFocus ? Theme.accent : Theme.fg(0.14)
 
                 Text {
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: "󰍉"
-                    color: Qt.rgba(1, 1, 1, 0.5)
+                    color: Theme.fg(0.5)
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 12
                 }
@@ -142,7 +142,7 @@ Rectangle {
                     anchors.leftMargin: 32
                     anchors.rightMargin: 10
                     verticalAlignment: TextInput.AlignVCenter
-                    color: "#ffffff"
+                    color: Theme.text
                     clip: true
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 12
@@ -153,7 +153,7 @@ Rectangle {
                         verticalAlignment: Text.AlignVCenter
                         visible: searchField.text === ""
                         text: "buscar"
-                        color: Qt.rgba(1, 1, 1, 0.35)
+                        color: Theme.fg(0.35)
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 12
                     }
@@ -181,7 +181,7 @@ Rectangle {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: Qt.rgba(1, 1, 1, tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
+                        color: Theme.fg(tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
                     }
 
                     SelectBar { visible: row.current }
@@ -192,7 +192,7 @@ Rectangle {
                         width: parent.width - 100
                         text: row.modelData.title
                         elide: Text.ElideRight
-                        color: row.current ? "#7aa2f7" : "#ffffff"
+                        color: row.current ? Theme.accent : Theme.text
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 12
                         font.bold: true
@@ -203,7 +203,7 @@ Rectangle {
                         anchors.rightMargin: 16
                         y: 12
                         text: Notes.when(row.modelData.mtime)
-                        color: Qt.rgba(1, 1, 1, 0.4)
+                        color: Theme.fg(0.4)
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 10
                     }
@@ -214,7 +214,7 @@ Rectangle {
                         width: parent.width - 48
                         text: row.modelData.snippet
                         elide: Text.ElideRight
-                        color: Qt.rgba(1, 1, 1, 0.45)
+                        color: Theme.fg(0.45)
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 11
                     }
@@ -234,7 +234,7 @@ Rectangle {
                     anchors.centerIn: parent
                     visible: Notes.shown.length === 0
                     text: Notes.query === "" ? "sin notas" : "nada que coincida"
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: Theme.fg(0.45)
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 12
                 }
@@ -246,7 +246,7 @@ Rectangle {
             y: 1
             width: 1
             height: parent.height - 2
-            color: Qt.rgba(1, 1, 1, 0.07)
+            color: Theme.fg(0.07)
         }
 
         // Editor
@@ -260,7 +260,7 @@ Rectangle {
                 anchors.centerIn: parent
                 visible: !root.open
                 text: "pulsa + nueva para crear una nota"
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 12
             }
@@ -277,7 +277,7 @@ Rectangle {
                     width: parent.width - 48
                     height: 30
                     verticalAlignment: TextInput.AlignVCenter
-                    color: "#ffffff"
+                    color: Theme.text
                     clip: true
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 20
@@ -291,7 +291,7 @@ Rectangle {
                         verticalAlignment: Text.AlignVCenter
                         visible: titleField.text === ""
                         text: "sin título"
-                        color: Qt.rgba(1, 1, 1, 0.3)
+                        color: Theme.fg(0.3)
                         font: titleField.font
                     }
                 }
@@ -323,8 +323,8 @@ Rectangle {
 
                         width: flick.width
                         wrapMode: TextEdit.Wrap
-                        color: Qt.rgba(1, 1, 1, 0.85)
-                        selectionColor: Qt.rgba(0.48, 0.64, 0.97, 0.4)
+                        color: Theme.fg(0.85)
+                        selectionColor: Theme.tint(0.4)
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 12
                         textMargin: 0
@@ -344,7 +344,7 @@ Rectangle {
                         x: 16
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.saving || saveTimer.running ? "guardando…" : "guardado"
-                        color: "#7aa2f7"
+                        color: Theme.accent
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 10
                     }
@@ -360,7 +360,7 @@ Rectangle {
 
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.confirming ? "¿seguro? borrar" : "borrar"
-                            color: root.confirming || delHover.hovered ? "#f7768e" : Qt.rgba(1, 1, 1, 0.55)
+                            color: root.confirming || delHover.hovered ? Theme.red : Theme.fg(0.55)
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 10
 
@@ -385,7 +385,7 @@ Rectangle {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "·"
-                            color: Qt.rgba(1, 1, 1, 0.3)
+                            color: Theme.fg(0.3)
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 10
                         }
@@ -393,7 +393,7 @@ Rectangle {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.words + (root.words === 1 ? " palabra" : " palabras")
-                            color: Qt.rgba(1, 1, 1, 0.45)
+                            color: Theme.fg(0.45)
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 10
                         }

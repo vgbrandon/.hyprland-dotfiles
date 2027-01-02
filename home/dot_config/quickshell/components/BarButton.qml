@@ -10,7 +10,7 @@ Item {
     // Un glifo suelto desborda su avance: ahí manda el rectángulo de tinta, no el avance.
     property bool icon: false
     property bool active: false
-    property color textColor: Qt.rgba(1, 1, 1, 0.55)
+    property color textColor: Theme.fg(0.55)
     property bool pulse: false
     // Oculto no ocupa sitio en la barra.
     property bool shown: true
@@ -41,7 +41,7 @@ Item {
         id: box
 
         anchors.fill: parent
-        color: Qt.rgba(1, 1, 1, tap.pressed || root.active ? 0.1 : 0.05)
+        color: Theme.fg(tap.pressed || root.active ? 0.1 : 0.05)
         opacity: hover.hovered || root.active ? 1 : 0
 
         Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }

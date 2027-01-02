@@ -73,6 +73,7 @@ xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt
     function apply(path) {
         const type = transitions[Math.floor(Math.random() * transitions.length)];
         Quickshell.execDetached(["awww", "img", path, "--transition-type", type, "--transition-duration", "2", "--transition-fps", "60"]);
+        Theme.generate(path);
         closeRequested();
     }
 
@@ -158,9 +159,9 @@ xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt
                 width: (root.cellWidth - 24) * (cell.selected ? 1.12 : 0.92)
                 height: (root.cellHeight - 24) * (cell.selected ? 1.12 : 0.92)
                 radius: 6
-                color: Qt.rgba(1, 1, 1, 0.05)
+                color: Theme.fg(0.05)
                 border.width: 1
-                border.color: cell.selected ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
+                border.color: cell.selected ? Theme.accent : Theme.fg(0.14)
 
                 Behavior on border.color { ColorAnimation { duration: 160 } }
 
@@ -186,7 +187,7 @@ xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt
                 // Se atenúa con una capa oscura: bajar la opacidad dejaba ver el escritorio a través de la imagen.
                 Rectangle {
                     anchors.fill: parent
-                    color: Qt.rgba(0.04, 0.04, 0.07, cell.selected ? 0 : 0.5)
+                    color: Qt.alpha(Theme.sunken, cell.selected ? 0 : 0.5)
 
                     Behavior on color { ColorAnimation { duration: 160 } }
                 }
@@ -202,7 +203,7 @@ xargs -0 -n1 -P4 sh -c 'o="$DST/$(basename "$1").jpg"; [ -s "$o" ] && [ "$o" -nt
         visible: list.count === 0
         anchors.centerIn: parent
         text: "no hay imágenes en ~/Pictures/wallpapers"
-        color: Qt.rgba(1, 1, 1, 0.4)
+        color: Theme.fg(0.4)
         font.pixelSize: 13
     }
 }

@@ -17,7 +17,7 @@ PanelFrame {
         leftPadding: 18
         topPadding: 12
         bottomPadding: 6
-        color: Qt.rgba(1, 1, 1, 0.45)
+        color: Theme.fg(0.45)
         font.pixelSize: 10
     }
 
@@ -51,7 +51,7 @@ PanelFrame {
             width: 36
             horizontalAlignment: Text.AlignRight
             text: Math.round(vrow.volume * 100) + "%"
-            color: vrow.muted ? Qt.rgba(1, 1, 1, 0.45) : "#ffffff"
+            color: vrow.muted ? Theme.fg(0.45) : Theme.text
             font.pixelSize: 11
 
             HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -72,7 +72,7 @@ PanelFrame {
 
         Rectangle {
             anchors.fill: parent
-            color: Qt.rgba(1, 1, 1, tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
+            color: Theme.fg(tap.pressed ? 0.08 : hover.hovered ? 0.04 : 0)
         }
 
         SelectBar { visible: drow.current }
@@ -85,7 +85,7 @@ PanelFrame {
             anchors.verticalCenter: parent.verticalCenter
             text: Audio.name(drow.node)
             elide: Text.ElideRight
-            color: drow.current ? "#7aa2f7" : "#ffffff"
+            color: drow.current ? Theme.accent : Theme.text
         }
 
         HoverHandler {
@@ -136,7 +136,7 @@ PanelFrame {
 
                         anchors.verticalCenter: parent.verticalCenter
                         text: segment.modelData
-                        color: segment.selected ? "#7aa2f7" : segmentHover.hovered ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                        color: segment.selected ? Theme.accent : segmentHover.hovered ? Theme.text : Theme.fg(0.45)
                     }
 
                     Rectangle {
@@ -145,7 +145,7 @@ PanelFrame {
                         y: 26
                         width: label.width
                         height: 2
-                        color: "#7aa2f7"
+                        color: Theme.accent
                     }
 
                     HoverHandler {
@@ -175,7 +175,7 @@ PanelFrame {
                 width: parent.width - 36
                 text: Audio.name(root.node)
                 elide: Text.ElideRight
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
                 font.pixelSize: 11
             }
 
@@ -183,7 +183,7 @@ PanelFrame {
                 x: 18
                 y: 34
                 text: Math.round(root.volume * 100)
-                color: root.muted ? Qt.rgba(1, 1, 1, 0.45) : "#7aa2f7"
+                color: root.muted ? Theme.fg(0.45) : Theme.accent
                 font.pixelSize: 28
                 font.bold: true
             }
@@ -194,7 +194,7 @@ PanelFrame {
                 x: 18 + 28 * 0.6 * String(Math.round(root.volume * 100)).length + 6
                 y: 48
                 text: "%"
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
             }
 
             VolumeSlider {
@@ -252,7 +252,7 @@ PanelFrame {
                     width: parent.width
                     text: Audio.label(app.modelData)
                     elide: Text.ElideRight
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: Theme.fg(0.45)
                     font.pixelSize: 11
                 }
 
@@ -266,7 +266,7 @@ PanelFrame {
             topPadding: 6
             bottomPadding: 14
             text: "nada está sonando"
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
         }
 
         Item { width: 1; height: 4 }

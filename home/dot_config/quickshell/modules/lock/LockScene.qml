@@ -75,7 +75,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             visible: root.ready
-            color: "#0f1017"
+            color: Theme.sunken
         }
 
         Image {

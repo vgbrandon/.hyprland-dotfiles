@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs.components
+import qs.services
 
 Rectangle {
     id: root
@@ -9,7 +10,7 @@ Rectangle {
     required property var flow
 
     readonly property int padding: 16
-    readonly property string errorColor: "#f7768e"
+    readonly property string errorColor: Theme.red
 
     function reset() {
         field.text = "";
@@ -28,7 +29,7 @@ Rectangle {
         flow.selectedIdentity = ids[(ids.indexOf(flow.selectedIdentity) + 1) % ids.length];
     }
 
-    color: Qt.rgba(0.06, 0.06, 0.1, 0.6)
+    color: Qt.alpha(Theme.sunken, 0.6)
 
     Component.onCompleted: reset()
 
@@ -50,9 +51,9 @@ Rectangle {
         width: 600
         height: content.height + root.padding * 2
         radius: 8
-        color: "#1a1b26"
+        color: Theme.background
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+        border.color: Theme.fg(0.14)
 
         Column {
             id: content
@@ -77,7 +78,7 @@ Rectangle {
                     visible: !card.hasIcon
                     anchors.verticalCenter: parent.verticalCenter
                     text: "\uf023"
-                    color: card.failed ? root.errorColor : "#7aa2f7"
+                    color: card.failed ? root.errorColor : Theme.accent
                     font.pixelSize: 15
                 }
 
@@ -94,7 +95,7 @@ Rectangle {
                 width: parent.width
                 text: card.failed ? root.flow.supplementaryMessage : (root.flow?.message ?? "")
                 elide: Text.ElideRight
-                color: card.failed ? root.errorColor : Qt.rgba(1, 1, 1, 0.45)
+                color: card.failed ? root.errorColor : Theme.fg(0.45)
                 font.pixelSize: 11
             }
 
@@ -102,7 +103,7 @@ Rectangle {
                 visible: (root.flow?.identities?.length ?? 0) > 1
                 width: parent.width
                 text: "usuario: " + (root.flow?.selectedIdentity ? (root.flow.selectedIdentity.displayName ?? root.flow.selectedIdentity.name ?? "") : "") + "   (tab para cambiar)"
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.fg(0.45)
                 font.pixelSize: 11
             }
 
@@ -112,7 +113,7 @@ Rectangle {
                 radius: 6
                 color: "transparent"
                 border.width: 1
-                border.color: card.failed ? root.errorColor : field.activeFocus ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.14)
+                border.color: card.failed ? root.errorColor : field.activeFocus ? Theme.accent : Theme.fg(0.14)
 
                 TextInput {
                     id: field
@@ -124,7 +125,7 @@ Rectangle {
                     enabled: root.flow?.isResponseRequired ?? false
                     echoMode: root.flow?.responseVisible ? TextInput.Normal : TextInput.Password
                     passwordCharacter: "•"
-                    color: "#ffffff"
+                    color: Theme.text
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 13
                     clip: true
@@ -147,7 +148,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: field.text === ""
                         text: (root.flow?.inputPrompt || "contraseña").toLowerCase().replace(/:\s*$/, "")
-                        color: Qt.rgba(1, 1, 1, 0.35)
+                        color: Theme.fg(0.35)
                         font.pixelSize: 12
                     }
                 }
@@ -169,7 +170,7 @@ Rectangle {
                         required property var modelData
 
                         text: modelData.label
-                        color: modelData.primary ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+                        color: modelData.primary ? Theme.accent : Theme.fg(0.45)
                         opacity: hover.hovered ? 0.7 : 1
 
                         HoverHandler {

@@ -30,7 +30,7 @@ PanelFrame {
         MonoText {
             text: "↻"
             font.pixelSize: 15
-            color: refreshHover.hovered ? "#7aa2f7" : Qt.rgba(1, 1, 1, 0.45)
+            color: refreshHover.hovered ? Theme.accent : Theme.fg(0.45)
 
             HoverHandler {
                 id: refreshHover
@@ -55,7 +55,7 @@ PanelFrame {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: "instálalo para buscar actualizaciones:"
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Theme.fg(0.45)
             font.pixelSize: 11
         }
 
@@ -63,7 +63,7 @@ PanelFrame {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: "sudo pacman -S pacman-contrib"
-            color: "#7aa2f7"
+            color: Theme.accent
             font.pixelSize: 11
         }
     }
@@ -95,14 +95,14 @@ PanelFrame {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 6
                     text: row.modelData.label ?? ""
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: Theme.fg(0.45)
                     font.pixelSize: 10
                 }
 
                 Rectangle {
                     anchors.fill: parent
                     visible: row.modelData.header !== true
-                    color: Qt.rgba(1, 1, 1, rowHover.hovered ? 0.04 : 0)
+                    color: Theme.fg(rowHover.hovered ? 0.04 : 0)
                 }
 
                 HoverHandler { id: rowHover }
@@ -126,7 +126,7 @@ PanelFrame {
                     width: Math.min(implicitWidth, 150)
                     text: (row.modelData.from ?? "") + " → " + (row.modelData.to ?? "")
                     elide: Text.ElideLeft
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: Theme.fg(0.45)
                     font.pixelSize: 10
                 }
             }
@@ -144,7 +144,7 @@ PanelFrame {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: "actualizar todo"
-            color: "#7aa2f7"
+            color: Theme.accent
             opacity: upgradeHover.hovered && Updates.count > 0 ? 0.7 : 1
         }
 
